@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Artwork from '../parts/Artwork.svelte'
+	import Dialog from '../parts/Dialog.svelte'
 	import Icon from '../parts/Icon.svelte'
 	import { toaster } from '@tasteee/zest/z-toaster'
 	import { setPlaylistTracks, studio } from '../data/studio.svelte'
@@ -12,8 +14,8 @@
 		onClose: () => void
 	}
 
-	// Tap a playlist to add the track, tap again to take
-	// it out. Each tap saves right away.
+	// Add puts the track in, Added takes it out. Each press
+	// saves right away.
 	const props: AddToPlaylistDialogPropsT = $props()
 
 	const isOpen = $derived(props.track !== undefined)
@@ -23,12 +25,6 @@
 	const checkHasTrack = (playlist: PlaylistT): boolean => {
 		const trackId = props.track?.id ?? ''
 		return playlist.trackIds.includes(trackId)
-	}
-
-	const describePlaylist = (playlist: PlaylistT): string => {
-		const hasTrack = checkHasTrack(playlist)
-		if (hasTrack) return 'Added'
-		return formatTrackCount(playlist.trackIds.length)
 	}
 
 	const togglePlaylist = async (playlist: PlaylistT) => {
@@ -52,27 +48,33 @@
 	}
 </script>
 
-<z-dialog class="studio-dialog" is-open={isOpen} {heading} onclose={props.onClose}>
+{#snippet footer()}
+	<z-button kind="soft" onclick={handleNewPlaylist}>
+		<Icon slot="start" name="plus" size="sm" />
+		New playlist
+	</z-button>
+	<z-button onclick={props.onClose}>Done</z-button>
+{/snippet}
+
+<Dialog {isOpen} {heading} onClose={props.onClose} {footer}>
 	{#if hasPlaylists}
-		<div class="pick-groups">
+		<z-list>
 			{#each studio.playlists as playlist (playlist.id)}
 				{const hasTrack = $derived(checkHasTrack(playlist))}
-				<button class="choice-row" type="button" aria-pressed={hasTrack} onclick={() => togglePlaylist(playlist)}>
-					<z-image class="studio-row-art" src={playlist.coverUrl} alt="" radius="sm"></z-image>
-					<span class="choice-row-copy">
-						<span>{playlist.name}</span>
-						<span class="muted">{describePlaylist(playlist)}</span>
-					</span>
-					{#if hasTrack}<Icon name="check" />{/if}
-				</button>
+				<z-list-row>
+					<Artwork src={playlist.coverUrl} width="40px" />
+					<z-column>
+						<z-text tag="span" weight={500}>{playlist.name}</z-text>
+						<z-text tag="span" size="sm" color="muted">{formatTrackCount(playlist.trackIds.length)}</z-text>
+					</z-column>
+					<z-button size="sm" kind={hasTrack ? 'solid' : 'soft'} aria-label={hasTrack ? `Remove from ${playlist.name}` : `Add to ${playlist.name}`} onclick={() => togglePlaylist(playlist)}>
+						<Icon slot="start" name={hasTrack ? 'check' : 'plus'} size="sm" />
+						{hasTrack ? 'Added' : 'Add'}
+					</z-button>
+				</z-list-row>
 			{/each}
-		</div>
+		</z-list>
 	{:else}
 		<z-text color="muted">No playlists yet. Start one with this track.</z-text>
 	{/if}
-	<z-button slot="footer" kind="soft" onclick={handleNewPlaylist}>
-		<Icon name="plus" />
-		New playlist
-	</z-button>
-	<z-button slot="footer" onclick={props.onClose}>Done</z-button>
-</z-dialog>
+</Dialog>

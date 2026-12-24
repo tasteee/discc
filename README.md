@@ -1,6 +1,6 @@
 # tracks
 
-A quiet place for your music at **tracks.ink**. The frontend is a Svelte 5 single-page app built with Vite and `@tasteee/zest@2.0.0-rc.2`. Cloudflare Pages serves the static build and runs the existing Worker for sign-in, uploads, streaming, and link previews.
+A quiet place for your music at **tracks.ink**. The frontend is a Svelte 5 single-page app built with Vite and `@tasteee/zest@2.0.0-rc.1`. Cloudflare Pages serves the static build and runs the existing Worker for sign-in, uploads, streaming, and link previews.
 
 ## Routes
 

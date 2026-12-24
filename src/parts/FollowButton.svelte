@@ -24,7 +24,7 @@
 
 {#if canFollow}
 	<z-button {kind} onclick={handleClick}>
-		<Icon name={iconName} size="sm" />
+		<Icon slot="start" name={iconName} size="sm" />
 		{label}
 	</z-button>
 {/if}

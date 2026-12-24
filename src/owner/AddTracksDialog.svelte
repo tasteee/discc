@@ -2,6 +2,9 @@
 	import { listPickableGuestTracks, studio } from '../data/studio.svelte'
 	import type { CatalogTrackT } from '../data/types'
 
+	import { formatTrackCount } from '../parts/format-count'
+	import Dialog from '../parts/Dialog.svelte'
+
 	type AddTracksDialogPropsT = {
 		open: boolean
 		chosenIds: string[]
@@ -20,11 +23,13 @@
 	// Other artists' songs come from Save. Each keeps its
 	// artist's name so the credit is always clear.
 	const guestTracks = $derived(listPickableGuestTracks())
-	const hasOwnTracks = $derived(studio.tracks.length > 0)
-	const hasGuestTracks = $derived(guestTracks.length > 0)
-	const hasAnyTracks = $derived(hasOwnTracks || hasGuestTracks)
+	const groups = $derived([
+		{ heading: 'Your tracks', tracks: studio.tracks },
+		{ heading: 'Saved', tracks: guestTracks }
+	].filter((group) => group.tracks.length > 0))
+	const hasAnyTracks = $derived(groups.length > 0)
 	const pickedCount = $derived(picked.length)
-	const saveLabel = $derived(`Save · ${pickedCount}`)
+	const saveLabel = $derived(`Save ${formatTrackCount(pickedCount)}`)
 
 	const checkIsPicked = (track: CatalogTrackT) => picked.includes(track.id)
 
@@ -36,35 +41,33 @@
 		picked = isPicked ? withoutTrack : withTrack
 	}
 
+	// Someone else's track always carries their name.
+	const describeTrack = (track: CatalogTrackT) => {
+		const isOwn = track.artistSlug === studio.artist?.slug
+		return isOwn ? track.title : `${track.title} by ${track.artist}`
+	}
+
 	const handleSave = () => props.onSave(picked)
 </script>
 
-<z-dialog class="studio-dialog" is-open={props.open} heading="Tracks in this playlist" onclose={props.onClose}>
+{#snippet footer()}
+	<z-button kind="soft" onclick={props.onClose}>Cancel</z-button>
+	<z-button is-disabled={!hasAnyTracks} onclick={handleSave}>{saveLabel}</z-button>
+{/snippet}
+
+<Dialog isOpen={props.open} heading="Choose tracks" onClose={props.onClose} {footer}>
 	{#if hasAnyTracks}
-		<div class="pick-groups">
-			{#if hasOwnTracks}
-				<div class="pick-list">
-					<span class="section-label">Your tracks</span>
-					{#each studio.tracks as track (track.id)}
-						<z-checkbox is-checked={checkIsPicked(track)} onchange={() => togglePick(track)}>{track.title}</z-checkbox>
+		<z-column gap="6">
+			{#each groups as group (group.heading)}
+				<z-column gap="3">
+					<z-heading tag="h3" size="xs">{group.heading}</z-heading>
+					{#each group.tracks as track (track.id)}
+						<z-checkbox is-checked={checkIsPicked(track)} onchange={() => togglePick(track)}>{describeTrack(track)}</z-checkbox>
 					{/each}
-				</div>
-			{/if}
-			{#if hasGuestTracks}
-				<div class="pick-list">
-					<span class="section-label">Saved</span>
-					{#each guestTracks as track (track.id)}
-						<z-checkbox is-checked={checkIsPicked(track)} onchange={() => togglePick(track)}>
-							{track.title}
-							<span class="pick-artist">{track.artist}</span>
-						</z-checkbox>
-					{/each}
-				</div>
-			{/if}
-		</div>
+				</z-column>
+			{/each}
+		</z-column>
 	{:else}
-		<z-text color="muted">Upload a track or save another artist's song, then add it here.</z-text>
+		<z-text color="muted">Upload a track or save another artist's, then add it here.</z-text>
 	{/if}
-	<z-button slot="footer" kind="soft" onclick={props.onClose}>Cancel</z-button>
-	<z-button slot="footer" onclick={handleSave}>{saveLabel}</z-button>
-</z-dialog>
+</Dialog>

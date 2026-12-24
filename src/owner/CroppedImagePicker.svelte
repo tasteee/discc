@@ -11,7 +11,8 @@
 		shape: NonNullable<ZImageCropperElement['shape']>
 		outputWidth: number
 		ratio?: string
-		class?: string
+		width?: string
+		description?: string
 		// True while the parent holds an uploaded crop it
 		// hasn't saved yet; false shows the saved image.
 		hasPending: boolean
@@ -29,7 +30,9 @@
 
 	const isPreviewing = $derived((props.hasPending || isUploading) && previewUrl !== '')
 	const shownSource = $derived(isPreviewing ? previewUrl : props.src)
-	const displayRatio = $derived(props.ratio ?? '1 / 1')
+	const idlePrompt = $derived(shownSource ? 'Replace image' : 'Choose an image')
+	const prompt = $derived(isUploading ? 'Uploading…' : idlePrompt)
+	const displayRatio = $derived(props.ratio ?? '1')
 
 	const handlePick = (event: Event) => {
 		if (!(event instanceof CustomEvent)) return
@@ -69,8 +72,14 @@
 	}
 </script>
 
-<div class={['image-picker', props.class]}>
-	<z-image src={shownSource} ratio={displayRatio} alt="" radius="sm"></z-image>
-	<z-dropzone accept="image/*" aria-label={props.label} is-disabled={isUploading} ondrop={handlePick}>{props.label}</z-dropzone>
-</div>
+<z-field label={props.label} description={props.description}>
+	<z-dropzone accept="image/*" is-disabled={isUploading} ondrop={handlePick}>
+		{#if shownSource}
+			<z-box width={props.width ?? '100%'} max-width="100%">
+				<z-image src={shownSource} ratio={displayRatio} radius={props.shape === 'circle' ? 'full' : 'md'} alt=""></z-image>
+			</z-box>
+		{/if}
+		<z-text tag="span" size="sm" color="muted">{prompt}</z-text>
+	</z-dropzone>
+</z-field>
 <CropDialog file={pickedFile} heading={props.cropHeading} aspect={props.aspect} shape={props.shape} outputWidth={props.outputWidth} onDone={handleCropped} onClose={closeCrop} />

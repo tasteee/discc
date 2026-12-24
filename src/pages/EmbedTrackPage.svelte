@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { buildPageHref } from '../routing/page-href'
 	import { buildTrackPath } from '../routing/routes'
-	import Scrubber from '../media/Scrubber.svelte'
+	import SeekBar from '../media/SeekBar.svelte'
+	import Artwork from '../parts/Artwork.svelte'
 	import PlayButton from '../media/PlayButton.svelte'
 	import { player } from '../media/player'
-	import type { PlayerStateT } from '../media/player'
 	import { getTrackPage } from '../data/catalog'
 	import type { TrackPageT } from '../data/types'
 
@@ -18,52 +18,29 @@
 	const props: EmbedTrackPagePropsT = $props()
 	const pageRequest = $derived(getTrackPage(props.artistSlug, props.trackSlug))
 
-	let currentTime = $state(0)
-	let duration = $state(0)
-	let isCurrent = $state(false)
-
-	const applyState = (state: PlayerStateT) => {
-		currentTime = state.currentTime
-		duration = state.duration
-		isCurrent = state.track !== undefined
-	}
-
-	$effect(() => player.subscribe(applyState))
-
+	const isCurrent = $derived($player.track !== undefined)
 	const buildTrackUrl = (page: TrackPageT) => buildPageHref(buildTrackPath(page.artist.slug, page.track.slug))
-	const shownTime = $derived(isCurrent ? currentTime : 0)
-
-	// Before play, the stored length shows. After, the
-	// audio's own.
-	const getShownDuration = (page: TrackPageT) => {
-		const storedDuration = page.track.duration ?? 0
-		if (isCurrent) return duration
-		return storedDuration
-	}
-
 </script>
 
 {#await pageRequest then page}
 	{#if page}
-		<div class="embed">
-			<z-image class="embed-art" src={page.track.artwork} alt="" radius="sm" is-eager></z-image>
-			<div class="embed-body">
-				<div class="embed-head">
-					<div class="embed-titles">
-						<a class="embed-title" href={buildTrackUrl(page)} target="_blank" rel="noopener">{page.track.title}</a>
-						<span class="embed-artist">{page.artist.name}</span>
-					</div>
-					<a class="embed-brand" href={buildTrackUrl(page)} target="_blank" rel="noopener">tracks</a>
-				</div>
-				<div class="embed-controls">
-					<PlayButton track={page.track} size="md" />
-					<Scrubber class="embed-scrubber" time="sides" value={shownTime} max={getShownDuration(page)} disabled={!isCurrent} onSeek={player.seek} />
-				</div>
-			</div>
-		</div>
+		<z-row gap="4" padding="3" height="100dvh" aligns-y="center">
+			<Artwork src={page.track.artwork} width="88px" isEager />
+			<z-column gap="2" is-full-width>
+				<z-row gap="3" aligns-x="between" aligns-y="start">
+					<z-column>
+						<z-link href={buildTrackUrl(page)} target="_blank" tone="primary">{page.track.title}</z-link>
+						<z-text tag="span" size="sm" color="muted">{page.artist.name}</z-text>
+					</z-column>
+					<z-link href={buildTrackUrl(page)} target="_blank" size="sm" tone="primary">tracks</z-link>
+				</z-row>
+				<z-row gap="3" aligns-y="center">
+					<PlayButton track={page.track} />
+					<SeekBar duration={page.track.duration} isDisabled={!isCurrent} />
+				</z-row>
+			</z-column>
+		</z-row>
 	{:else}
-		<div class="embed embed-missing">
-			<span class="embed-artist">This track isn't available.</span>
-		</div>
+		<z-center min-height="100dvh"><z-text color="muted">This track isn't available.</z-text></z-center>
 	{/if}
 {/await}

@@ -3,6 +3,7 @@
 	import { getErrorReason } from '../data/studio-api'
 	import { readValue } from '../parts/read-value'
 	import { buildSlug } from '../routing/routes'
+	import Page from '../shell/Page.svelte'
 
 	let name = $state('')
 	let slug = $state('')
@@ -22,7 +23,7 @@
 
 	const failureMessage = $derived(failureMessages[failureReason] ?? 'Something went wrong. Try again.')
 	const slugPreview = $derived(shownSlug || 'your-name')
-	const slugHelp = $derived(`Your page: /${slugPreview}`)
+	const slugHelp = $derived(`Your page: ${window.location.host}/${slugPreview}`)
 
 	const handleNameInput = (event: Event) => {
 		name = readValue(event)
@@ -48,19 +49,23 @@
 	}
 </script>
 
-<section class="signin">
-	<z-heading tag="h1" size="xl">Set up your page</z-heading>
-	<z-text color="muted">Pick the name listeners see and the link you'll share.</z-text>
-	<form class="signin-form" onsubmit={handleSubmit}>
-		<z-field label="Artist name">
-			<z-input is-required placeholder="tasteink" value={name} oninput={handleNameInput}></z-input>
-		</z-field>
-		<z-field label="Your link" description={slugHelp}>
-			<z-input is-required value={shownSlug} oninput={handleSlugInput}></z-input>
-		</z-field>
-		{#if hasFailure}
-			<z-text color="danger" size="sm">{failureMessage}</z-text>
-		{/if}
-		<z-button type="submit" size="lg" is-full-width is-loading={isSaving}>Create my page</z-button>
+<Page title="Set up your page" size="28rem">
+	<form onsubmit={handleSubmit}>
+		<z-column gap="6">
+			<z-column gap="2">
+				<z-heading tag="h1" size="xxl">Set up your page</z-heading>
+				<z-text color="muted">Pick the name listeners see and the link you'll share.</z-text>
+			</z-column>
+			<z-field label="Artist name">
+				<z-input size="lg" is-required placeholder="tasteink" value={name} oninput={handleNameInput}></z-input>
+			</z-field>
+			<z-field label="Your link" description={slugHelp}>
+				<z-input size="lg" is-required value={shownSlug} oninput={handleSlugInput}></z-input>
+			</z-field>
+			{#if hasFailure}
+				<z-alert tone="danger">{failureMessage}</z-alert>
+			{/if}
+			<z-button type="submit" size="lg" is-full-width is-loading={isSaving}>Create my page</z-button>
+		</z-column>
 	</form>
-</section>
+</Page>

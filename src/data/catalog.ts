@@ -1,5 +1,6 @@
 import { replacePath } from '../routing/router.svelte'
 import * as demoReader from './demo-catalog-reader'
+import { trackLoad } from './page-loads'
 import type { ArtistPageT, HomeArtistT, PlaylistPageT, TrackPageT } from './types'
 
 // What the public pages read. Each call is one request
@@ -44,15 +45,15 @@ const encode = (slug: string) => encodeURIComponent(slug)
 
 export const getArtistPage = (artistSlug: string): Promise<ArtistPageT | undefined> => {
 	if (isDemo) return demoReader.getArtistPage(artistSlug)
-	return fetchPage<ArtistPageT>(`/api/artists/${encode(artistSlug)}`)
+	return trackLoad(fetchPage<ArtistPageT>(`/api/artists/${encode(artistSlug)}`))
 }
 
 export const getTrackPage = (artistSlug: string, trackSlug: string): Promise<TrackPageT | undefined> => {
 	if (isDemo) return demoReader.getTrackPage(artistSlug, trackSlug)
-	return fetchPage<TrackPageT>(`/api/artists/${encode(artistSlug)}/tracks/${encode(trackSlug)}`)
+	return trackLoad(fetchPage<TrackPageT>(`/api/artists/${encode(artistSlug)}/tracks/${encode(trackSlug)}`))
 }
 
 export const getPlaylistPage = (artistSlug: string, playlistSlug: string): Promise<PlaylistPageT | undefined> => {
 	if (isDemo) return demoReader.getPlaylistPage(artistSlug, playlistSlug)
-	return fetchPage<PlaylistPageT>(`/api/artists/${encode(artistSlug)}/playlists/${encode(playlistSlug)}`)
+	return trackLoad(fetchPage<PlaylistPageT>(`/api/artists/${encode(artistSlug)}/playlists/${encode(playlistSlug)}`))
 }

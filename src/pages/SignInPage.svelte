@@ -1,13 +1,11 @@
 <script lang="ts">
 	import { getErrorReason, requestSignInLink } from '../data/studio-api'
 	import { readValue } from '../parts/read-value'
-	import SiteHeader from '../parts/SiteHeader.svelte'
+	import Page from '../shell/Page.svelte'
 
 	type SignInStateT = 'idle' | 'sending' | 'sent' | 'failed'
 
-	// One field, one button, then "check your inbox". It
-	// borrows the home page's type so the two feel like
-	// one place.
+	// One field, one button, then "check your inbox".
 	const isExpiredLink = new URLSearchParams(window.location.search).has('expired')
 	let email = $state('')
 	let signInState = $state<SignInStateT>('idle')
@@ -45,65 +43,45 @@
 		}
 	}
 
+	const openDevLink = () => window.location.assign(devLink)
+
 	const handleStartOver = () => {
 		devLink = ''
 		signInState = 'idle'
 	}
 </script>
 
-<div class="home signin-page">
-	<div class="home-frame">
-		<SiteHeader />
-	</div>
-
-	<section class="signin-hero home-frame">
-		{#if isSent}
-			<h1 class="signin-headline">
-				<span class="home-headline-line">Check</span>
-				<span class="home-headline-line">your inbox.</span>
-			</h1>
-			<div class="signin-body">
-				<p class="home-lede">{sentMessage}</p>
-				{#if hasDevLink}
-					<a class="home-action isPrimary" href={devLink}>Open the sign-in link</a>
-				{/if}
-				<button class="signin-text-button" type="button" onclick={handleStartOver}>Use a different email</button>
-			</div>
-		{:else}
-			<h1 class="signin-headline">
-				<span class="home-headline-line">Sign in</span>
-				<span class="home-headline-line">with your email.</span>
-			</h1>
-			<div class="signin-body">
-				<p class="home-lede">No password to remember. We email you a link, and it signs you in.</p>
+<Page title="Sign in" size="28rem">
+	{#if isSent}
+		<z-column gap="6">
+			<z-column gap="2">
+				<z-heading tag="h1" size="xxl">Check your inbox</z-heading>
+				<z-text color="muted">{sentMessage}</z-text>
+			</z-column>
+			{#if hasDevLink}
+				<z-button size="lg" is-full-width onclick={openDevLink}>Open the sign-in link</z-button>
+			{/if}
+			<z-button kind="soft" is-full-width onclick={handleStartOver}>Use a different email</z-button>
+		</z-column>
+	{:else}
+		<form onsubmit={handleSubmit}>
+			<z-column gap="6">
+				<z-column gap="2">
+					<z-heading tag="h1" size="xxl">Sign in or join</z-heading>
+					<z-text color="muted">No password. We email you a link, and it signs you in.</z-text>
+				</z-column>
 				{#if isExpiredLink}
-					<p class="signin-note">That link expired or was already used. Send yourself a new one.</p>
+					<z-alert tone="warning">That link expired or was already used. Send yourself a new one.</z-alert>
 				{/if}
-				<form class="signin-row" onsubmit={handleSubmit}>
-					<z-input class="signin-input" type="email" size="lg" is-required aria-label="Email" placeholder="you@example.com" value={email} oninput={handleEmailInput}></z-input>
-					<z-button type="submit" size="lg" tone="primary" is-loading={isSending}>Email me a link</z-button>
-				</form>
+				<z-field label="Email">
+					<z-input type="email" size="lg" is-required autocomplete="email" placeholder="you@example.com" value={email} oninput={handleEmailInput}></z-input>
+				</z-field>
 				{#if isFailed}
-					<p class="signin-note isDanger">{failureMessage}</p>
+					<z-alert tone="danger">{failureMessage}</z-alert>
 				{/if}
-			</div>
-		{/if}
-	</section>
-
-	<section class="home-frame">
-		<ul class="home-promises">
-			<li class="home-promise">
-				<h3 class="home-promise-heading">No passwords</h3>
-				<p class="home-promise-text">Every sign-in is a fresh link that works once.</p>
-			</li>
-			<li class="home-promise">
-				<h3 class="home-promise-heading">Listeners never sign in</h3>
-				<p class="home-promise-text">This is only for artists who want a page.</p>
-			</li>
-			<li class="home-promise">
-				<h3 class="home-promise-heading">Free, no ads</h3>
-				<p class="home-promise-text">Nothing plays before your song, ever.</p>
-			</li>
-		</ul>
-	</section>
-</div>
+				<z-button type="submit" size="lg" is-full-width is-loading={isSending}>Email me a link</z-button>
+				<z-text size="sm" color="muted">Only artists need this. Listeners never sign in.</z-text>
+			</z-column>
+		</form>
+	{/if}
+</Page>

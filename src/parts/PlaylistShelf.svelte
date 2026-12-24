@@ -1,83 +1,67 @@
 <script lang="ts">
+	import { checkIsOwnSlug, studio } from '../data/studio.svelte'
+	import type { PlaylistT } from '../data/types'
 	import { buildPageHref } from '../routing/page-href'
-	import type { Snippet } from 'svelte'
-	import type { PlaylistT, VisibilityT } from '../data/types'
 	import { buildPlaylistPath } from '../routing/routes'
 	import { formatTrackCount } from './format-count'
+	import Icon from './Icon.svelte'
+	import VisibilityBadge from './VisibilityBadge.svelte'
 
 	type PlaylistShelfPropsT = {
 		artistName: string
 		playlists: PlaylistT[]
-		// Owners see which playlists are hidden.
-		showVisibility?: boolean
-		// The owner's "New playlist" tile.
-		newTile?: Snippet
 	}
 
-	// An artist's playlists in two quiet groups: their own
-	// music, then their picks with other artists' songs.
-	// One group alone shows without a heading.
+	// An artist's playlists in two groups: their own music,
+	// then their picks of other artists' songs. One group
+	// alone shows without a heading.
 	const props: PlaylistShelfPropsT = $props()
 
-	const visibilityLabels: Record<VisibilityT, string> = {
-		public: '',
-		unlisted: 'Unlisted',
-		private: 'Private'
+	// Your own are worked out here, so a playlist moves the
+	// moment you add someone else's song.
+	const ownTrackIds = $derived(new Set(studio.tracks.map((track) => track.id)))
+
+	const checkIsPick = (playlist: PlaylistT) => {
+		if (!checkIsOwnSlug(playlist.artistSlug)) return playlist.hasGuests
+		return playlist.trackIds.some((trackId) => !ownTrackIds.has(trackId))
 	}
 
-	const ownPlaylists = $derived(props.playlists.filter((playlist) => !playlist.hasGuests))
-	const pickPlaylists = $derived(props.playlists.filter((playlist) => playlist.hasGuests))
-	const hasNewTile = $derived(props.newTile !== undefined)
-	const hasOwn = $derived(ownPlaylists.length > 0 || hasNewTile)
-	const hasPicks = $derived(pickPlaylists.length > 0)
-	const shouldLabelGroups = $derived(hasPicks && ownPlaylists.length > 0)
-	const ownHeading = $derived(`By ${props.artistName}`)
+	const pickPlaylists = $derived(props.playlists.filter(checkIsPick))
+	const ownPlaylists = $derived(props.playlists.filter((playlist) => !checkIsPick(playlist)))
 
-	const getPath = (playlist: PlaylistT) => buildPlaylistPath(playlist.artistSlug, playlist.slug)
+	const groups = $derived([
+		{ heading: `By ${props.artistName}`, playlists: ownPlaylists },
+		{ heading: 'Picks', playlists: pickPlaylists }
+	].filter((group) => group.playlists.length > 0))
 
-	const getVisibilityLabel = (playlist: PlaylistT): string => {
-		if (!props.showVisibility) return ''
-		return visibilityLabels[playlist.visibility]
-	}
+	const hasHeadings = $derived(groups.length > 1)
+	const buildHref = (playlist: PlaylistT) => buildPageHref(buildPlaylistPath(playlist.artistSlug, playlist.slug))
 </script>
 
-{#snippet tile(playlist: PlaylistT)}
-	{const visibilityLabel = $derived(getVisibilityLabel(playlist))}
-	{const hasVisibilityLabel = $derived(visibilityLabel !== '')}
-	<a class="playlist-tile" href={buildPageHref(getPath(playlist))}>
-		<z-image src={playlist.coverUrl} alt="" radius="lg"></z-image>
-		<span class="playlist-tile-name">{playlist.name}</span>
-		<span class="playlist-tile-meta">
-			<span class="numeric muted">{formatTrackCount(playlist.trackIds.length)}</span>
-			{#if hasVisibilityLabel}
-				<z-badge>{visibilityLabel}</z-badge>
+<z-column gap="8">
+	{#each groups as group (group.heading)}
+		<z-column gap="4">
+			{#if hasHeadings}
+				<z-heading tag="h2" size="sm">{group.heading}</z-heading>
 			{/if}
-		</span>
-	</a>
-{/snippet}
-
-<div class="playlist-shelf">
-	{#if hasOwn}
-		<section class="playlist-group">
-			{#if shouldLabelGroups}
-				<span class="section-label">{ownHeading}</span>
-			{/if}
-			<div class="playlist-grid">
-				{#each ownPlaylists as playlist (playlist.id)}
-					{@render tile(playlist)}
+			<z-grid columns="2" small-columns="3" large-columns="4" gap="5">
+				{#each group.playlists as playlist (playlist.id)}
+					<z-column gap="2">
+						<a href={buildHref(playlist)} tabindex="-1" aria-hidden="true">
+							<z-image src={playlist.coverUrl} alt="" ratio="1">
+								<Icon slot="fallback" name="playlist" />
+							</z-image>
+						</a>
+						<z-column>
+							<z-link href={buildHref(playlist)} tone="primary">{playlist.name}</z-link>
+							<z-row gap="2" aligns-y="center">
+								<z-text tag="span" size="sm" color="muted">{formatTrackCount(playlist.trackIds.length)}</z-text>
+								<VisibilityBadge visibility={playlist.visibility} />
+							</z-row>
+						</z-column>
+					</z-column>
 				{/each}
-				{@render props.newTile?.()}
-			</div>
-		</section>
-	{/if}
-	{#if hasPicks}
-		<section class="playlist-group">
-			<span class="section-label">Picks</span>
-			<div class="playlist-grid">
-				{#each pickPlaylists as playlist (playlist.id)}
-					{@render tile(playlist)}
-				{/each}
-			</div>
-		</section>
-	{/if}
-</div>
+			</z-grid>
+		</z-column>
+	{/each}
+</z-column>

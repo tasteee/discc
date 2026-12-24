@@ -1,69 +1,45 @@
 <script lang="ts">
-	import { buildPageHref } from '../routing/page-href'
-	import Icon from '../parts/Icon.svelte'
-	import PlayButton from './PlayButton.svelte'
-	import Scrubber from './Scrubber.svelte'
+	import Artwork from '../parts/Artwork.svelte'
+	import Dialog from '../parts/Dialog.svelte'
+	import { navigate } from '../routing/router.svelte'
 	import { player } from './player'
 	import type { TrackT } from './player'
+	import SeekBar from './SeekBar.svelte'
+	import Transport from './Transport.svelte'
 
-	let { track, artistHref }: { track: TrackT; artistHref: string } = $props()
+	type NowPlayingPropsT = {
+		track: TrackT
+		isOpen: boolean
+		onClose: () => void
+	}
 
-	const isCurrent = $derived($player.track?.id === track.id)
-	const repeat = $derived($player.repeat)
-	const hasNext = $derived($player.index < $player.queue.length - 1 || repeat === 'all')
+	// The phone's full player, pulled up from the slim bar.
+	const props: NowPlayingPropsT = $props()
+
+	const openTrack = () => {
+		props.onClose()
+		if (props.track.href) navigate(props.track.href)
+	}
+
+	const stopPlaying = () => {
+		props.onClose()
+		player.stop()
+	}
 </script>
 
-<section class="now-playing" aria-label="Track player">
-	<z-image class="artwork" src={track.artwork ?? ''} alt="" radius="lg" is-eager ratio="1">
-		<span slot="fallback"><Icon name="music-notes" size="lg" /></span>
-	</z-image>
-	<div class="titles">
-		<h1>{track.title}</h1>
-		<a class="media-artist" href={buildPageHref(artistHref)}>{track.artist}</a>
-	</div>
-	<Scrubber
-		value={isCurrent ? $player.currentTime : 0}
-		max={isCurrent ? $player.duration : track.duration ?? 0}
-		buffered={isCurrent ? $player.buffered : 0}
-		disabled={!isCurrent}
-		onSeek={player.seek}
-	/>
-	<div class="transport">
-		<z-button is-icon class="round-button" kind={repeat === 'off' ? 'ghost' : 'soft'} aria-label={`Repeat ${repeat}`} onclick={player.cycleRepeat}>
-			<Icon name={repeat === 'one' ? 'repeat-once' : 'repeat'} />
-		</z-button>
-		<z-button is-icon class="round-button" kind="ghost" aria-label="Previous" is-disabled={!isCurrent} onclick={player.previous}>
-			<Icon name="skip-back" />
-		</z-button>
-		<PlayButton {track} />
-		<z-button is-icon class="round-button" kind="ghost" aria-label="Next" is-disabled={!isCurrent || !hasNext} onclick={player.next}>
-			<Icon name="skip-forward" />
-		</z-button>
-	</div>
-	{#if isCurrent && $player.error}
-		<z-text color="danger" size="sm" role="status">{$player.error}</z-text>
-	{/if}
-</section>
+{#snippet footer()}
+	<z-button kind="ghost" onclick={stopPlaying}>Stop</z-button>
+	<z-button kind="soft" onclick={openTrack}>Go to track</z-button>
+{/snippet}
 
-<style>
-	.now-playing {
-		display: grid;
-		gap: var(--space-4);
-	}
-
-	.artwork {
-		min-width: 0;
-	}
-
-	h1 {
-		font-size: var(--font-size-2xl);
-		line-height: var(--line-height-tight);
-	}
-
-	.transport {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: var(--space-3);
-	}
-</style>
+<Dialog isOpen={props.isOpen} heading="Now playing" onClose={props.onClose} {footer}>
+	<z-column gap="6" aligns-x="center">
+		<Artwork src={props.track.artwork} width="240px" />
+		<z-column gap="1" aligns-x="center">
+			<z-heading tag="h3" size="lg">{props.track.title}</z-heading>
+			<z-text color="muted">{props.track.artist}</z-text>
+		</z-column>
+		<SeekBar />
+		<Transport />
+	</z-column>
+</Dialog>

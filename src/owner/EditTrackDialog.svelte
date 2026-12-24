@@ -2,8 +2,10 @@
 	import { updateTrack } from '../data/studio.svelte'
 	import { getErrorReason } from '../data/studio-api'
 	import type { CatalogTrackT, VisibilityT } from '../data/types'
-	import { readSelection, readValue } from '../parts/read-value'
+	import Dialog from '../parts/Dialog.svelte'
+	import { readValue } from '../parts/read-value'
 	import CroppedImagePicker from './CroppedImagePicker.svelte'
+	import VisibilityField from './VisibilityField.svelte'
 
 	type EditTrackDialogPropsT = {
 		track: CatalogTrackT | undefined
@@ -39,14 +41,6 @@
 	const hasFailure = $derived(failure !== '')
 	const isBusy = $derived(isSaving || isUploadingArtwork)
 
-	const visibilityHelp: Record<VisibilityT, string> = {
-		public: 'Shows on your profile.',
-		unlisted: 'Works by link only. Hidden from your profile.',
-		private: 'Only you can see it.'
-	}
-
-	const shownHelp = $derived(visibilityHelp[visibility])
-
 	const handleTitleInput = (event: Event) => {
 		title = readValue(event)
 	}
@@ -59,9 +53,7 @@
 		description = readValue(event, 1000)
 	}
 
-	const handleVisibilityChange = (event: Event) => {
-		visibility = readSelection(event) as VisibilityT
-	}
+	const handleVisibilityChange = (next: VisibilityT) => (visibility = next)
 
 	// Artwork is cropped square and uploads right away,
 	// so Save is quick.
@@ -92,12 +84,18 @@
 	}
 </script>
 
-<z-dialog size="lg" is-open={isOpen} heading="Edit track" onclose={(event) => { if (event.target === event.currentTarget) props.onClose() }}>
+{#snippet footer()}
+	<z-button kind="ghost" tone="danger" onclick={handleDelete}>Delete</z-button>
+	<z-spacer can-grow></z-spacer>
+	<z-button kind="soft" onclick={props.onClose}>Cancel</z-button>
+	<z-button is-loading={isSaving} is-disabled={isBusy} onclick={handleSave}>Save</z-button>
+{/snippet}
+
+<Dialog size="lg" {isOpen} heading="Edit track" onClose={props.onClose} {footer}>
 	<z-column gap="5">
-	<div class="edit-track">
-		<z-field label="Artwork" description="Square, 1400 px or more.">
+		<z-grid columns="1fr" small-columns="200px minmax(0, 1fr)" gap="5">
 			<CroppedImagePicker
-				label="Add artwork"
+				label="Artwork"
 				cropHeading="Crop artwork"
 				src={artworkSource}
 				aspect={1}
@@ -108,31 +106,21 @@
 				onBusyChange={handleArtworkBusy}
 				onFailure={handleArtworkFailure}
 			/>
-		</z-field>
-		<z-column gap="4">
-			<z-field label="Title">
-				<z-input value={title} oninput={handleTitleInput}></z-input>
-			</z-field>
-			<z-field label="Genre">
-				<z-input value={genre} placeholder="Dark pop" oninput={handleGenreInput}></z-input>
-			</z-field>
-		</z-column>
-	</div>
-	<z-field label="Description">
-		<z-textarea is-auto-resize value={description} oninput={handleDescriptionInput}></z-textarea>
-	</z-field>
-	<z-field label="Who can listen" description={shownHelp}>
-		<z-toggle-button-group value={[visibility]} onchange={handleVisibilityChange}>
-			<z-toggle-button-group-item value="public">Public</z-toggle-button-group-item>
-			<z-toggle-button-group-item value="unlisted">Unlisted</z-toggle-button-group-item>
-			<z-toggle-button-group-item value="private">Private</z-toggle-button-group-item>
-		</z-toggle-button-group>
-	</z-field>
-	{#if hasFailure}
-		<z-text size="sm" color="danger">{failure}</z-text>
-	{/if}
+			<z-column gap="4">
+				<z-field label="Title">
+					<z-input value={title} oninput={handleTitleInput}></z-input>
+				</z-field>
+				<z-field label="Genre">
+					<z-input value={genre} placeholder="Dark pop" oninput={handleGenreInput}></z-input>
+				</z-field>
+				<z-field label="Description">
+					<z-textarea is-auto-resize value={description} oninput={handleDescriptionInput}></z-textarea>
+				</z-field>
+			</z-column>
+		</z-grid>
+		<VisibilityField value={visibility} onChange={handleVisibilityChange} />
+		{#if hasFailure}
+			<z-alert tone="danger">{failure}</z-alert>
+		{/if}
 	</z-column>
-	<z-button slot="footer" kind="ghost" tone="danger" onclick={handleDelete}>Delete</z-button>
-	<z-button slot="footer" kind="soft" onclick={props.onClose}>Cancel</z-button>
-	<z-button slot="footer" is-loading={isSaving} is-disabled={isBusy} onclick={handleSave}>Save</z-button>
-</z-dialog>
+</Dialog>

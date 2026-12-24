@@ -1,19 +1,11 @@
 <script lang="ts">
-	import { buildPageHref } from '../routing/page-href'
 	import type { Snippet } from 'svelte'
-	import HeaderNav from './HeaderNav.svelte'
+	import { buildPageHref } from '../routing/page-href'
 
-	type SiteHeaderPropsT = {
-		end?: Snippet
-	}
-
-	const props: SiteHeaderPropsT = $props()
+	const props: { end?: Snippet } = $props()
 </script>
 
-<header class="site-header">
-	<a class="site-brand" href={buildPageHref('/')}>tracks</a>
-	<div class="site-header-end">
-		<HeaderNav />
-		{@render props.end?.()}
-	</div>
-</header>
+<z-row aligns-x="between" aligns-y="center" min-height="40px" is-full-width>
+	<z-link href={buildPageHref('/')} size="lg" tone="primary" underline="none">tracks</z-link>
+	{@render props.end?.()}
+</z-row>

@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { ZImageCropperElement } from '@tasteee/zest/z-image-cropper'
 
+	import Dialog from '../parts/Dialog.svelte'
+
 	type CropDialogPropsT = {
 		file: File | undefined
 		heading: string
@@ -64,14 +66,17 @@
 	}
 </script>
 
-<z-dialog size="lg" is-open={isOpen} heading={props.heading} onclose={props.onClose}>
+{#snippet footer()}
+	<z-button kind="soft" onclick={props.onClose}>Cancel</z-button>
+	<z-button is-loading={isSaving} is-disabled={!isReady} onclick={handleSave}>Use this</z-button>
+{/snippet}
+
+<Dialog size="lg" {isOpen} heading={props.heading} onClose={props.onClose} {footer}>
 	<z-column gap="3">
 		<z-image-cropper bind:this={cropper} src={sourceUrl} aspect={String(props.aspect)} shape={props.shape} alt={props.heading} onload={() => isReady = true}></z-image-cropper>
 		<z-text size="sm" color="muted">Drag to move. Pinch, scroll, or use the slider to zoom.</z-text>
 		{#if hasFailure}
-			<z-text size="sm" color="danger">{failure}</z-text>
+			<z-alert tone="danger">{failure}</z-alert>
 		{/if}
 	</z-column>
-	<z-button slot="footer" kind="soft" onclick={props.onClose}>Cancel</z-button>
-	<z-button slot="footer" is-loading={isSaving} is-disabled={!isReady} onclick={handleSave}>Use this</z-button>
-</z-dialog>
+</Dialog>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Dialog from '../parts/Dialog.svelte'
 	import Icon from '../parts/Icon.svelte'
 	import { toaster } from '@tasteee/zest/z-toaster'
 	import { studio, updateArtist } from '../data/studio.svelte'
@@ -115,30 +116,20 @@
 	}
 </script>
 
-<z-dialog size="lg" is-open={props.open} heading="Edit profile" onclose={(event) => { if (event.target === event.currentTarget) props.onClose() }}>
-	<div class="profile-editor">
-		<z-field label="Header" description="A wide image, at least 1600 × 400.">
+{#snippet footer()}
+	<z-button kind="soft" onclick={props.onClose}>Cancel</z-button>
+	<z-button is-loading={isSaving} is-disabled={isUploadingImage} onclick={handleSave}>Save</z-button>
+{/snippet}
+
+<Dialog size="lg" isOpen={props.open} heading="Edit profile" onClose={props.onClose} {footer}>
+	<z-column gap="5">
+		<z-grid columns="1fr" small-columns="200px minmax(0, 1fr)" gap="5">
 			<CroppedImagePicker
-				label="Add a header"
-				cropHeading="Crop header"
-				src={headerSource}
-				aspect={4}
-				ratio="4 / 1"
-				shape="rect"
-				outputWidth={2400}
-				hasPending={hasPendingHeader}
-				onUploaded={handleHeaderUploaded}
-				onBusyChange={handleImageBusy}
-				onFailure={handleImageFailure}
-			/>
-		</z-field>
-		<z-field label="Avatar">
-			<CroppedImagePicker
-				class="profile-avatar-upload"
-				label="Add"
+				label="Avatar"
 				cropHeading="Crop avatar"
 				src={avatarSource}
 				aspect={1}
+				width="96px"
 				shape="circle"
 				outputWidth={800}
 				hasPending={hasPendingAvatar}
@@ -146,43 +137,53 @@
 				onBusyChange={handleImageBusy}
 				onFailure={handleImageFailure}
 			/>
-		</z-field>
-		<div class="profile-editor-pair">
-			<z-field label="Artist name">
-				<z-input value={name} oninput={handleNameInput}></z-input>
-			</z-field>
-			<z-field label="Link" description={linkHelp}>
-				<z-input value={slug} oninput={handleSlugInput}></z-input>
-			</z-field>
-		</div>
+			<z-column gap="4">
+				<z-field label="Artist name">
+					<z-input value={name} oninput={handleNameInput}></z-input>
+				</z-field>
+				<z-field label="Link" description={linkHelp}>
+					<z-input value={slug} oninput={handleSlugInput}></z-input>
+				</z-field>
+			</z-column>
+		</z-grid>
 		<z-field label="Bio">
 			<z-textarea is-auto-resize value={bio} placeholder="A line or two about your music." oninput={handleBioInput}></z-textarea>
 		</z-field>
-		<z-field label="Links">
-			<z-column gap="2">
-				{#each links as link (link.id)}
-					<div class="profile-link-row">
-						<z-input value={link.label} placeholder="Instagram" aria-label="Link name" oninput={(event: Event) => updateLink(link.id, 'label', event)}></z-input>
-						<z-input value={link.url} type="url" aria-label="Link address" oninput={(event: Event) => updateLink(link.id, 'url', event)}></z-input>
-						<z-button kind="ghost" is-icon class="round-button" size="sm" aria-label="Remove link" onclick={() => removeLink(link.id)}>
-							<Icon name="x" />
-						</z-button>
-					</div>
-				{/each}
-				{#if canAddLink}
-					<z-row>
-						<z-button size="sm" kind="soft" onclick={addLink}>
-							<Icon name="plus" />
-							Add link
-						</z-button>
-					</z-row>
-				{/if}
-			</z-column>
-		</z-field>
+		<z-fieldset legend="Links">
+			{#each links as link (link.id)}
+				<z-grid columns="minmax(0, 1fr) minmax(0, 2fr) auto" gap="2" aligns-y="center">
+					<z-input value={link.label} placeholder="Instagram" aria-label="Link name" oninput={(event: Event) => updateLink(link.id, 'label', event)}></z-input>
+					<z-input value={link.url} type="url" aria-label="Link address" oninput={(event: Event) => updateLink(link.id, 'url', event)}></z-input>
+					<z-button kind="ghost" is-icon size="sm" aria-label={`Remove link ${link.label}`} onclick={() => removeLink(link.id)}>
+						<Icon name="x" size="sm" />
+					</z-button>
+				</z-grid>
+			{/each}
+			{#if canAddLink}
+				<z-row>
+					<z-button size="sm" kind="soft" onclick={addLink}>
+						<Icon slot="start" name="plus" size="sm" />
+						Add link
+					</z-button>
+				</z-row>
+			{/if}
+		</z-fieldset>
+		<CroppedImagePicker
+			label="Header"
+			description="A wide image, at least 1600 × 400."
+			cropHeading="Crop header"
+			src={headerSource}
+			aspect={4}
+			ratio="4/1"
+			shape="rect"
+			outputWidth={2400}
+			hasPending={hasPendingHeader}
+			onUploaded={handleHeaderUploaded}
+			onBusyChange={handleImageBusy}
+			onFailure={handleImageFailure}
+		/>
 		{#if hasFailure}
-			<z-text size="sm" color="danger">{failure}</z-text>
+			<z-alert tone="danger">{failure}</z-alert>
 		{/if}
-	</div>
-	<z-button slot="footer" kind="soft" onclick={props.onClose}>Cancel</z-button>
-	<z-button slot="footer" is-loading={isSaving} is-disabled={isUploadingImage} onclick={handleSave}>Save</z-button>
-</z-dialog>
+	</z-column>
+</Dialog>

@@ -24,8 +24,8 @@
 </script>
 
 {#if canSave}
-	<z-button {kind} size="sm" onclick={handleClick}>
-		<Icon name={iconName} size="sm" />
+	<z-button {kind} onclick={handleClick}>
+		<Icon slot="start" name={iconName} size="sm" />
 		{label}
 	</z-button>
 {/if}

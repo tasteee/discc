@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { addPlaylist, buildOwnPlaylistPath, setPlaylistTracks } from '../data/studio.svelte'
 	import { getErrorReason } from '../data/studio-api'
+	import Dialog from '../parts/Dialog.svelte'
 	import { readValue } from '../parts/read-value'
 	import { navigate } from '../routing/router.svelte'
 
@@ -25,7 +26,9 @@
 
 	// Opened from a track's "Add to playlist", the new
 	// playlist starts with that track.
-	const handleCreate = async () => {
+	const handleCreate = async (event?: Event) => {
+		event?.preventDefault()
+		if (!hasName || isCreating) return
 		isCreating = true
 		failure = ''
 
@@ -43,13 +46,20 @@
 	}
 </script>
 
-<z-dialog is-open={props.open} heading="New playlist" onclose={props.onClose}>
-	<z-field label="Name">
-		<z-input value={name} placeholder="late night drafts" oninput={handleNameInput}></z-input>
-	</z-field>
-	{#if hasFailure}
-		<z-text size="sm" color="danger">{failure}</z-text>
-	{/if}
-	<z-button slot="footer" kind="soft" onclick={props.onClose}>Cancel</z-button>
-	<z-button slot="footer" is-loading={isCreating} is-disabled={!hasName} onclick={handleCreate}>Create</z-button>
-</z-dialog>
+{#snippet footer()}
+	<z-button kind="soft" onclick={props.onClose}>Cancel</z-button>
+	<z-button is-loading={isCreating} is-disabled={!hasName} onclick={handleCreate}>Create</z-button>
+{/snippet}
+
+<Dialog size="sm" isOpen={props.open} heading="New playlist" onClose={props.onClose} {footer}>
+	<form onsubmit={handleCreate}>
+		<z-column gap="4">
+			<z-field label="Name">
+				<z-input value={name} placeholder="late night drafts" oninput={handleNameInput}></z-input>
+			</z-field>
+			{#if hasFailure}
+				<z-alert tone="danger">{failure}</z-alert>
+			{/if}
+		</z-column>
+	</form>
+</Dialog>

@@ -1,4 +1,6 @@
 import { tick } from 'svelte'
+import { settleLoads } from '../data/page-loads'
+import { restorePosition, savePosition, scrollToTop } from '../shell/page-scroll'
 import { buildPageHref, readPagePath } from './page-href'
 import { parseRoute } from './routes'
 import type { RouteT } from './routes'
@@ -12,40 +14,66 @@ const readRoute = (): RouteT => {
 	return pagePath ? parseRoute(pagePath) : { kind: 'not-found' }
 }
 
-export const router = $state<{ route: RouteT }>({ route: readRoute() })
+// A page's open tab lives in the address, so Back and a
+// shared link both land on it.
+const readTab = () => new URLSearchParams(window.location.search).get('tab') ?? ''
+
+export const router = $state<{ route: RouteT; tab: string }>({ route: readRoute(), tab: readTab() })
+
+const maxHoldMs = 300
+const getAddress = () => window.location.pathname + window.location.search
+const readEntryKey = (): string => window.history.state?.key ?? 'first'
+let entryKey = readEntryKey()
+
+const readAddress = () => {
+	router.route = readRoute()
+	router.tab = readTab()
+}
 
 type ViewTransitionDocumentT = Document & {
 	startViewTransition?: (update: () => Promise<void>) => unknown
 }
 
-// Page changes fade: the old page out quickly, the new
-// one in a little slower (see app.css). Browsers without
-// view transitions just switch.
-const showRoute = (shouldScrollUp: boolean) => {
+// Pages cross-fade once the next one is ready. Browsers
+// without view transitions, and people who ask for less
+// motion, just switch.
+const showRoute = (place: () => void) => {
 	const updatePage = async () => {
-		router.route = readRoute()
-		if (shouldScrollUp) window.scrollTo(0, 0)
+		readAddress()
 		await tick()
+		await settleLoads(maxHoldMs)
+		await tick()
+		place()
 	}
 
 	const transitionDocument = document as ViewTransitionDocumentT
-	const canTransition = typeof transitionDocument.startViewTransition === 'function'
+	const prefersLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+	const canTransition = typeof transitionDocument.startViewTransition === 'function' && !prefersLessMotion
 	if (!canTransition) return updatePage()
 	transitionDocument.startViewTransition?.(updatePage)
 }
 
 export const navigate = (path: string) => {
 	const href = buildPageHref(path)
-	if (href === window.location.pathname) return
-	window.history.pushState(null, '', href)
-	showRoute(true)
+	if (href === getAddress()) return scrollToTop()
+	savePosition(entryKey)
+	entryKey = crypto.randomUUID()
+	window.history.pushState({ key: entryKey }, '', href)
+	showRoute(scrollToTop)
 }
 
 // Swaps the address without a new history entry, as when
 // an old link points at a renamed track.
 export const replacePath = (path: string) => {
-	window.history.replaceState(null, '', buildPageHref(path))
-	router.route = readRoute()
+	window.history.replaceState(window.history.state, '', buildPageHref(path))
+	readAddress()
+}
+
+export const replaceTab = (tab: string) => {
+	const url = new URL(window.location.href)
+	url.searchParams.set('tab', tab)
+	window.history.replaceState(window.history.state, '', url)
+	router.tab = tab
 }
 
 const findAnchor = (event: MouseEvent): HTMLAnchorElement | undefined => {
@@ -76,10 +104,15 @@ const handleDocumentClick = (event: MouseEvent) => {
 	const isServerPath = pagePath.startsWith('/api/') || pagePath.startsWith('/media/')
 	if (isServerPath) return
 	event.preventDefault()
-	navigate(pagePath)
+	navigate(pagePath + url.search)
 }
 
-const handlePopState = () => showRoute(false)
+const handlePopState = () => {
+	savePosition(entryKey)
+	entryKey = readEntryKey()
+	const landingKey = entryKey
+	showRoute(() => restorePosition(landingKey))
+}
 
 export const startRouter = () => {
 	document.addEventListener('click', handleDocumentClick)
