@@ -26,7 +26,7 @@
 	const isCurrent = $derived($player.track?.id === track.id)
 	const canPlay = $derived(track.src !== '')
 	const href = $derived(buildPageHref(buildTrackPath(track.artistSlug, track.slug)))
-	const controlTags = ['Z-BUTTON', 'Z-LINK', 'Z-MENU']
+	const controlTags = ['Z-BUTTON', 'A', 'Z-MENU']
 
 	const handleRowClick = (event: MouseEvent) => {
 		const isOnControl = event.composedPath().some((entry) => entry instanceof Element && controlTags.includes(entry.tagName))

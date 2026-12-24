@@ -13,8 +13,13 @@ export type ShareTargetT = {
 
 export const share = $state<{ target: ShareTargetT | undefined }>({ target: undefined })
 
-export const openShare = (target: ShareTargetT) => (share.target = target)
-export const closeShare = () => (share.target = undefined)
+export const openShare = (target: ShareTargetT) => {
+	share.target = target
+}
+
+export const closeShare = () => {
+	share.target = undefined
+}
 
 export const buildTrackShare = (track: CatalogTrackT): ShareTargetT => ({
 	title: track.title,

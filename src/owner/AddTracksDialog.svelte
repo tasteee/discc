@@ -60,7 +60,7 @@
 		<z-column gap="6">
 			{#each groups as group (group.heading)}
 				<z-column gap="3">
-					<z-heading tag="h3" size="xs">{group.heading}</z-heading>
+					<z-text tag="h3" size="sm" weight={500} color="muted">{group.heading}</z-text>
 					{#each group.tracks as track (track.id)}
 						<z-checkbox is-checked={checkIsPicked(track)} onchange={() => togglePick(track)}>{describeTrack(track)}</z-checkbox>
 					{/each}

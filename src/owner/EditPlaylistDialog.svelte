@@ -87,18 +87,20 @@
 <Dialog size="lg" {isOpen} heading="Edit playlist" onClose={props.onClose} {footer}>
 	<z-column gap="5">
 		<z-grid columns="1fr" small-columns="200px minmax(0, 1fr)" gap="5">
-			<CroppedImagePicker
-				label="Cover"
-				cropHeading="Crop cover"
-				src={coverSource}
-				aspect={1}
-				shape="rect"
-				outputWidth={1400}
-				hasPending={hasPendingCover}
-				onUploaded={handleCoverUploaded}
-				onBusyChange={handleCoverBusy}
-				onFailure={handleCoverFailure}
-			/>
+			<z-column>
+				<CroppedImagePicker
+					label="Cover"
+					cropHeading="Crop cover"
+					src={coverSource}
+					aspect={1}
+					shape="rect"
+					outputWidth={1400}
+					hasPending={hasPendingCover}
+					onUploaded={handleCoverUploaded}
+					onBusyChange={handleCoverBusy}
+					onFailure={handleCoverFailure}
+				/>
+			</z-column>
 			<z-column gap="4">
 				<z-field label="Name" description="Renaming keeps the old link working.">
 					<z-input value={name} oninput={handleNameInput}></z-input>

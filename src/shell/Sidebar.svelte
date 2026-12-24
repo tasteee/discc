@@ -22,7 +22,7 @@
 		</z-sidebar-item>
 	{/each}
 	{#if hasPlaylists}
-		<z-spacer size="2"></z-spacer>
+		<z-spacer size="8px"></z-spacer>
 		<z-sidebar-group label="Playlists">
 			{#each playlistLinks as link (link.path)}
 				<z-sidebar-item value={link.path} href={link.path}>{link.label}</z-sidebar-item>

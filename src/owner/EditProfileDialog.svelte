@@ -124,19 +124,21 @@
 <Dialog size="lg" isOpen={props.open} heading="Edit profile" onClose={props.onClose} {footer}>
 	<z-column gap="5">
 		<z-grid columns="1fr" small-columns="200px minmax(0, 1fr)" gap="5">
-			<CroppedImagePicker
-				label="Avatar"
-				cropHeading="Crop avatar"
-				src={avatarSource}
-				aspect={1}
-				width="96px"
-				shape="circle"
-				outputWidth={800}
-				hasPending={hasPendingAvatar}
-				onUploaded={handleAvatarUploaded}
-				onBusyChange={handleImageBusy}
-				onFailure={handleImageFailure}
-			/>
+			<z-column>
+				<CroppedImagePicker
+					label="Avatar"
+					cropHeading="Crop avatar"
+					src={avatarSource}
+					aspect={1}
+					width="96px"
+					shape="circle"
+					outputWidth={800}
+					hasPending={hasPendingAvatar}
+					onUploaded={handleAvatarUploaded}
+					onBusyChange={handleImageBusy}
+					onFailure={handleImageFailure}
+				/>
+			</z-column>
 			<z-column gap="4">
 				<z-field label="Artist name">
 					<z-input value={name} oninput={handleNameInput}></z-input>

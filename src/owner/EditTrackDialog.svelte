@@ -94,18 +94,20 @@
 <Dialog size="lg" {isOpen} heading="Edit track" onClose={props.onClose} {footer}>
 	<z-column gap="5">
 		<z-grid columns="1fr" small-columns="200px minmax(0, 1fr)" gap="5">
-			<CroppedImagePicker
-				label="Artwork"
-				cropHeading="Crop artwork"
-				src={artworkSource}
-				aspect={1}
-				shape="rect"
-				outputWidth={1400}
-				hasPending={hasPendingArtwork}
-				onUploaded={handleArtworkUploaded}
-				onBusyChange={handleArtworkBusy}
-				onFailure={handleArtworkFailure}
-			/>
+			<z-column>
+				<CroppedImagePicker
+					label="Artwork"
+					cropHeading="Crop artwork"
+					src={artworkSource}
+					aspect={1}
+					shape="rect"
+					outputWidth={1400}
+					hasPending={hasPendingArtwork}
+					onUploaded={handleArtworkUploaded}
+					onBusyChange={handleArtworkBusy}
+					onFailure={handleArtworkFailure}
+				/>
+			</z-column>
 			<z-column gap="4">
 				<z-field label="Title">
 					<z-input value={title} oninput={handleTitleInput}></z-input>

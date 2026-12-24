@@ -2,7 +2,6 @@
 	import TrackRow from '../media/TrackRow.svelte'
 	import type { CatalogTrackT } from '../data/types'
 	import { checkIsSignedInArtist } from '../data/viewer.svelte'
-	import { readSort } from '../owner/read-sort'
 	import { viewport } from '../shell/viewport.svelte'
 	import type { ActionT } from './ActionMenu.svelte'
 	import TrackMenu from './TrackMenu.svelte'
@@ -31,9 +30,22 @@
 		return result
 	}
 
-	const handleSort = (event: Parameters<typeof readSort>[0]) => {
-		const { oldIndex, newIndex } = readSort(event)
-		props.onMove?.(oldIndex, newIndex)
+	// Zest moves the dragged row on drop. It goes back to its
+	// exact old spot, so Svelte can move it with the data.
+	let draggedRow: Element | undefined
+	let nodeAfterDragged: Node | null = null
+
+	const handleDragStart = (event: CustomEvent<{ index: number }>) => {
+		const list = event.currentTarget as HTMLElement
+		// The drop placeholder sits right before the dragged row.
+		draggedRow = list.children[event.detail.index + 1]
+		nodeAfterDragged = draggedRow?.nextSibling ?? null
+	}
+
+	const handleSort = (event: CustomEvent<{ oldIndex: number; newIndex: number }>) => {
+		const list = event.currentTarget as HTMLElement
+		if (draggedRow) list.insertBefore(draggedRow, nodeAfterDragged)
+		props.onMove?.(event.detail.oldIndex, event.detail.newIndex)
 	}
 </script>
 
@@ -49,7 +61,7 @@
 
 <z-list>
 	{#if canDrag}
-		<z-sortable handle=".drag-handle" onsort={handleSort}>{@render rows()}</z-sortable>
+		<z-sortable handle=".drag-handle" onstart={handleDragStart} onsort={handleSort}>{@render rows()}</z-sortable>
 	{:else}
 		<z-column>{@render rows()}</z-column>
 	{/if}
