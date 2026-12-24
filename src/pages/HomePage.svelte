@@ -29,7 +29,7 @@
 			<p class="home-lede">Upload your songs, get a clean link for each one, and share it anywhere. No ads, and listeners never need an account.</p>
 			<div class="home-actions">
 				<a class="home-action isPrimary" href={signInPath}>Start your page</a>
-				<a class="home-action" href={examplePath}>Hear an example</a>
+				<a class="home-action" href={examplePath}>See an example</a>
 			</div>
 		</div>
 	</section>
