@@ -1,13 +1,32 @@
 <script lang="ts">
 	import { studio } from '../data/studio.svelte'
 	import ArtistPortraits from '../parts/ArtistPortraits.svelte'
+	import SignInDialog from '../parts/SignInDialog.svelte'
 	import SiteHeader from '../parts/SiteHeader.svelte'
 	import { buildPageHref, isGitHubPages } from '../routing/page-href'
 	import { buildArtistPath, studioPath } from '../routing/routes'
 	import { demoArtists } from '../data/demo-catalog'
 
-	const signInPath = '/signin'
-	const isSignedIn = $derived(studio.status === 'ready')
+	// Someone who joined but hasn't named their page yet is
+	// signed in too. /studio finishes setting them up.
+	const isSignedIn = $derived(studio.status === 'ready' || studio.status === 'no-artist')
+	let signInMode = $state<'login' | 'join'>('join')
+	let isSignInOpen = $state(false)
+
+	const openLogin = () => {
+		signInMode = 'login'
+		isSignInOpen = true
+	}
+
+	const openJoin = () => {
+		signInMode = 'join'
+		isSignInOpen = true
+	}
+
+	const closeSignIn = () => {
+		isSignInOpen = false
+	}
+
 	const exampleHref = buildPageHref(buildArtistPath(demoArtists[0].slug))
 </script>
 
@@ -15,8 +34,9 @@
 	<div class="home-frame">
 		<SiteHeader>
 			{#snippet end()}
-				{#if !isSignedIn && !isGitHubPages}
-					<a class="home-header-link" href={signInPath}>Sign in</a>
+				{#if !isSignedIn}
+					<z-button kind="ghost" onclick={openLogin}>Log in</z-button>
+					<z-button tone="primary" onclick={openJoin}>Join</z-button>
 				{/if}
 			{/snippet}
 		</SiteHeader>
@@ -32,15 +52,18 @@
 			<p>No ads. No sign-up or app for listeners. Only your music plays on your page.</p>
 		</div>
 
-		{#if isGitHubPages}
-			<a class="home-action isPrimary" href={exampleHref}>See an example</a>
+		{#if isSignedIn}
+			<a class="home-action isPrimary" href={studioPath}>Go to your page</a>
 		{:else}
-			<a class="home-action isPrimary" href={isSignedIn ? studioPath : signInPath}>
-				{isSignedIn ? 'Go to your page' : 'Sign up for free'}
-			</a>
+			<z-button size="lg" tone="primary" onclick={openJoin}>Join for free</z-button>
+		{/if}
+		{#if isGitHubPages}
+			<a class="home-header-link" href={exampleHref}>See an example</a>
 		{/if}
 	</main>
 </div>
+
+<SignInDialog mode={signInMode} isOpen={isSignInOpen} onClose={closeSignIn} />
 
 <style>
 	.landing {
