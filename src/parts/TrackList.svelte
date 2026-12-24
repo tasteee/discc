@@ -1,10 +1,8 @@
 <script lang="ts">
 	import TrackRow from '../media/TrackRow.svelte'
 	import type { CatalogTrackT } from '../data/types'
-	import { checkIsSignedInArtist } from '../data/viewer.svelte'
 	import { viewport } from '../shell/viewport.svelte'
 	import type { ActionT } from './ActionMenu.svelte'
-	import TrackMenu from './TrackMenu.svelte'
 
 	type TrackListPropsT = {
 		tracks: CatalogTrackT[]
@@ -23,7 +21,6 @@
 	const canDrag = $derived(canMove && viewport.canDrag)
 	const doesShowArtist = $derived(props.tracks.some((track) => track.artistSlug !== props.pageArtistSlug))
 	const doesShowGenre = $derived(!viewport.isCompact && props.tracks.some((track) => track.genre))
-	const hasMenu = $derived(checkIsSignedInArtist())
 
 	const buildListActions = (track: CatalogTrackT, index: number): ActionT[] => {
 		const { onMove, onRemove } = props
@@ -56,19 +53,12 @@
 
 {#snippet rows()}
 	{#each props.tracks as track, index (track.id)}
-		{#snippet menu()}
-			<TrackMenu {track} listActions={buildListActions(track, index)} />
-		{/snippet}
-		<TrackRow {track} queue={props.tracks} position={index + 1} {doesShowArtist} {doesShowGenre} hasHandle={canDrag} menu={hasMenu ? menu : undefined} />
+		<TrackRow {track} queue={props.tracks} {doesShowArtist} {doesShowGenre} hasHandle={canDrag} listActions={buildListActions(track, index)} />
 	{/each}
 {/snippet}
 
-<!-- Pulled out by the rows' own padding, so what's in them
-	lines up with the page. -->
-<z-column margin-x="-9px">
-	{#if canDrag}
-		<z-sortable handle=".drag-handle" onstart={handleDragStart} onsort={handleSort}>{@render rows()}</z-sortable>
-	{:else}
-		{@render rows()}
-	{/if}
-</z-column>
+{#if canDrag}
+	<z-sortable handle=".drag-handle" onstart={handleDragStart} onsort={handleSort}>{@render rows()}</z-sortable>
+{:else}
+	<div>{@render rows()}</div>
+{/if}

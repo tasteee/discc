@@ -1,21 +1,13 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte'
-	import { studio } from '../data/studio.svelte'
+	import { player } from '../media/player'
 	import PlayerBar from '../media/PlayerBar.svelte'
 	import { setPageScroller } from './page-scroll'
-	import Sidebar from './Sidebar.svelte'
-	import TabBar from './TabBar.svelte'
-	import { viewport } from './viewport.svelte'
 
-	// The frame that never moves: places on the left, the
-	// page beside them, the player along the bottom. A
-	// phone puts the places under the player.
-	const props: { hasNav: boolean; children: Snippet } = $props()
-
-	const canNavigate = $derived(props.hasNav && studio.status === 'ready')
-	const hasSidebar = $derived(canNavigate && !viewport.isCompact)
-	const hasTabBar = $derived(canNavigate && viewport.isCompact)
-	const columns = $derived(hasSidebar ? '16.5rem minmax(0, 1fr)' : 'minmax(0, 1fr)')
+	// The page scrolls, and the player floats over the end
+	// of it while something is loaded.
+	const props: { children: Snippet } = $props()
+	const hasPlayer = $derived($player.track !== undefined)
 	let scroller = $state<HTMLElement>()
 
 	$effect(() => {
@@ -24,17 +16,16 @@
 	})
 </script>
 
-<z-grid height="100dvh" columns="minmax(0, 1fr)" rows="minmax(0, 1fr) auto auto">
-	<z-grid {columns} rows="minmax(0, 1fr)" min-height="0">
-		{#if hasSidebar}
-			<z-grid rows="minmax(0, 1fr)" padding-left="2"><Sidebar /></z-grid>
-		{/if}
-		<z-scroll-area bind:this={scroller}>
-			<main>{@render props.children()}</main>
-		</z-scroll-area>
-	</z-grid>
-	<PlayerBar />
-	{#if hasTabBar}
-		<TabBar />
-	{/if}
+<z-grid height="100dvh" columns="minmax(0, 1fr)" rows="minmax(0, 1fr)">
+	<z-scroll-area bind:this={scroller}>
+		<main class={{ 'has-player': hasPlayer }}>{@render props.children()}</main>
+	</z-scroll-area>
 </z-grid>
+<PlayerBar />
+
+<style>
+	/* Room to scroll the last row out from under the player. */
+	.has-player {
+		padding-bottom: 5.5rem;
+	}
+</style>

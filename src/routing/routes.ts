@@ -10,8 +10,6 @@ export type RouteT =
 	| { kind: 'playlist'; artistSlug: string; playlistSlug: string }
 	| { kind: 'signin' }
 	| { kind: 'studio' }
-	| { kind: 'following' }
-	| { kind: 'saved' }
 	| { kind: 'embed-track'; artistSlug: string; trackSlug: string }
 	| { kind: 'not-found' }
 
@@ -26,6 +24,8 @@ export const buildPlaylistPath = (artistSlug: string, playlistSlug: string): str
 	return `/${artistSlug}/playlist/${playlistSlug}`
 }
 
+export const buildArtistPlaylistsPath = (artistSlug: string): string => `${buildArtistPath(artistSlug)}?tab=playlists`
+
 const getSegments = (pathname: string): string[] => {
 	const parts = pathname.split('/').filter((part) => part !== '')
 	return parts.map((part) => decodeURIComponent(part).toLowerCase())
@@ -34,8 +34,6 @@ const getSegments = (pathname: string): string[] => {
 // /studio is where sign-in lands. It sends an artist to
 // their own page, which is where they manage everything.
 export const studioPath = '/studio'
-export const followingPath = '/following'
-export const savedPath = '/saved'
 
 export const buildEmbedTrackPath = (artistSlug: string, trackSlug: string): string => `/embed/${artistSlug}/track/${trackSlug}`
 
@@ -52,12 +50,11 @@ export const parseRoute = (pathname: string): RouteT => {
 	if (isHome) return { kind: 'home' }
 	const isSignIn = segments[0] === 'signin'
 	if (isSignIn) return { kind: 'signin' }
-	const isStudio = segments[0] === 'studio' || segments[0] === 'me'
+	// Following and Saved are gone. Old links to them land
+	// on the artist's own page.
+	const studioSlugs = ['studio', 'me', 'following', 'saved']
+	const isStudio = studioSlugs.includes(segments[0])
 	if (isStudio) return { kind: 'studio' }
-	const isFollowing = segments[0] === 'following' && segments.length === 1
-	if (isFollowing) return { kind: 'following' }
-	const isSaved = segments[0] === 'saved' && segments.length === 1
-	if (isSaved) return { kind: 'saved' }
 	const isEmbed = segments[0] === 'embed'
 	if (isEmbed) return parseEmbedRoute(segments)
 

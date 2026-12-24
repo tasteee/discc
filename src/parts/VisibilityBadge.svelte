@@ -3,7 +3,7 @@
 	import Icon from './Icon.svelte'
 
 	// Only the owner sees this, and only for things that
-	// aren't public. Quiet text, so titles stay loudest.
+	// aren't public.
 	const props: { visibility: VisibilityT } = $props()
 
 	const marks = {
@@ -15,7 +15,5 @@
 </script>
 
 {#if mark}
-	<z-text tag="span" size="xs" color="muted">
-		<z-row gap="1" aligns-y="center"><Icon name={mark.icon} size="sm" />{mark.label}</z-row>
-	</z-text>
+	<z-badge kind="outline" size="sm"><Icon slot="start" name={mark.icon} size="sm" />{mark.label}</z-badge>
 {/if}

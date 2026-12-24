@@ -5,6 +5,7 @@
 	import SiteHeader from '../parts/SiteHeader.svelte'
 	import { buildPageHref, isGitHubPages } from '../routing/page-href'
 	import { navigate } from '../routing/router.svelte'
+	import { viewport } from '../shell/viewport.svelte'
 	import { buildArtistPath, studioPath } from '../routing/routes'
 	import { demoArtists } from '../data/demo-catalog'
 
@@ -36,9 +37,9 @@
 	})
 </script>
 
-<z-container size="1200px" gutter="4">
+<z-container size="72rem" gutter={viewport.isCompact ? '4' : '8'}>
 	<z-column gap="0" padding-y="4">
-		<SiteHeader>
+		<SiteHeader homePath="/">
 			{#snippet end()}
 				{#if !isSignedIn}
 					<z-button kind="ghost" onclick={openLogin}>Log in</z-button>

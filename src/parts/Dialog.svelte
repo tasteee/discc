@@ -30,7 +30,7 @@
 	drawer-below="small"
 	onclose={handleClose}
 >
-	{@render props.children()}
+	<z-box padding-top="3">{@render props.children()}</z-box>
 	{#if props.footer}
 		<z-row slot="footer" gap="2" aligns-x="end" aligns-y="center" is-full-width>
 			{@render props.footer()}

@@ -130,7 +130,7 @@
 	<z-button onclick={handleClose}>Done</z-button>
 {/snippet}
 
-<Dialog size="lg" isOpen={props.open} heading="Upload" description="Each file becomes a track on your page." onClose={handleClose} {footer}>
+<Dialog size="lg" isOpen={props.open} heading="Add tracks" description="Each file becomes a track on your page." onClose={handleClose} {footer}>
 	<z-column gap="3">
 		<z-dropzone
 			is-multiple

@@ -20,12 +20,12 @@
 		if (props.open) picked = [...props.chosenIds]
 	})
 
-	// Other artists' songs come from Save. Each keeps its
-	// artist's name so the credit is always clear.
+	// Other artists' songs keep their artist's name, so the
+	// credit is always clear.
 	const guestTracks = $derived(listPickableGuestTracks())
 	const groups = $derived([
 		{ heading: 'Your tracks', tracks: studio.tracks },
-		{ heading: 'Saved', tracks: guestTracks }
+		{ heading: 'By other artists', tracks: guestTracks }
 	].filter((group) => group.tracks.length > 0))
 	const hasAnyTracks = $derived(groups.length > 0)
 	const pickedCount = $derived(picked.length)
@@ -68,6 +68,6 @@
 			{/each}
 		</z-column>
 	{:else}
-		<z-text color="muted">Upload a track or save another artist's, then add it here.</z-text>
+		<z-text color="muted">Upload a track first, then add it here.</z-text>
 	{/if}
 </Dialog>

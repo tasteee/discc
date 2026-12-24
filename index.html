@@ -1,11 +1,19 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-density="compact">
+<html lang="en" data-theme="light">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-		<meta name="color-scheme" content="light" />
+		<meta name="color-scheme" content="light dark" />
 		<title>tracks</title>
 		<meta name="description" content="A quiet place for your music." />
+		<script>
+			// Follows the device's light or dark setting. Runs
+			// before the first paint so nothing flashes.
+			const darkQuery = window.matchMedia('(prefers-color-scheme: dark)')
+			const applyTheme = () => (document.documentElement.dataset.theme = darkQuery.matches ? 'dark' : 'light')
+			applyTheme()
+			darkQuery.addEventListener('change', applyTheme)
+		</script>
 	</head>
 	<body>
 		<div id="app"></div>

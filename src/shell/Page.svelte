@@ -1,31 +1,31 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte'
-	import { studio } from '../data/studio.svelte'
 	import SiteHeader from '../parts/SiteHeader.svelte'
 	import { viewport } from './viewport.svelte'
 
 	type PagePropsT = {
 		title: string
+		// Forms sit in a narrow column under the same header.
 		size?: string
 		children: Snippet
 	}
 
 	// One column, one width, one rhythm for every page.
-	// Listeners get the name on top; a signed-in artist
-	// has the sidebar or tab bar instead.
 	const props: PagePropsT = $props()
-	const isSignedIn = $derived(studio.status === 'ready')
+	const gutter = $derived(viewport.isCompact ? '4' : '8')
 
 	$effect(() => {
 		document.title = props.title === '' ? 'tracks' : `${props.title} · tracks`
 	})
 </script>
 
-<z-container size={props.size ?? '68rem'} gutter={viewport.isCompact ? '4' : '8'}>
-	<z-column gap="6" padding-top={isSignedIn ? '6' : '3'} padding-bottom="12">
-		{#if !isSignedIn}
-			<SiteHeader />
-		{/if}
-		{@render props.children()}
+<z-container size="72rem" {gutter}>
+	<z-column gap={viewport.isCompact ? '4' : '6'} padding-y="4">
+		<SiteHeader />
+		<z-container size={props.size ?? '100%'} gutter="0">
+			<z-column gap={viewport.isCompact ? '6' : '8'} padding-bottom="12">
+				{@render props.children()}
+			</z-column>
+		</z-container>
 	</z-column>
 </z-container>
