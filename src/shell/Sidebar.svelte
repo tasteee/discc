@@ -11,8 +11,8 @@
 	const currentPath = $derived(getCurrentPath(true))
 </script>
 
-<z-sidebar is-docked value={currentPath}>
-	<z-box slot="header" padding-y="2">
+<z-sidebar value={currentPath}>
+	<z-box slot="header" padding-top="2">
 		<z-link href="/" size="lg" tone="primary" underline="none">tracks</z-link>
 	</z-box>
 	{#each mainLinks as link (link.label)}
@@ -22,13 +22,14 @@
 		</z-sidebar-item>
 	{/each}
 	{#if hasPlaylists}
+		<z-spacer size="2"></z-spacer>
 		<z-sidebar-group label="Playlists">
 			{#each playlistLinks as link (link.path)}
 				<z-sidebar-item value={link.path} href={link.path}>{link.label}</z-sidebar-item>
 			{/each}
 		</z-sidebar-group>
 	{/if}
-	<z-column slot="footer" gap="2" padding-x="2">
+	<z-column slot="footer" gap="2">
 		<z-button is-full-width onclick={openUpload}>
 			<Icon slot="start" name="upload-simple" size="sm" />
 			Upload

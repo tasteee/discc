@@ -21,7 +21,7 @@
 	// picture, name, facts, then what you can do.
 	const props: MediaHeaderPropsT = $props()
 	const isArtist = $derived(props.kind === 'Artist')
-	const imageWidth = $derived(viewport.isCompact ? '144px' : '208px')
+	const imageWidth = $derived(viewport.isCompact ? '112px' : '208px')
 	const factLine = $derived(props.facts.filter((fact) => fact !== '').join(' · '))
 </script>
 

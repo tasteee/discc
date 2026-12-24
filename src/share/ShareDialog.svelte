@@ -35,13 +35,16 @@
 
 <Dialog {isOpen} heading={`Share “${title}”`} onClose={closeShare} footer={canShareNatively ? footer : undefined}>
 	<z-column gap="5">
-		<z-field label="Link">
-			<z-copy-field value={link}></z-copy-field>
-		</z-field>
+		<z-column gap="2">
+			<z-text size="sm" weight={500}>Link</z-text>
+			<z-copy-field aria-label="Link" value={link}></z-copy-field>
+		</z-column>
 		{#if embedCode !== ''}
-			<z-field label="Embed" description="Paste into any website.">
-				<z-copy-field value={embedCode}></z-copy-field>
-			</z-field>
+			<z-column gap="2">
+				<z-text size="sm" weight={500}>Embed</z-text>
+				<z-copy-field aria-label="Embed code" value={embedCode}></z-copy-field>
+				<z-text size="sm" color="muted">Paste into any website.</z-text>
+			</z-column>
 		{/if}
 	</z-column>
 </Dialog>

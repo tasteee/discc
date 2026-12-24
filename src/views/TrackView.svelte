@@ -59,7 +59,7 @@
 	{/if}
 	{#if hasMore}
 		<z-column gap="4">
-			<z-heading tag="h2" size="sm">{moreLabel}</z-heading>
+			<z-heading tag="h2" size="xs">{moreLabel}</z-heading>
 			<TrackList tracks={props.moreTracks} />
 		</z-column>
 	{/if}

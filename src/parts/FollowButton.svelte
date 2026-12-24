@@ -17,7 +17,7 @@
 	const isFollowing = $derived(checkIsFollowing(props.artist.id))
 	const label = $derived(isFollowing ? 'Following' : 'Follow')
 	const iconName = $derived(isFollowing ? 'user-check' : 'user-plus')
-	const kind = $derived(isFollowing ? 'solid' : 'soft')
+	const kind = $derived(isFollowing ? 'outline' : 'soft')
 
 	const handleClick = () => toggleFollow(props.artist.id)
 </script>

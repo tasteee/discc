@@ -42,7 +42,7 @@
 	{#each groups as group (group.heading)}
 		<z-column gap="4">
 			{#if hasHeadings}
-				<z-heading tag="h2" size="sm">{group.heading}</z-heading>
+				<z-heading tag="h2" size="xs">{group.heading}</z-heading>
 			{/if}
 			<z-grid columns="2" small-columns="3" large-columns="4" gap="5">
 				{#each group.playlists as playlist (playlist.id)}

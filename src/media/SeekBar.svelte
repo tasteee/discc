@@ -7,18 +7,17 @@
 	const props: { duration?: number; isDisabled?: boolean } = $props()
 	const elapsed = $derived(props.isDisabled ? 0 : Math.floor($player.currentTime))
 	const length = $derived(Math.floor((props.isDisabled ? props.duration : $player.duration) ?? 0))
+	const readout = $derived(`${formatDuration(elapsed)} / ${formatDuration(length)}`)
 	const handleInput = (event: CustomEvent<{ value: number }>) => player.seek(event.detail.value)
 </script>
 
-<z-grid columns="2.75rem minmax(0, 1fr) 2.75rem" gap="2" aligns-y="center" is-full-width>
-	<z-text tag="span" size="sm" color="muted">{formatDuration(elapsed)}</z-text>
-	<z-slider
-		aria-label="Playback position"
-		min={0}
-		max={Math.max(1, length)}
-		value={elapsed}
-		is-disabled={props.isDisabled || length === 0}
-		oninput={handleInput}
-	></z-slider>
-	<z-text tag="span" size="sm" color="muted">{formatDuration(length)}</z-text>
-</z-grid>
+<z-slider
+	aria-label="Playback position"
+	min={0}
+	max={Math.max(1, length)}
+	value={elapsed}
+	is-disabled={props.isDisabled || length === 0}
+	oninput={handleInput}
+>
+	<span slot="value">{readout}</span>
+</z-slider>

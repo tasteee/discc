@@ -13,8 +13,8 @@
 </script>
 
 <z-row gap="4" aligns-x="between" aligns-y="end" is-full-width>
-	<z-column gap="1">
-		<z-heading tag="h1" size="xxl">{props.title}</z-heading>
+	<z-column gap="2">
+		<z-display size="sm">{props.title}</z-display>
 		<z-text color="muted">{props.description}</z-text>
 	</z-column>
 	{@render props.action?.()}

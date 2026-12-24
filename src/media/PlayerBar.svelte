@@ -62,8 +62,8 @@
 					<z-button is-icon size="sm" kind="ghost" aria-label={muteLabel} onclick={player.toggleMuted}>
 						<Icon name={volumeIcon} size="sm" />
 					</z-button>
-					<z-box width="96px">
-						<z-slider aria-label="Volume" value={volume} oninput={handleVolume}></z-slider>
+					<z-box width="144px">
+						<z-slider aria-label="Volume" value={volume} value-suffix="%" oninput={handleVolume}></z-slider>
 					</z-box>
 					<z-button is-icon size="sm" kind="ghost" aria-label="Close player" onclick={player.stop}>
 						<Icon name="x" size="sm" />
