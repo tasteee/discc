@@ -1,49 +1,65 @@
 <script lang="ts">
+	import Icon from './Icon.svelte'
 	import { checkIsOwnSlug, studio } from '../data/studio.svelte'
-	import { readValue } from './read-value'
-	import { navigate, router } from '../routing/router.svelte'
+	import { router } from '../routing/router.svelte'
 	import { buildArtistPath, followingPath, savedPath } from '../routing/routes'
-	import type { RouteT } from '../routing/routes'
 
-	type AppTabT = 'me' | 'following' | 'saved' | ''
+	const route = $derived(router.route)
+	const artistSlug = $derived('artistSlug' in route ? route.artistSlug : '')
+	const active = $derived(checkIsOwnSlug(artistSlug) ? 'me' : route.kind)
 
-	// The signed-in artist's way around: their own page,
-	// who they follow, what they saved. Messages is coming.
-	const getRouteArtistSlug = (route: RouteT): string => {
-		const hasArtist = 'artistSlug' in route
-		if (!hasArtist) return ''
-		return route.artistSlug
-	}
-
-	const getSelectedTab = (route: RouteT): AppTabT => {
-		const isFollowing = route.kind === 'following'
-		if (isFollowing) return 'following'
-		const isSaved = route.kind === 'saved'
-		if (isSaved) return 'saved'
-		const isOwnPage = checkIsOwnSlug(getRouteArtistSlug(route))
-		if (isOwnPage) return 'me'
-		return ''
-	}
-
-	const selectedTab = $derived(getSelectedTab(router.route))
-	const ownPagePath = $derived(buildArtistPath(studio.artist?.slug ?? ''))
-
-	const tabPaths = $derived<Record<string, string>>({
-		me: ownPagePath,
-		following: followingPath,
-		saved: savedPath
-	})
-
-	const handleChange = (event: Event) => {
-		const tab = readValue(event)
-		const path = tabPaths[tab]
-		if (path) navigate(path)
-	}
+	const links = $derived([
+		{ key: 'me', label: 'Me', href: buildArtistPath(studio.artist?.slug ?? ''), icon: 'user' },
+		{ key: 'following', label: 'Following', href: followingPath, icon: 'users' },
+		{ key: 'saved', label: 'Saved', href: savedPath, icon: 'bookmark-simple' }
+	])
 </script>
 
-<fem-tab-bar class="app-tabs" label="femes" value={selectedTab} onchange={handleChange}>
-	<fem-tab-bar-item value="me"><fem-icon slot="icon" name="user"></fem-icon>Me</fem-tab-bar-item>
-	<fem-tab-bar-item value="following"><fem-icon slot="icon" name="users"></fem-icon>Following</fem-tab-bar-item>
-	<fem-tab-bar-item value="saved"><fem-icon slot="icon" name="bookmark-simple"></fem-icon>Saved</fem-tab-bar-item>
-	<fem-tab-bar-item value="messages" disabled><fem-icon slot="icon" name="chat-circle"></fem-icon>Messages</fem-tab-bar-item>
-</fem-tab-bar>
+<nav class="app-tabs" aria-label="tracks">
+	{#each links as link (link.key)}
+		<a href={link.href} aria-current={active === link.key ? 'page' : undefined}>
+			<Icon name={link.icon} />
+			{link.label}
+		</a>
+	{/each}
+	<span aria-disabled="true" title="Coming soon"><Icon name="chat-circle" />Messages</span>
+</nav>
+
+<style>
+	.app-tabs {
+		box-sizing: border-box;
+		display: flex;
+		padding: var(--space-1);
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-lg);
+		background: var(--surface-overlay);
+		box-shadow: 0 4px 20px rgb(0 0 0 / 12%);
+	}
+
+	a, span {
+		flex: 1;
+		display: grid;
+		justify-items: center;
+		align-content: center;
+		gap: var(--space-1);
+		min-height: var(--tab-bar-item-height);
+		border-radius: var(--radius-md);
+		font-size: var(--font-size-xs);
+		color: var(--text-secondary);
+	}
+
+	a[aria-current='page'] {
+		color: var(--text-strong);
+		background: var(--surface-strong);
+	}
+
+	span {
+		opacity: var(--control-disabled-opacity);
+	}
+
+	@media (min-width: 900px) {
+		.app-tabs {
+			display: none;
+		}
+	}
+</style>

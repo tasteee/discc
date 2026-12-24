@@ -1,4 +1,4 @@
-import type { FemesTrackT, PlaylistT } from '../data/types'
+import type { CatalogTrackT, PlaylistT } from '../data/types'
 
 // Which manage dialog is open. Any page or menu opens
 // one by name; OwnerDialogs draws them all, once, for
@@ -7,9 +7,9 @@ import type { FemesTrackT, PlaylistT } from '../data/types'
 type OwnerDialogsT = {
 	isUploadOpen: boolean
 	isProfileOpen: boolean
-	editingTrack: FemesTrackT | undefined
-	deletingTrack: FemesTrackT | undefined
-	pickingPlaylistFor: FemesTrackT | undefined
+	editingTrack: CatalogTrackT | undefined
+	deletingTrack: CatalogTrackT | undefined
+	pickingPlaylistFor: CatalogTrackT | undefined
 	isNewPlaylistOpen: boolean
 	newPlaylistTrackId: string
 	editingPlaylist: PlaylistT | undefined
@@ -35,19 +35,19 @@ export const closeUpload = () => (ownerDialogs.isUploadOpen = false)
 export const openProfile = () => (ownerDialogs.isProfileOpen = true)
 export const closeProfile = () => (ownerDialogs.isProfileOpen = false)
 
-export const openEditTrack = (track: FemesTrackT) => (ownerDialogs.editingTrack = track)
+export const openEditTrack = (track: CatalogTrackT) => (ownerDialogs.editingTrack = track)
 export const closeEditTrack = () => (ownerDialogs.editingTrack = undefined)
 
 // Delete always asks first. It replaces the edit dialog
 // when opened from there.
-export const openDeleteTrack = (track: FemesTrackT) => {
+export const openDeleteTrack = (track: CatalogTrackT) => {
 	ownerDialogs.editingTrack = undefined
 	ownerDialogs.deletingTrack = track
 }
 
 export const closeDeleteTrack = () => (ownerDialogs.deletingTrack = undefined)
 
-export const openAddToPlaylist = (track: FemesTrackT) => (ownerDialogs.pickingPlaylistFor = track)
+export const openAddToPlaylist = (track: CatalogTrackT) => (ownerDialogs.pickingPlaylistFor = track)
 export const closeAddToPlaylist = () => (ownerDialogs.pickingPlaylistFor = undefined)
 
 // "New playlist…" can start with a track already in it.

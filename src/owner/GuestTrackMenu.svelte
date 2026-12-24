@@ -1,5 +1,6 @@
 <script lang="ts">
-	import type { FemesTrackT } from '../data/types'
+	import ActionMenu from '../parts/ActionMenu.svelte'
+	import type { CatalogTrackT } from '../data/types'
 	import { toggleSave } from '../data/viewer.svelte'
 	import { navigate } from '../routing/router.svelte'
 	import { buildArtistPath } from '../routing/routes'
@@ -7,7 +8,7 @@
 	import { shareLink } from './share-link'
 
 	type GuestTrackMenuPropsT = {
-		track: FemesTrackT
+		track: CatalogTrackT
 	}
 
 	// The "⋯" on another artist's saved song.
@@ -21,12 +22,9 @@
 	const handleUnsave = () => toggleSave(props.track.id)
 </script>
 
-<fem-menu>
-	<fem-button slot="trigger" kind="ghost" shape="circle" size="small" label={menuLabel}>
-		<fem-icon name="dots-three"></fem-icon>
-	</fem-button>
-	<fem-menu-item onclick={handleAddToPlaylist}>Add to playlist</fem-menu-item>
-	<fem-menu-item onclick={handleShare}>Share</fem-menu-item>
-	<fem-menu-item onclick={handleArtist}>{artistLabel}</fem-menu-item>
-	<fem-menu-item onclick={handleUnsave}>Remove from saved</fem-menu-item>
-</fem-menu>
+<ActionMenu label={menuLabel} actions={[
+	{ label: 'Add to playlist', run: handleAddToPlaylist },
+	{ label: 'Share', run: handleShare },
+	{ label: artistLabel, run: handleArtist },
+	{ label: 'Remove from saved', run: handleUnsave }
+]} />

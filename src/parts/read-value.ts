@@ -1,8 +1,13 @@
-type ValueElementT = HTMLElement & { value: string }
+export const readValue = (event: Event, maxLength?: number): string => {
+	const { value } = (event as CustomEvent<{ value: string }>).detail
+	if (maxLength === undefined || value.length <= maxLength) return value
+	const limited = value.slice(0, maxLength)
+	const field = event.currentTarget as HTMLElement & { value: string }
+	field.value = limited
+	return limited
+}
 
-// The current value of a fem input, select, or textarea
-// from one of its events.
-export const readValue = (event: Event): string => {
-	const element = event.currentTarget as ValueElementT
-	return element.value
+export const readSelection = (event: Event): string => {
+	const { value } = (event as CustomEvent<{ value?: string | string[] }>).detail
+	return Array.isArray(value) ? value[0] ?? '' : value ?? ''
 }

@@ -1,8 +1,9 @@
 <script lang="ts">
-	import type { FemesTrackT } from '../data/types'
+	import TrackRow from '../media/TrackRow.svelte'
+	import type { CatalogTrackT } from '../data/types'
 
 	type TrackListPropsT = {
-		tracks: FemesTrackT[]
+		tracks: CatalogTrackT[]
 	}
 
 	// Every row plays the whole list from its own spot.
@@ -11,6 +12,6 @@
 
 <div class="track-list">
 	{#each props.tracks as track (track.id)}
-		<fem-track-row {track} queue={props.tracks}></fem-track-row>
+		<TrackRow {track} queue={props.tracks} />
 	{/each}
 </div>

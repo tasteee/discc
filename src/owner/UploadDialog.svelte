@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatFileSize } from '@tasteee/fem/foundation'
+	import { formatFileSize } from '../parts/format-media'
 	import { prepareAudioUpload } from '../data/convert-audio'
 	import { addTrack } from '../data/studio.svelte'
 	import { buildTitleFromFileName, getErrorReason, uploadFile } from '../data/studio-api'
@@ -100,15 +100,16 @@
 	}
 
 	const handleFilesChange = (event: Event) => {
-		const detail = (event as CustomEvent<{ files: File[] }>).detail
+		if (!(event instanceof CustomEvent)) return
+		const detail: { files: File[] } = event.detail
 		const picker = event.currentTarget as HTMLElement & { files: File[] }
 		picker.files = []
 		for (const file of detail.files) enqueue(file)
 	}
 
 	const handleReject = (event: Event) => {
-		const detail = (event as CustomEvent<{ file: File; reason: string }>).detail
-		addRow(detail.file, 'failed', describeFailure(detail.reason))
+		const { files, reason } = (event as CustomEvent<{ files: File[]; reason: string }>).detail
+		for (const file of files) addRow(file, 'failed', reason)
 	}
 
 	const handleClose = () => {
@@ -119,36 +120,36 @@
 	}
 </script>
 
-<fem-dialog class="studio-dialog isWide" open={props.open} heading="Upload tracks" onclose={handleClose}>
-	<fem-column gap="3">
-		<fem-text size="small" color="muted">Each file becomes a track. Edit its details after.</fem-text>
-		<fem-file-upload
-			multiple
+<z-dialog size="lg" is-open={props.open} heading="Upload tracks" onclose={handleClose}>
+	<z-column gap="3">
+		<z-text size="sm" color="muted">Each file becomes a track. Edit its details after.</z-text>
+		<z-dropzone
+			is-multiple
 			accept="audio/*,video/*,.mp3,.wav,.aif,.aiff,.flac,.m4a,.aac,.mp4,.mov,.webm"
 			max-size={maxInputBytes}
-			description="Any audio or video file · we make it an MP3"
-			onchange={handleFilesChange}
+			aria-label="Choose audio or video files"
+			ondrop={handleFilesChange}
 			onreject={handleReject}
-		></fem-file-upload>
+		>Any audio or video file · we make it an MP3</z-dropzone>
 		{#each uploads as row (row.id)}
-			{@const isWorking = row.state === 'waiting' || row.state === 'converting' || row.state === 'uploading'}
-			{@const isDone = row.state === 'done'}
+			{const isWorking = $derived(row.state === 'waiting' || row.state === 'converting' || row.state === 'uploading')}
+			{const isDone = $derived(row.state === 'done')}
 			<div class="upload-row">
-				<fem-row align-y="center" gap="2">
-					<fem-text truncate weight="medium">{row.fileName}</fem-text>
+				<z-row aligns-y="center" gap="2">
+					<z-text class="truncate" weight={500}>{row.fileName}</z-text>
 					<span class="numeric muted">{row.sizeLabel}</span>
-				</fem-row>
+				</z-row>
 				{#if isWorking}
-					<fem-text size="small" color="muted">{getStatusText(row)}</fem-text>
-					<fem-progress value={row.percent} max={100} label={getStatusLabel(row)}></fem-progress>
+					<z-text size="sm" color="muted">{getStatusText(row)}</z-text>
+					<z-progress value={row.percent} max={100} aria-label={getStatusLabel(row)}></z-progress>
 				{:else if isDone}
-					<fem-text size="small" color="success">Added to your tracks</fem-text>
+					<z-text size="sm" color="success">Added to your tracks</z-text>
 				{:else}
-					<fem-text size="small" color="danger">{row.failure}</fem-text>
+					<z-text size="sm" color="danger">{row.failure}</z-text>
 				{/if}
 			</div>
 		{/each}
-	</fem-column>
-	<fem-text slot="actions" size="small" color="muted">Uploads keep going if you close this.</fem-text>
-	<fem-button slot="actions" onclick={handleClose}>Done</fem-button>
-</fem-dialog>
+	</z-column>
+	<z-text slot="footer" size="sm" color="muted">Uploads keep going if you close this.</z-text>
+	<z-button slot="footer" onclick={handleClose}>Done</z-button>
+</z-dialog>

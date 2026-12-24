@@ -52,7 +52,7 @@
 </script>
 
 {#if isSignedIn}
-	<nav class="header-nav" aria-label="femes">
+	<nav class="header-nav" aria-label="tracks">
 		{#each links as link (link.key)}
 			<a class={buildClassName(link)} href={link.path} aria-current={getAriaCurrent(link)}>{link.label}</a>
 		{/each}

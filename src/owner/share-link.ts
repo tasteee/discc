@@ -1,14 +1,14 @@
-import { showToast } from '@tasteee/fem'
+import { toaster } from '@tasteee/zest/z-toaster'
 
-// Shares any femes path: the phone's share sheet where
+// Shares any tracks path: the phone's share sheet where
 // there is one, a copied link everywhere else.
 export const shareLink = async (path: string, title: string) => {
-	const url = `${window.location.origin}${path}`
+	const url = new URL(path, window.location.origin).href
 	const canShare = typeof navigator.share === 'function'
 
 	if (!canShare) {
 		await navigator.clipboard.writeText(url)
-		showToast('Link copied')
+		toaster.show('Link copied')
 		return
 	}
 
@@ -17,6 +17,6 @@ export const shareLink = async (path: string, title: string) => {
 	} catch (shareError) {
 		// Closing the share sheet throws. Nothing to do.
 		const wasDismissed = shareError instanceof DOMException && shareError.name === 'AbortError'
-		if (!wasDismissed) console.warn('femes: share failed', shareError)
+		if (!wasDismissed) console.warn('tracks: share failed', shareError)
 	}
 }

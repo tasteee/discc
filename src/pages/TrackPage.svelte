@@ -1,4 +1,6 @@
 <script lang="ts">
+	import ShareField from '../parts/ShareField.svelte'
+	import NowPlaying from '../media/NowPlaying.svelte'
 	import { getTrackPage } from '../data/catalog'
 	import type { TrackPageT } from '../data/types'
 	import ArtistChip from '../parts/ArtistChip.svelte'
@@ -47,31 +49,31 @@
 	<LoadingPage />
 {:then page}
 	{#if page}
-		{@const hasDescription = page.track.description !== ''}
-		{@const hasMore = page.moreTracks.length > 0}
+		{const hasDescription = $derived(page.track.description !== '')}
+		{const hasMore = $derived(page.moreTracks.length > 0)}
 		<div class="app-page">
 			<SiteHeader />
 			<div class="track-layout">
-				<fem-now-playing track={page.track} queue={buildQueue(page)} artistHref={buildArtistPath(page.artist.slug)}></fem-now-playing>
+				<NowPlaying track={page.track} queue={buildQueue(page)} artistHref={buildArtistPath(page.artist.slug)} />
 				<aside class="track-side">
 					<div class="track-side-head">
 						<ArtistChip artist={page.artist} />
 						<SaveButton track={page.track} />
 					</div>
 					{#if hasDescription}
-						<fem-text color="muted">{page.track.description}</fem-text>
+						<z-text color="muted">{page.track.description}</z-text>
 					{/if}
-					<fem-field label="Link">
-						<fem-copy-field value={buildShareUrl()} shareable shareTitle={page.track.title}></fem-copy-field>
-					</fem-field>
-					<fem-field label="Embed" help="Paste into any website.">
-						<fem-copy-field label="Embed code" value={buildEmbedCode(page)}></fem-copy-field>
-					</fem-field>
+					<z-field label="Link">
+						<ShareField value={buildShareUrl()} title={page.track.title} />
+					</z-field>
+					<z-field label="Embed" description="Paste into any website.">
+						<z-copy-field aria-label="Embed code" value={buildEmbedCode(page)}></z-copy-field>
+					</z-field>
 					{#if hasMore}
-						<fem-column gap="2">
+						<z-column gap="2">
 							<span class="section-label">{buildMoreLabel(page)}</span>
 							<TrackList tracks={page.moreTracks} />
-						</fem-column>
+						</z-column>
 					{/if}
 				</aside>
 			</div>

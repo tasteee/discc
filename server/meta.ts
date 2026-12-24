@@ -5,7 +5,7 @@ import { loadArtistPage, loadPlaylistPage, loadTrackPage } from './public-api'
 import type { LookupT } from './public-api'
 
 // Link previews. When iMessage, Discord, or Instagram
-// fetch a femes link, the page's head already names the
+// fetch a tracks link, the page's head already names the
 // track, its art, and its audio.
 
 type PageMetaT = {
@@ -18,11 +18,11 @@ type PageMetaT = {
 	isUnlisted: boolean
 }
 
-const siteName = 'femes'
+const siteName = 'tracks'
 const defaultImage = '/og-default.png'
 
 const defaultMeta: PageMetaT = {
-	title: 'femes',
+	title: 'tracks',
 	description: 'A quiet place for your music.',
 	image: defaultImage,
 	type: 'website',

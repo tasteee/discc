@@ -1,66 +1,48 @@
-# femes
+# tracks
 
-A quiet place for your music. Built with fem and fem-media, hosted on Cloudflare Pages with D1 and R2.
+A quiet place for your music at **tracks.ink**. The frontend is a Svelte 5 single-page app built with Vite and `@tasteee/zest@2.0.0-rc.2`. Cloudflare Pages serves the static build and runs the existing Worker for sign-in, uploads, streaming, and link previews.
 
-## Addresses
+## Routes
 
-| Page | Path |
+| Page | Example |
 | --- | --- |
 | Artist | `/tasteink` |
 | Track | `/tasteink/track/safeword` |
 | Playlist | `/tasteink/playlist/late-night-drafts` |
-| Sign in | `/signin` |
-| After sign-in | `/studio` (goes to your own page) |
-| Following | `/following` |
-| Saved | `/saved` |
 | Embed | `/embed/tasteink/track/safeword` |
+| Sign in | `/signin` |
+| Artist settings and uploads | `/studio` redirects signed-in artists to their page |
+| Library | `/following` and `/saved` |
 
-Renamed tracks and playlists keep their old links working.
+Renamed tracks and playlists keep their old paths through redirects.
 
-There is no separate studio. A signed-in artist manages everything from their own pages (upload, edit, reorder, playlists, profile) and moves around with the bottom tab bar. Listeners never see any of it.
+## Develop
 
-## How it fits together
+Use Node.js 22.19 or newer and npm. Run commands from the repository root.
 
-- **`src/`**: the Svelte app. Pages read through `data/catalog.ts` (public) and `data/studio.svelte.ts` (the signed-in artist's own things; `owner/` holds their manage views and dialogs).
-- **`server/worker.ts`**: one Worker, bundled to `dist/_worker.js`. Pages runs it for every request:
-  - `/api/...`: public pages, sign-in, and the signed-in artist's API (`/api/studio/...`)
-  - `/media/...`: files from R2, with byte ranges so audio can seek
-  - everything else: the app, with link-preview tags (title, art, audio) written into its head for that page
-- **`migrations/`**: database tables. The Worker applies new ones on the first request after a deploy.
-- **Uploads**: audio goes up in 20 MB parts (Cloudflare caps one request at 100 MB); images go whole. Files live in R2 under `artists/<id>/`.
-- **Sign-in**: a one-time email link (15 minutes), then a 30-day session cookie. Only token hashes are stored.
+```sh
+npm ci
+npm run dev        # http://localhost:5200, visual demo catalog
+npm run typecheck
+npm run build      # dist/ contains the app and _worker.js
+npm run preview    # http://localhost:5201, local Pages, D1 and R2
+```
 
-## Cloudflare settings
+The visual demo includes example metadata. To test playback, upload a file you have permission to use in the local Pages preview. To test sign-in without sending email, put `DEV_SHOW_LINKS=true` in a local `.dev.vars` file. Use the sign-in link shown on screen, create your artist page, then upload a track. Never enable `DEV_SHOW_LINKS` in a deployed environment.
 
-Bindings on the Pages project (Production and Preview):
+The Worker uses `/api/*` for catalog and studio requests and `/media/*` to stream R2 objects with byte ranges. It applies the existing D1 migrations and records them in `d1_migrations`. The UI and shared audio player live under `src/`, and the Worker source is under `server/`.
 
-| Binding | Points at |
+## Cloudflare Pages
+
+Create or connect the Pages project **tracks** in the Cloudflare account that owns the existing resources. For a Git-integrated Pages project, set the production branch to `main`, leave the root directory at the repository root, set the build command to `npm run build`, and set the output directory to `dist`. For a Direct Upload project, build locally and use `npm run deploy -- --branch <branch>`.
+
+The Wrangler config uses these bindings in both preview and production.
+
+| Binding | Existing resource |
 | --- | --- |
 | `DB` | D1 `femes-db` |
 | `MEDIA` | R2 `femes-media` |
 
-Variables (Settings → Variables and Secrets):
+Set `RESEND_API_KEY` as a secret and `MAIL_FROM` to a verified Resend sender such as `tracks <hello@tracks.ink>` for both environments. The built-in Resend onboarding sender can send only to the account's own email address.
 
-| Name | Value |
-| --- | --- |
-| `RESEND_API_KEY` | Secret. From resend.com → API Keys. |
-| `MAIL_FROM` | `femes <onboarding@resend.dev>` to start. That sender only delivers to the email on your Resend account; add your own domain in Resend to email anyone. |
-
-Check it at `/api/health`: `database`, `media`, and `email` should all be `true`, and `tables` should list `artists`, `tracks`, and the rest.
-
-## Develop
-
-From the repo root:
-
-```sh
-npm run dev:femes     # app only, demo data, localhost:5200
-npm run build:femes   # apps/femes/dist, app + worker
-```
-
-The full stack locally, from `apps/femes`:
-
-```sh
-echo "DEV_SHOW_LINKS=true" > .dev.vars   # sign-in links show on screen
-npm run build
-npm run preview                           # localhost:5201, local D1 and R2
-```
+On the Pages preview, verify that `/api/health` reports `database`, `media`, and `email` as `true`, and that the table list includes `artists`, `tracks`, and `playlists`. Check existing artist, track, playlist, and embed URLs. Because the preview uses the existing stores, sign in and test upload and playback with a designated test artist and test media. Then attach `tracks.ink` in Pages and repeat the checks on the custom domain. The old monorepo app stays deployed until the production checks pass.

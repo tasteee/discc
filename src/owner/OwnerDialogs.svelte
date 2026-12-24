@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { showToast } from '@tasteee/fem'
+	import { toaster } from '@tasteee/zest/z-toaster'
 	import { removePlaylist, removeTrack, setPlaylistTracks, studio } from '../data/studio.svelte'
 	import { getErrorReason } from '../data/studio-api'
 	import { navigate } from '../routing/router.svelte'
@@ -43,9 +43,9 @@
 			await removeTrack(track.id)
 			dialogs.closeDeleteTrack()
 			leaveIfOnPath(track.href ?? '')
-			showToast(`Deleted ${track.title}`)
+			toaster.show(`Deleted ${track.title}`)
 		} catch (deleteError) {
-			showToast(`Couldn't delete (${getErrorReason(deleteError)}).`)
+			toaster.show(`Couldn't delete (${getErrorReason(deleteError)}).`)
 		} finally {
 			isDeleting = false
 		}
@@ -61,9 +61,9 @@
 			await removePlaylist(playlist.id)
 			dialogs.closeDeletePlaylist()
 			leaveIfOnPath(playlistPath)
-			showToast(`Deleted ${playlist.name}`)
+			toaster.show(`Deleted ${playlist.name}`)
 		} catch (deleteError) {
-			showToast(`Couldn't delete (${getErrorReason(deleteError)}).`)
+			toaster.show(`Couldn't delete (${getErrorReason(deleteError)}).`)
 		} finally {
 			isDeleting = false
 		}
@@ -77,7 +77,7 @@
 		try {
 			await setPlaylistTracks(playlist.id, trackIds)
 		} catch (saveError) {
-			showToast(`Couldn't update tracks (${getErrorReason(saveError)}).`)
+			toaster.show(`Couldn't update tracks (${getErrorReason(saveError)}).`)
 		}
 	}
 </script>

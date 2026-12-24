@@ -1,12 +1,13 @@
 <script lang="ts">
-	import { showToast } from '@tasteee/fem'
+	import Icon from '../parts/Icon.svelte'
+	import { toaster } from '@tasteee/zest/z-toaster'
 	import { setPlaylistTracks, studio } from '../data/studio.svelte'
 	import { getErrorReason } from '../data/studio-api'
-	import type { FemesTrackT, PlaylistT } from '../data/types'
+	import type { CatalogTrackT, PlaylistT } from '../data/types'
 	import { formatTrackCount } from '../parts/format-count'
 
 	type AddToPlaylistDialogPropsT = {
-		track: FemesTrackT | undefined
+		track: CatalogTrackT | undefined
 		onNewPlaylist: (trackId: string) => void
 		onClose: () => void
 	}
@@ -41,7 +42,7 @@
 		try {
 			await setPlaylistTracks(playlist.id, nextIds)
 		} catch (saveError) {
-			showToast(`Couldn't update the playlist (${getErrorReason(saveError)}).`)
+			toaster.show(`Couldn't update the playlist (${getErrorReason(saveError)}).`)
 		}
 	}
 
@@ -51,25 +52,27 @@
 	}
 </script>
 
-<fem-dialog class="studio-dialog" open={isOpen} {heading} onclose={props.onClose}>
+<z-dialog class="studio-dialog" is-open={isOpen} {heading} onclose={props.onClose}>
 	{#if hasPlaylists}
 		<div class="pick-groups">
 			{#each studio.playlists as playlist (playlist.id)}
-				{@const hasTrack = checkHasTrack(playlist)}
-				<fem-list-item interactive selected={hasTrack} label={playlist.name} description={describePlaylist(playlist)} onselect={() => togglePlaylist(playlist)}>
-					<fem-image slot="leading" class="studio-row-art" src={playlist.coverUrl} alt="" radius="small"></fem-image>
-					{#if hasTrack}
-						<fem-icon slot="trailing" name="check"></fem-icon>
-					{/if}
-				</fem-list-item>
+				{const hasTrack = $derived(checkHasTrack(playlist))}
+				<button class="choice-row" type="button" aria-pressed={hasTrack} onclick={() => togglePlaylist(playlist)}>
+					<z-image class="studio-row-art" src={playlist.coverUrl} alt="" radius="sm"></z-image>
+					<span class="choice-row-copy">
+						<span>{playlist.name}</span>
+						<span class="muted">{describePlaylist(playlist)}</span>
+					</span>
+					{#if hasTrack}<Icon name="check" />{/if}
+				</button>
 			{/each}
 		</div>
 	{:else}
-		<fem-text color="muted">No playlists yet. Start one with this track.</fem-text>
+		<z-text color="muted">No playlists yet. Start one with this track.</z-text>
 	{/if}
-	<fem-button slot="actions" kind="soft" onclick={handleNewPlaylist}>
-		<fem-icon name="plus"></fem-icon>
+	<z-button slot="footer" kind="soft" onclick={handleNewPlaylist}>
+		<Icon name="plus" />
 		New playlist
-	</fem-button>
-	<fem-button slot="actions" onclick={props.onClose}>Done</fem-button>
-</fem-dialog>
+	</z-button>
+	<z-button slot="footer" onclick={props.onClose}>Done</z-button>
+</z-dialog>

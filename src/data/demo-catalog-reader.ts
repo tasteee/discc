@@ -1,5 +1,5 @@
 import { demoArtists, demoPlaylists, demoTracks } from './demo-catalog'
-import type { ArtistPageT, FemesTrackT, PlaylistPageT, TrackPageT } from './types'
+import type { ArtistPageT, CatalogTrackT, PlaylistPageT, TrackPageT } from './types'
 
 // Answers from the demo catalog, shaped exactly like
 // the API's, for working on pages with no backend.
@@ -10,10 +10,10 @@ const findArtist = (artistSlug: string) => demoArtists.find((artist) => artist.s
 
 // Private tracks never reach a listener. Unlisted ones
 // open by link but stay off the profile.
-const checkIsListed = (track: FemesTrackT): boolean => track.visibility === 'public'
-const checkIsReachable = (track: FemesTrackT): boolean => track.visibility !== 'private'
+const checkIsListed = (track: CatalogTrackT): boolean => track.visibility === 'public'
+const checkIsReachable = (track: CatalogTrackT): boolean => track.visibility !== 'private'
 
-const getArtistTracks = (artistSlug: string): FemesTrackT[] => {
+const getArtistTracks = (artistSlug: string): CatalogTrackT[] => {
 	return demoTracks.filter((track) => track.artistSlug === artistSlug)
 }
 
@@ -47,6 +47,6 @@ export const getPlaylistPage = async (artistSlug: string, playlistSlug: string):
 	if (!isVisible) return undefined
 	const findTrack = (trackId: string) => demoTracks.find((track) => track.id === trackId)
 	const foundTracks = playlist.trackIds.map(findTrack)
-	const tracks = foundTracks.filter((track): track is FemesTrackT => track !== undefined && checkIsReachable(track))
+	const tracks = foundTracks.filter((track): track is CatalogTrackT => track !== undefined && checkIsReachable(track))
 	return { artist, playlist, tracks }
 }

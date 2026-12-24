@@ -2,7 +2,7 @@
 	import { updatePlaylist } from '../data/studio.svelte'
 	import { getErrorReason } from '../data/studio-api'
 	import type { PlaylistT, VisibilityT } from '../data/types'
-	import { readValue } from '../parts/read-value'
+	import { readSelection, readValue } from '../parts/read-value'
 	import CroppedImagePicker from './CroppedImagePicker.svelte'
 
 	type EditPlaylistDialogPropsT = {
@@ -50,11 +50,11 @@
 	}
 
 	const handleDescriptionInput = (event: Event) => {
-		description = readValue(event)
+		description = readValue(event, 1000)
 	}
 
 	const handleVisibilityChange = (event: Event) => {
-		visibility = readValue(event) as VisibilityT
+		visibility = readSelection(event) as VisibilityT
 	}
 
 	// The cover is cropped square and uploads right away.
@@ -85,44 +85,44 @@
 	}
 </script>
 
-<fem-dialog class="studio-dialog isWide" open={isOpen} heading="Edit playlist" onclose={props.onClose}>
-	<fem-column gap="5">
+<z-dialog size="lg" is-open={isOpen} heading="Edit playlist" onclose={(event) => { if (event.target === event.currentTarget) props.onClose() }}>
+	<z-column gap="5">
 		<div class="edit-track">
-			<fem-field label="Cover">
+			<z-field label="Cover">
 				<CroppedImagePicker
 					label="Add cover"
 					cropHeading="Crop cover"
 					src={coverSource}
 					aspect={1}
-					shape="square"
+					shape="rect"
 					outputWidth={1400}
 					hasPending={hasPendingCover}
 					onUploaded={handleCoverUploaded}
 					onBusyChange={handleCoverBusy}
 					onFailure={handleCoverFailure}
 				/>
-			</fem-field>
-			<fem-column gap="4">
-				<fem-field label="Name" help="Renaming keeps the old link working.">
-					<fem-input value={name} oninput={handleNameInput}></fem-input>
-				</fem-field>
-				<fem-field label="Description">
-					<fem-textarea autosize maxlength={1000} value={description} oninput={handleDescriptionInput}></fem-textarea>
-				</fem-field>
-			</fem-column>
+			</z-field>
+			<z-column gap="4">
+				<z-field label="Name" description="Renaming keeps the old link working.">
+					<z-input value={name} oninput={handleNameInput}></z-input>
+				</z-field>
+				<z-field label="Description">
+					<z-textarea is-auto-resize value={description} oninput={handleDescriptionInput}></z-textarea>
+				</z-field>
+			</z-column>
 		</div>
-		<fem-field label="Who can listen" help={shownHelp}>
-			<fem-segmented value={visibility} onchange={handleVisibilityChange}>
-				<fem-segment value="public">Public</fem-segment>
-				<fem-segment value="unlisted">Unlisted</fem-segment>
-				<fem-segment value="private">Private</fem-segment>
-			</fem-segmented>
-		</fem-field>
+		<z-field label="Who can listen" description={shownHelp}>
+			<z-toggle-button-group value={[visibility]} onchange={handleVisibilityChange}>
+				<z-toggle-button-group-item value="public">Public</z-toggle-button-group-item>
+				<z-toggle-button-group-item value="unlisted">Unlisted</z-toggle-button-group-item>
+				<z-toggle-button-group-item value="private">Private</z-toggle-button-group-item>
+			</z-toggle-button-group>
+		</z-field>
 		{#if hasFailure}
-			<fem-text size="small" color="danger">{failure}</fem-text>
+			<z-text size="sm" color="danger">{failure}</z-text>
 		{/if}
-	</fem-column>
-	<fem-button slot="actions" kind="ghost" color="danger" onclick={handleDelete}>Delete</fem-button>
-	<fem-button slot="actions" kind="soft" onclick={props.onClose}>Cancel</fem-button>
-	<fem-button slot="actions" loading={isSaving} disabled={isBusy} onclick={handleSave}>Save</fem-button>
-</fem-dialog>
+	</z-column>
+	<z-button slot="footer" kind="ghost" tone="danger" onclick={handleDelete}>Delete</z-button>
+	<z-button slot="footer" kind="soft" onclick={props.onClose}>Cancel</z-button>
+	<z-button slot="footer" is-loading={isSaving} is-disabled={isBusy} onclick={handleSave}>Save</z-button>
+</z-dialog>

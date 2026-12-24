@@ -1,14 +1,16 @@
 <script lang="ts">
+	import Icon from '../parts/Icon.svelte'
+	import TrackRow from '../media/TrackRow.svelte'
 	import { studio } from '../data/studio.svelte'
 	import { getLibrary } from '../data/studio-api'
 	import type { LibraryT } from '../data/studio-api'
 	import type { ArtistT } from '../data/types'
 	import FollowButton from '../parts/FollowButton.svelte'
 	import LoadingPage from '../parts/LoadingPage.svelte'
-	import { readValue } from '../parts/read-value'
+	import { readSelection } from '../parts/read-value'
 	import SaveButton from '../parts/SaveButton.svelte'
 	import SiteHeader from '../parts/SiteHeader.svelte'
-	import { navigate, replacePath } from '../routing/router.svelte'
+	import { replacePath } from '../routing/router.svelte'
 	import { buildArtistPath } from '../routing/routes'
 
 	type FollowingTabT = 'new' | 'artists'
@@ -24,7 +26,7 @@
 		try {
 			library = await getLibrary()
 		} catch (libraryError) {
-			console.error('femes: following failed to load', libraryError)
+			console.error('tracks: following failed to load', libraryError)
 			hasFailed = true
 		}
 	}
@@ -47,10 +49,9 @@
 	const hasFollowing = $derived(following.length > 0)
 
 	const handleTabChange = (event: Event) => {
-		selectedTab = readValue(event) as FollowingTabT
+		selectedTab = readSelection(event) as FollowingTabT
 	}
 
-	const openArtist = (artist: ArtistT) => navigate(buildArtistPath(artist.slug))
 	const describeArtist = (artist: ArtistT) => `/${artist.slug}`
 	const handleRetry = () => window.location.reload()
 </script>
@@ -61,48 +62,52 @@
 	<div class="app-page">
 		<SiteHeader />
 		<div class="studio-toolbar">
-			<fem-heading level={1} size="title">Following</fem-heading>
+			<z-heading tag="h1" size="xl">Following</z-heading>
 			<span class="studio-toolbar-spacer"></span>
-			<fem-segmented value={selectedTab} onchange={handleTabChange}>
-				<fem-segment value="new">New songs</fem-segment>
-				<fem-segment value="artists">Artists</fem-segment>
-			</fem-segmented>
+			<z-toggle-button-group value={[selectedTab]} onchange={handleTabChange}>
+				<z-toggle-button-group-item value="new">New songs</z-toggle-button-group-item>
+				<z-toggle-button-group-item value="artists">Artists</z-toggle-button-group-item>
+			</z-toggle-button-group>
 		</div>
 
 		{#if hasFailed}
-			<fem-empty-state heading="Couldn't load this">
+			<z-empty-state heading="Couldn't load this">
 				Check your connection and try again.
-				<fem-button slot="actions" kind="soft" onclick={handleRetry}>Try again</fem-button>
-			</fem-empty-state>
+				<z-button class="empty-action" kind="soft" onclick={handleRetry}>Try again</z-button>
+			</z-empty-state>
 		{:else if isNewTab}
 			{#if hasFreshTracks}
 				<div class="track-list">
 					{#each freshTracks as track (track.id)}
-						<fem-track-row {track} queue={freshTracks}>
-							<span slot="trailing" class="row-action"><SaveButton {track} /></span>
-						</fem-track-row>
+						<TrackRow {track} queue={freshTracks}>
+							<span class="row-action"><SaveButton {track} /></span>
+						</TrackRow>
 					{/each}
 				</div>
 			{:else}
-				<fem-empty-state heading="Nothing new yet">
-					<fem-icon slot="icon" name="music-notes"></fem-icon>
+				<z-empty-state heading="Nothing new yet">
+					<span slot="icon"><Icon name="music-notes" /></span>
 					Follow artists from their pages. Their new songs show up here.
-				</fem-empty-state>
+				</z-empty-state>
 			{/if}
 		{:else if hasFollowing}
 			<div class="track-list">
 				{#each following as artist (artist.id)}
-					<fem-list-item interactive label={artist.name} description={describeArtist(artist)} onselect={() => openArtist(artist)}>
-						<fem-avatar slot="leading" size="small" name={artist.name} src={artist.avatarUrl}></fem-avatar>
-						<span slot="trailing" class="row-action"><FollowButton {artist} /></span>
-					</fem-list-item>
+					<div class="choice-row">
+						<z-avatar size="sm" name={artist.name} src={artist.avatarUrl}></z-avatar>
+						<a class="choice-row-copy" href={buildArtistPath(artist.slug)}>
+							<span>{artist.name}</span>
+							<span class="muted">{describeArtist(artist)}</span>
+						</a>
+						<span class="row-action"><FollowButton {artist} /></span>
+					</div>
 				{/each}
 			</div>
 		{:else}
-			<fem-empty-state heading="Not following anyone">
-				<fem-icon slot="icon" name="user-plus"></fem-icon>
+			<z-empty-state heading="Not following anyone">
+				<span slot="icon"><Icon name="user-plus" /></span>
 				Press Follow on an artist's page. Only you see who you follow.
-			</fem-empty-state>
+			</z-empty-state>
 		{/if}
 	</div>
 {/if}

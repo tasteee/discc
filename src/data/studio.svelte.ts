@@ -1,7 +1,7 @@
 import { replacePath } from '../routing/router.svelte'
 import { buildArtistPath, buildPlaylistPath } from '../routing/routes'
 import * as api from './studio-api'
-import type { ArtistT, FemesTrackT, PlaylistT } from './types'
+import type { ArtistT, CatalogTrackT, PlaylistT } from './types'
 
 // The signed-in artist's own things. Their pages read it
 // to show manage controls; actions call the API, then
@@ -14,10 +14,10 @@ type StudioStateT = {
 	status: StudioStatusT
 	email: string
 	artist: ArtistT | null
-	tracks: FemesTrackT[]
+	tracks: CatalogTrackT[]
 	playlists: PlaylistT[]
-	savedTracks: FemesTrackT[]
-	guestTracks: FemesTrackT[]
+	savedTracks: CatalogTrackT[]
+	guestTracks: CatalogTrackT[]
 	savedTrackIds: string[]
 	followingIds: string[]
 }
@@ -83,7 +83,7 @@ export const loadStudio = async () => {
 		const data = await api.getStudio()
 		applyData(data)
 	} catch (loadError) {
-		console.error('femes: studio failed to load', loadError)
+		console.error('tracks: studio failed to load', loadError)
 		studio.status = 'failed'
 	}
 }
@@ -130,8 +130,8 @@ export const signOutOfStudio = async () => {
 
 // ---------- tracks ----------
 
-const replaceTrack = (track: FemesTrackT) => {
-	const pickTrack = (entry: FemesTrackT) => {
+const replaceTrack = (track: CatalogTrackT) => {
+	const pickTrack = (entry: CatalogTrackT) => {
 		const isReplaced = entry.id === track.id
 		if (isReplaced) return track
 		return entry
@@ -235,7 +235,7 @@ export const setPlaylistTracks = async (playlistId: string, trackIds: string[]) 
 // Own tracks first, then other artists' songs the
 // artist saved or already put in a playlist.
 export const findTrack = (trackId: string) => {
-	const isMatch = (track: FemesTrackT) => track.id === trackId
+	const isMatch = (track: CatalogTrackT) => track.id === trackId
 	const ownTrack = studio.tracks.find(isMatch)
 	if (ownTrack) return ownTrack
 	const savedTrack = studio.savedTracks.find(isMatch)
@@ -245,7 +245,7 @@ export const findTrack = (trackId: string) => {
 
 // Other artists' songs a playlist can take: saved ones,
 // plus ones already in a playlist.
-export const listPickableGuestTracks = (): FemesTrackT[] => {
+export const listPickableGuestTracks = (): CatalogTrackT[] => {
 	const savedIds = new Set(studio.savedTracks.map((track) => track.id))
 	const unsavedGuests = studio.guestTracks.filter((track) => !savedIds.has(track.id))
 	return [...studio.savedTracks, ...unsavedGuests]
@@ -267,7 +267,7 @@ export const findOwnPlaylistBySlug = (playlistSlug: string) => studio.playlists.
 
 // Tracks in a playlist, in its order. Ones that went
 // private or were deleted drop out.
-export const listPlaylistTracks = (playlist: PlaylistT): FemesTrackT[] => {
+export const listPlaylistTracks = (playlist: PlaylistT): CatalogTrackT[] => {
 	const foundTracks = playlist.trackIds.map(findTrack)
-	return foundTracks.filter((track): track is FemesTrackT => track !== undefined)
+	return foundTracks.filter((track): track is CatalogTrackT => track !== undefined)
 }

@@ -14,8 +14,8 @@
 	const props: ConfirmDialogPropsT = $props()
 </script>
 
-<fem-dialog open={props.open} heading={props.heading} onclose={props.onClose}>
-	<fem-text color="muted">{props.message}</fem-text>
-	<fem-button slot="actions" kind="soft" onclick={props.onClose}>Keep it</fem-button>
-	<fem-button slot="actions" color="danger" loading={props.isWorking} onclick={props.onConfirm}>{props.confirmLabel}</fem-button>
-</fem-dialog>
+<z-dialog is-open={props.open} heading={props.heading} onclose={props.onClose}>
+	<z-text color="muted">{props.message}</z-text>
+	<z-button slot="footer" kind="soft" onclick={props.onClose}>Keep it</z-button>
+	<z-button slot="footer" tone="danger" is-loading={props.isWorking} onclick={props.onConfirm}>{props.confirmLabel}</z-button>
+</z-dialog>

@@ -1,5 +1,5 @@
-import { player } from '@tasteee/fem-media'
-import type { PlayerStateT } from '@tasteee/fem-media'
+import { player } from '../media/player'
+import type { PlayerStateT } from '../media/player'
 
 // Counts a play once a song has really been heard: 30
 // seconds, or half of a shorter song. Each song counts
@@ -21,7 +21,7 @@ const sendPlay = async (trackId: string) => {
 		await fetch('/api/plays', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true })
 	} catch (playError) {
 		// A missed count is fine. Listening never breaks.
-		console.warn('femes: play not counted', playError)
+		console.warn('tracks: play not counted', playError)
 	}
 }
 

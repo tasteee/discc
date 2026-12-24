@@ -10,7 +10,7 @@
 </script>
 
 <header class="site-header">
-	<a class="site-brand" href="/">femes</a>
+	<a class="site-brand" href="/">tracks</a>
 	<div class="site-header-end">
 		<HeaderNav />
 		{@render props.end?.()}

@@ -1,4 +1,4 @@
-import type { ArtistT, FemesTrackT, PlaylistT, SocialLinkT, VisibilityT } from './types'
+import type { ArtistT, CatalogTrackT, PlaylistT, SocialLinkT, VisibilityT } from './types'
 
 // Every call the Studio makes. Each throws a StudioError
 // with the server's reason when it fails.
@@ -14,15 +14,15 @@ export type MeT = {
 // artist's playlists.
 export type StudioDataT = {
 	artist: ArtistT
-	tracks: FemesTrackT[]
+	tracks: CatalogTrackT[]
 	playlists: PlaylistT[]
-	savedTracks: FemesTrackT[]
-	guestTracks: FemesTrackT[]
+	savedTracks: CatalogTrackT[]
+	guestTracks: CatalogTrackT[]
 }
 
 export type LibraryT = {
 	following: ArtistT[]
-	freshTracks: FemesTrackT[]
+	freshTracks: CatalogTrackT[]
 }
 
 export type UploadKindT = 'audio' | 'image'
@@ -33,7 +33,7 @@ export type StudioErrorT = Error & {
 }
 
 const createStudioError = (reason: string, status: number): StudioErrorT => {
-	const error = new Error(`femes: ${reason} (${status})`) as StudioErrorT
+	const error = new Error(`tracks: ${reason} (${status})`) as StudioErrorT
 	error.reason = reason
 	error.status = status
 	return error
@@ -116,11 +116,11 @@ export type TrackChangesT = {
 }
 
 export const createTrack = (title: string, audioKey: string, duration: number) => {
-	return callApi<{ track: FemesTrackT }>('POST', '/api/studio/tracks', { title, audioKey, duration })
+	return callApi<{ track: CatalogTrackT }>('POST', '/api/studio/tracks', { title, audioKey, duration })
 }
 
 export const updateTrack = (trackId: string, changes: TrackChangesT) => {
-	return callApi<{ track: FemesTrackT }>('PATCH', `/api/studio/tracks/${trackId}`, changes)
+	return callApi<{ track: CatalogTrackT }>('PATCH', `/api/studio/tracks/${trackId}`, changes)
 }
 
 export const deleteTrack = (trackId: string) => callApi<{ deleted: string }>('DELETE', `/api/studio/tracks/${trackId}`)

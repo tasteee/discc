@@ -1,12 +1,11 @@
 <script lang="ts">
-	import type { CropRectT, ImageCropShapeT } from '@tasteee/fem'
-	import { cropImage } from '@tasteee/fem/foundation'
+	import type { ZImageCropperElement } from '@tasteee/zest/z-image-cropper'
 
 	type CropDialogPropsT = {
 		file: File | undefined
 		heading: string
 		aspect: number
-		shape: ImageCropShapeT
+		shape: NonNullable<ZImageCropperElement['shape']>
 		outputWidth: number
 		onDone: (cropped: File) => void
 		onClose: () => void
@@ -16,7 +15,8 @@
 	// cropped part leaves the browser.
 	const props: CropDialogPropsT = $props()
 	let sourceUrl = $state('')
-	let latestCrop: CropRectT | undefined
+	let cropper: ZImageCropperElement
+	let isReady = $state(false)
 	let isSaving = $state(false)
 	let failure = $state('')
 
@@ -27,17 +27,13 @@
 		if (!file) return
 		const objectUrl = URL.createObjectURL(file)
 		sourceUrl = objectUrl
-		latestCrop = undefined
+		isReady = false
 		failure = ''
 		return () => URL.revokeObjectURL(objectUrl)
 	})
 
 	const isOpen = $derived(props.file !== undefined)
 	const hasFailure = $derived(failure !== '')
-
-	const handleCropChange = (event: Event) => {
-		latestCrop = (event as CustomEvent<CropRectT>).detail
-	}
 
 	const buildCroppedName = (fileName: string): string => {
 		const baseName = fileName.replace(/\.[^.]+$/, '')
@@ -46,17 +42,21 @@
 
 	const handleSave = async () => {
 		const file = props.file
-		const crop = latestCrop
+		const crop = cropper?.getCrop()
 		if (!file || !crop) return
 		isSaving = true
 		failure = ''
 
 		try {
-			const blob = await cropImage({ src: sourceUrl, crop, width: props.outputWidth })
+			const canvas = cropper.toCanvas({ width: Math.max(1, Math.min(props.outputWidth, Math.round(crop.width))) })
+			if (!canvas) throw new Error('The crop is unavailable')
+			const blob = await new Promise<Blob>((resolve, reject) => {
+				canvas.toBlob((result) => result ? resolve(result) : reject(new Error('The crop could not be saved')), 'image/jpeg', 0.9)
+			})
 			const cropped = new File([blob], buildCroppedName(file.name), { type: 'image/jpeg' })
 			props.onDone(cropped)
 		} catch (cropError) {
-			console.error('femes: crop failed', cropError)
+			console.error('tracks: crop failed', cropError)
 			failure = "Couldn't crop this image. Try another file."
 		} finally {
 			isSaving = false
@@ -64,14 +64,14 @@
 	}
 </script>
 
-<fem-dialog class="studio-dialog isWide" open={isOpen} heading={props.heading} onclose={props.onClose}>
-	<fem-column gap="3">
-		<fem-image-crop src={sourceUrl} aspect={props.aspect} shape={props.shape} label={props.heading} onchange={handleCropChange}></fem-image-crop>
-		<fem-text size="small" color="muted">Drag to move. Pinch, scroll, or use the slider to zoom.</fem-text>
+<z-dialog size="lg" is-open={isOpen} heading={props.heading} onclose={props.onClose}>
+	<z-column gap="3">
+		<z-image-cropper bind:this={cropper} src={sourceUrl} aspect={String(props.aspect)} shape={props.shape} alt={props.heading} onload={() => isReady = true}></z-image-cropper>
+		<z-text size="sm" color="muted">Drag to move. Pinch, scroll, or use the slider to zoom.</z-text>
 		{#if hasFailure}
-			<fem-text size="small" color="danger">{failure}</fem-text>
+			<z-text size="sm" color="danger">{failure}</z-text>
 		{/if}
-	</fem-column>
-	<fem-button slot="actions" kind="soft" onclick={props.onClose}>Cancel</fem-button>
-	<fem-button slot="actions" loading={isSaving} onclick={handleSave}>Use this</fem-button>
-</fem-dialog>
+	</z-column>
+	<z-button slot="footer" kind="soft" onclick={props.onClose}>Cancel</z-button>
+	<z-button slot="footer" is-loading={isSaving} is-disabled={!isReady} onclick={handleSave}>Use this</z-button>
+</z-dialog>

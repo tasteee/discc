@@ -41,15 +41,15 @@
 </script>
 
 {#snippet tile(playlist: PlaylistT)}
-	{@const visibilityLabel = getVisibilityLabel(playlist)}
-	{@const hasVisibilityLabel = visibilityLabel !== ''}
+	{const visibilityLabel = $derived(getVisibilityLabel(playlist))}
+	{const hasVisibilityLabel = $derived(visibilityLabel !== '')}
 	<a class="playlist-tile" href={getPath(playlist)}>
-		<fem-image src={playlist.coverUrl} alt="" radius="container"></fem-image>
+		<z-image src={playlist.coverUrl} alt="" radius="lg"></z-image>
 		<span class="playlist-tile-name">{playlist.name}</span>
 		<span class="playlist-tile-meta">
 			<span class="numeric muted">{formatTrackCount(playlist.trackIds.length)}</span>
 			{#if hasVisibilityLabel}
-				<fem-badge>{visibilityLabel}</fem-badge>
+				<z-badge>{visibilityLabel}</z-badge>
 			{/if}
 		</span>
 	</a>

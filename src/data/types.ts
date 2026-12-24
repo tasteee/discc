@@ -15,10 +15,10 @@ export type ArtistT = {
 	links: SocialLinkT[]
 }
 
-// A track as femes stores it. Its first fields are the
+// A track as tracks stores it. Its first fields are the
 // player's TrackT, so it plays as is. Spelled out here so
 // the server needs no browser code to read it.
-export type FemesTrackT = {
+export type CatalogTrackT = {
 	id: string
 	src: string
 	title: string
@@ -49,18 +49,18 @@ export type PlaylistT = {
 
 export type ArtistPageT = {
 	artist: ArtistT
-	tracks: FemesTrackT[]
+	tracks: CatalogTrackT[]
 	playlists: PlaylistT[]
 }
 
 export type TrackPageT = {
 	artist: ArtistT
-	track: FemesTrackT
-	moreTracks: FemesTrackT[]
+	track: CatalogTrackT
+	moreTracks: CatalogTrackT[]
 }
 
 export type PlaylistPageT = {
 	artist: ArtistT
 	playlist: PlaylistT
-	tracks: FemesTrackT[]
+	tracks: CatalogTrackT[]
 }

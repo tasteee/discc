@@ -1,4 +1,4 @@
-import type { ArtistT, FemesTrackT, PlaylistT, SocialLinkT, VisibilityT } from '../src/data/types'
+import type { ArtistT, CatalogTrackT, PlaylistT, SocialLinkT, VisibilityT } from '../src/data/types'
 import { buildTrackPath } from '../src/routing/routes'
 
 // Database rows, as D1 returns them, and how each one
@@ -53,7 +53,7 @@ const parseLinks = (linksJson: string): SocialLinkT[] => {
 		if (!isList) return []
 		return parsed as SocialLinkT[]
 	} catch (parseError) {
-		console.warn('femes: bad links_json', parseError)
+		console.warn('tracks: bad links_json', parseError)
 		return []
 	}
 }
@@ -73,7 +73,7 @@ export const toArtist = (row: ArtistRowT): ArtistT => {
 // What a track needs to know about its artist.
 type TrackArtistT = Pick<ArtistT, 'slug' | 'name'>
 
-export const toTrack = (row: TrackRowT, artist: TrackArtistT): FemesTrackT => {
+export const toTrack = (row: TrackRowT, artist: TrackArtistT): CatalogTrackT => {
 	return {
 		id: row.id,
 		slug: row.slug,
@@ -113,7 +113,7 @@ export type JoinedTrackRowT = TrackRowT & {
 
 export const joinedTrackColumns = 'tracks.*, artists.slug AS artist_slug, artists.name AS artist_name'
 
-export const toJoinedTrack = (row: JoinedTrackRowT): FemesTrackT => {
+export const toJoinedTrack = (row: JoinedTrackRowT): CatalogTrackT => {
 	const artist = { slug: row.artist_slug, name: row.artist_name }
 	return toTrack(row, artist)
 }

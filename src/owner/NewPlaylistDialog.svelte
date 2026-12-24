@@ -43,13 +43,13 @@
 	}
 </script>
 
-<fem-dialog open={props.open} heading="New playlist" onclose={props.onClose}>
-	<fem-field label="Name">
-		<fem-input value={name} placeholder="late night drafts" oninput={handleNameInput}></fem-input>
-	</fem-field>
+<z-dialog is-open={props.open} heading="New playlist" onclose={props.onClose}>
+	<z-field label="Name">
+		<z-input value={name} placeholder="late night drafts" oninput={handleNameInput}></z-input>
+	</z-field>
 	{#if hasFailure}
-		<fem-text size="small" color="danger">{failure}</fem-text>
+		<z-text size="sm" color="danger">{failure}</z-text>
 	{/if}
-	<fem-button slot="actions" kind="soft" onclick={props.onClose}>Cancel</fem-button>
-	<fem-button slot="actions" loading={isCreating} disabled={!hasName} onclick={handleCreate}>Create</fem-button>
-</fem-dialog>
+	<z-button slot="footer" kind="soft" onclick={props.onClose}>Cancel</z-button>
+	<z-button slot="footer" is-loading={isCreating} is-disabled={!hasName} onclick={handleCreate}>Create</z-button>
+</z-dialog>

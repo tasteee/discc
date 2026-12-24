@@ -49,7 +49,7 @@
 
 	<footer class="home-frame">
 		<div class="home-footer">
-			<span class="site-brand">femes</span>
+			<span class="site-brand">tracks</span>
 			<span class="home-footer-note">Free for artists. Free for listeners.</span>
 		</div>
 	</footer>

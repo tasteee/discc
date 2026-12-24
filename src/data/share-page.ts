@@ -10,6 +10,6 @@ export const sharePage = async (title: string) => {
 	} catch (shareError) {
 		// Closing the share sheet throws. Nothing to do.
 		const wasDismissed = shareError instanceof DOMException && shareError.name === 'AbortError'
-		if (!wasDismissed) console.warn('femes: share failed', shareError)
+		if (!wasDismissed) console.warn('tracks: share failed', shareError)
 	}
 }

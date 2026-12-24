@@ -30,10 +30,10 @@
 {:else if hasFailed}
 	<div class="app-page">
 		<SiteHeader />
-		<fem-empty-state heading="Couldn't load your page">
+		<z-empty-state heading="Couldn't load your page">
 			Check your connection and try again.
-			<fem-button slot="actions" kind="soft" onclick={handleRetry}>Try again</fem-button>
-		</fem-empty-state>
+			<z-button class="empty-action" kind="soft" onclick={handleRetry}>Try again</z-button>
+		</z-empty-state>
 	</div>
 {:else}
 	<LoadingPage />

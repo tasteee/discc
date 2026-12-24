@@ -38,7 +38,7 @@ const decodeAudio = async (file: File): Promise<AudioBuffer> => {
 	try {
 		return await context.decodeAudioData(bytes)
 	} catch (decodeError) {
-		console.warn('femes: could not decode', file.name, decodeError)
+		console.warn('tracks: could not decode', file.name, decodeError)
 		throw new Error('unreadable-audio')
 	}
 }
@@ -63,7 +63,7 @@ const encodeInWorker = (request: EncodeRequestT, handleProgress: ConvertProgress
 
 		const handleError = (workerError: ErrorEvent) => {
 			worker.terminate()
-			console.error('femes: mp3 encoding failed', workerError.message)
+			console.error('tracks: mp3 encoding failed', workerError.message)
 			reject(new Error('conversion-failed'))
 		}
 

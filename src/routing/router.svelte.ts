@@ -2,7 +2,7 @@ import { tick } from 'svelte'
 import { parseRoute } from './routes'
 import type { RouteT } from './routes'
 
-// One shared route. Links anywhere, even inside fem's
+// One shared route. Links anywhere, even inside custom elements'
 // shadow DOM, move between pages without a reload, so
 // the music never stops.
 

@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { showToast } from '@tasteee/fem'
+	import Icon from '../parts/Icon.svelte'
+	import { toaster } from '@tasteee/zest/z-toaster'
 	import { studio, updateArtist } from '../data/studio.svelte'
 	import { getErrorReason } from '../data/studio-api'
 	import { readValue } from '../parts/read-value'
@@ -64,7 +65,7 @@
 	}
 
 	const handleBioInput = (event: Event) => {
-		bio = readValue(event)
+		bio = readValue(event, 160)
 	}
 
 	const updateLink = (linkId: string, field: 'label' | 'url', event: Event) => {
@@ -92,7 +93,7 @@
 		busyImageCount = Math.max(0, busyImageCount + change)
 	}
 
-	const handleImageFailure = (message: string) => showToast(message)
+	const handleImageFailure = (message: string) => toaster.show(message)
 	const handleAvatarUploaded = (key: string) => (avatarKey = key)
 	const handleHeaderUploaded = (key: string) => (headerKey = key)
 
@@ -104,7 +105,7 @@
 		try {
 			await updateArtist({ name, slug, bio, links: savedLinks, avatarKey, headerKey })
 			props.onClose()
-			showToast('Profile saved')
+			toaster.show('Profile saved')
 		} catch (saveError) {
 			const reason = getErrorReason(saveError)
 			failure = failureMessages[reason] ?? `Couldn't save (${reason}).`
@@ -114,74 +115,74 @@
 	}
 </script>
 
-<fem-dialog class="studio-dialog isWide" open={props.open} heading="Edit profile" onclose={props.onClose}>
+<z-dialog size="lg" is-open={props.open} heading="Edit profile" onclose={(event) => { if (event.target === event.currentTarget) props.onClose() }}>
 	<div class="profile-editor">
-		<fem-field label="Header" help="A wide image, at least 1600 × 400.">
+		<z-field label="Header" description="A wide image, at least 1600 × 400.">
 			<CroppedImagePicker
 				label="Add a header"
 				cropHeading="Crop header"
 				src={headerSource}
 				aspect={4}
 				ratio="4 / 1"
-				shape="square"
+				shape="rect"
 				outputWidth={2400}
 				hasPending={hasPendingHeader}
 				onUploaded={handleHeaderUploaded}
 				onBusyChange={handleImageBusy}
 				onFailure={handleImageFailure}
 			/>
-		</fem-field>
-		<fem-field label="Avatar">
+		</z-field>
+		<z-field label="Avatar">
 			<CroppedImagePicker
 				class="profile-avatar-upload"
 				label="Add"
 				cropHeading="Crop avatar"
 				src={avatarSource}
 				aspect={1}
-				shape="round"
+				shape="circle"
 				outputWidth={800}
 				hasPending={hasPendingAvatar}
 				onUploaded={handleAvatarUploaded}
 				onBusyChange={handleImageBusy}
 				onFailure={handleImageFailure}
 			/>
-		</fem-field>
+		</z-field>
 		<div class="profile-editor-pair">
-			<fem-field label="Artist name">
-				<fem-input value={name} oninput={handleNameInput}></fem-input>
-			</fem-field>
-			<fem-field label="Link" help={linkHelp}>
-				<fem-input value={slug} oninput={handleSlugInput}></fem-input>
-			</fem-field>
+			<z-field label="Artist name">
+				<z-input value={name} oninput={handleNameInput}></z-input>
+			</z-field>
+			<z-field label="Link" description={linkHelp}>
+				<z-input value={slug} oninput={handleSlugInput}></z-input>
+			</z-field>
 		</div>
-		<fem-field label="Bio">
-			<fem-textarea autosize maxlength={160} value={bio} placeholder="A line or two about your music." oninput={handleBioInput}></fem-textarea>
-		</fem-field>
-		<fem-field label="Links">
-			<fem-column gap="2">
+		<z-field label="Bio">
+			<z-textarea is-auto-resize value={bio} placeholder="A line or two about your music." oninput={handleBioInput}></z-textarea>
+		</z-field>
+		<z-field label="Links">
+			<z-column gap="2">
 				{#each links as link (link.id)}
 					<div class="profile-link-row">
-						<fem-input value={link.label} placeholder="Instagram" label="Link name" oninput={(event: Event) => updateLink(link.id, 'label', event)}></fem-input>
-						<fem-input value={link.url} type="url" label="Link address" oninput={(event: Event) => updateLink(link.id, 'url', event)}></fem-input>
-						<fem-button kind="ghost" shape="circle" size="small" label="Remove link" onclick={() => removeLink(link.id)}>
-							<fem-icon name="x"></fem-icon>
-						</fem-button>
+						<z-input value={link.label} placeholder="Instagram" aria-label="Link name" oninput={(event: Event) => updateLink(link.id, 'label', event)}></z-input>
+						<z-input value={link.url} type="url" aria-label="Link address" oninput={(event: Event) => updateLink(link.id, 'url', event)}></z-input>
+						<z-button kind="ghost" is-icon class="round-button" size="sm" aria-label="Remove link" onclick={() => removeLink(link.id)}>
+							<Icon name="x" />
+						</z-button>
 					</div>
 				{/each}
 				{#if canAddLink}
-					<fem-row>
-						<fem-button size="small" kind="soft" onclick={addLink}>
-							<fem-icon name="plus"></fem-icon>
+					<z-row>
+						<z-button size="sm" kind="soft" onclick={addLink}>
+							<Icon name="plus" />
 							Add link
-						</fem-button>
-					</fem-row>
+						</z-button>
+					</z-row>
 				{/if}
-			</fem-column>
-		</fem-field>
+			</z-column>
+		</z-field>
 		{#if hasFailure}
-			<fem-text size="small" color="danger">{failure}</fem-text>
+			<z-text size="sm" color="danger">{failure}</z-text>
 		{/if}
 	</div>
-	<fem-button slot="actions" kind="soft" onclick={props.onClose}>Cancel</fem-button>
-	<fem-button slot="actions" loading={isSaving} disabled={isUploadingImage} onclick={handleSave}>Save</fem-button>
-</fem-dialog>
+	<z-button slot="footer" kind="soft" onclick={props.onClose}>Cancel</z-button>
+	<z-button slot="footer" is-loading={isSaving} is-disabled={isUploadingImage} onclick={handleSave}>Save</z-button>
+</z-dialog>

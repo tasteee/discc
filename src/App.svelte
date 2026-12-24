@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { player } from '@tasteee/fem-media'
-	import type { PlayerStateT } from '@tasteee/fem-media'
+	import PlayerBar from './media/PlayerBar.svelte'
+	import { player } from './media/player'
+	import type { PlayerStateT } from './media/player'
 	import { ensureStudio, studio } from './data/studio.svelte'
 	import OwnerDialogs from './owner/OwnerDialogs.svelte'
 	import ArtistPage from './pages/ArtistPage.svelte'
@@ -74,7 +75,7 @@
 
 {#if !isEmbed}
 	<div class="player-dock">
-		<fem-player-bar expandable dismissible onexpand={handleExpand}></fem-player-bar>
+		<PlayerBar onExpand={handleExpand} />
 		{#if shouldShowTabs}
 			<AppTabs />
 		{/if}
@@ -84,3 +85,5 @@
 {#if isSignedInArtist}
 	<OwnerDialogs />
 {/if}
+
+<z-toaster position="top-center" max-visible={3}></z-toaster>

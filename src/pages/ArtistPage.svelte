@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Icon from '../parts/Icon.svelte'
+	import PlayButton from '../media/PlayButton.svelte'
 	import { getArtistPage } from '../data/catalog'
 	import { sharePage } from '../data/share-page'
 	import type { ArtistPageT } from '../data/types'
@@ -49,61 +51,61 @@
 	<LoadingPage />
 {:then page}
 	{#if page}
-		{@const isTracksTab = selectedTab === 'tracks'}
-		{@const hasPlaylists = page.playlists.length > 0}
-		{@const hasTracks = page.tracks.length > 0}
+		{const isTracksTab = $derived(selectedTab === 'tracks')}
+		{const hasPlaylists = $derived(page.playlists.length > 0)}
+		{const hasTracks = $derived(page.tracks.length > 0)}
 		<div class="app-page">
 			<SiteHeader />
 			<div class="profile-header">
-				<fem-image src={page.artist.headerUrl} alt="" ratio="4 / 1" radius="container" eager></fem-image>
+				<z-image src={page.artist.headerUrl} alt="" ratio="4 / 1" radius="lg" is-eager></z-image>
 			</div>
 			<div class="profile-layout">
 				<div class="profile-intro">
 					<span class="profile-avatar-ring">
-						<fem-avatar size="large" name={page.artist.name} src={page.artist.avatarUrl}></fem-avatar>
+						<z-avatar size="lg" name={page.artist.name} src={page.artist.avatarUrl}></z-avatar>
 					</span>
-					<fem-heading level={1} size="display">{page.artist.name}</fem-heading>
-					<fem-text>{page.artist.bio}</fem-text>
+					<z-heading tag="h1" size="xxl">{page.artist.name}</z-heading>
+					<z-text>{page.artist.bio}</z-text>
 					<div class="profile-links">
 						{#each page.artist.links as link (link.url)}
 							<a class="profile-link" href={link.url} target="_blank" rel="noopener noreferrer">
-								<fem-icon name="link" size="small"></fem-icon>
+								<Icon name="link" size="sm" />
 								{link.label}
 							</a>
 						{/each}
 					</div>
 					<div class="profile-actions">
-						<fem-play-button queue={page.tracks}></fem-play-button>
-						<fem-button kind="soft" shape="circle" label="Share" onclick={handleShare}>
-							<fem-icon name="share-fat"></fem-icon>
-						</fem-button>
+						<PlayButton queue={page.tracks} />
+						<z-button kind="soft" is-icon class="round-button" aria-label="Share" onclick={handleShare}>
+							<Icon name="share-fat" />
+						</z-button>
 						<FollowButton artist={page.artist} />
 					</div>
 				</div>
 				<div class="profile-body">
 					<div class="manage-row">
-						<fem-segmented value={selectedTab} onchange={handleTabChange}>
-							<fem-segment value="tracks">Tracks</fem-segment>
-							<fem-segment value="playlists">Playlists</fem-segment>
-						</fem-segmented>
+						<z-toggle-button-group value={[selectedTab]} onchange={handleTabChange}>
+							<z-toggle-button-group-item value="tracks">Tracks</z-toggle-button-group-item>
+							<z-toggle-button-group-item value="playlists">Playlists</z-toggle-button-group-item>
+						</z-toggle-button-group>
 						<span class="numeric muted">{getCountLabel(page)}</span>
 					</div>
 					{#if isTracksTab}
 						{#if hasTracks}
 							<TrackList tracks={page.tracks} />
 						{:else}
-							<fem-empty-state heading="No tracks yet">
-								<fem-icon slot="icon" name="music-notes"></fem-icon>
+							<z-empty-state heading="No tracks yet">
+								<span slot="icon"><Icon name="music-notes" /></span>
 								New music from {page.artist.name} shows up here.
-							</fem-empty-state>
+							</z-empty-state>
 						{/if}
 					{:else if hasPlaylists}
 						<PlaylistShelf artistName={page.artist.name} playlists={page.playlists} />
 					{:else}
-						<fem-empty-state heading="No playlists yet">
-							<fem-icon slot="icon" name="list"></fem-icon>
+						<z-empty-state heading="No playlists yet">
+							<span slot="icon"><Icon name="list" /></span>
 							Playlists from {page.artist.name} show up here.
-						</fem-empty-state>
+						</z-empty-state>
 					{/if}
 				</div>
 			</div>

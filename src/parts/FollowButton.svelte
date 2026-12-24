@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from './Icon.svelte'
 	import type { ArtistT } from '../data/types'
 	import { checkIsFollowing, checkIsOwnSlug, checkIsSignedInArtist, toggleFollow } from '../data/viewer.svelte'
 
@@ -22,8 +23,8 @@
 </script>
 
 {#if canFollow}
-	<fem-button {kind} onclick={handleClick}>
-		<fem-icon name={iconName} size="small"></fem-icon>
+	<z-button {kind} onclick={handleClick}>
+		<Icon name={iconName} size="sm" />
 		{label}
-	</fem-button>
+	</z-button>
 {/if}

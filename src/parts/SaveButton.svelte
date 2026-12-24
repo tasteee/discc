@@ -1,9 +1,10 @@
 <script lang="ts">
-	import type { FemesTrackT } from '../data/types'
+	import Icon from './Icon.svelte'
+	import type { CatalogTrackT } from '../data/types'
 	import { checkIsOwnSlug, checkIsSaved, checkIsSignedInArtist, toggleSave } from '../data/viewer.svelte'
 
 	type SaveButtonPropsT = {
-		track: FemesTrackT
+		track: CatalogTrackT
 	}
 
 	// Only signed-in artists see it, and never on their
@@ -23,8 +24,8 @@
 </script>
 
 {#if canSave}
-	<fem-button {kind} size="small" onclick={handleClick}>
-		<fem-icon name={iconName} size="small"></fem-icon>
+	<z-button {kind} size="sm" onclick={handleClick}>
+		<Icon name={iconName} size="sm" />
 		{label}
-	</fem-button>
+	</z-button>
 {/if}

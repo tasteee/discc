@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '../parts/Icon.svelte'
 	import SiteHeader from '../parts/SiteHeader.svelte'
 
 	const handleBack = () => history.back()
@@ -6,9 +7,9 @@
 
 <div class="app-page">
 	<SiteHeader />
-	<fem-empty-state heading="Nothing here">
-		<fem-icon slot="icon" name="music-notes"></fem-icon>
+	<z-empty-state heading="Nothing here">
+		<span slot="icon"><Icon name="music-notes" /></span>
 		This link may be old, or the track was made private.
-		<fem-button slot="actions" kind="soft" onclick={handleBack}>Go back</fem-button>
-	</fem-empty-state>
+		<z-button class="empty-action" kind="soft" onclick={handleBack}>Go back</z-button>
+	</z-empty-state>
 </div>

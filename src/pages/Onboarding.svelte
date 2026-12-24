@@ -49,18 +49,18 @@
 </script>
 
 <section class="signin">
-	<fem-heading level={1} size="title">Set up your page</fem-heading>
-	<fem-text color="muted">Pick the name listeners see and the link you'll share.</fem-text>
+	<z-heading tag="h1" size="xl">Set up your page</z-heading>
+	<z-text color="muted">Pick the name listeners see and the link you'll share.</z-text>
 	<form class="signin-form" onsubmit={handleSubmit}>
-		<fem-field label="Artist name">
-			<fem-input required placeholder="tasteink" value={name} oninput={handleNameInput}></fem-input>
-		</fem-field>
-		<fem-field label="Your link" help={slugHelp}>
-			<fem-input required value={shownSlug} oninput={handleSlugInput}></fem-input>
-		</fem-field>
+		<z-field label="Artist name">
+			<z-input is-required placeholder="tasteink" value={name} oninput={handleNameInput}></z-input>
+		</z-field>
+		<z-field label="Your link" description={slugHelp}>
+			<z-input is-required value={shownSlug} oninput={handleSlugInput}></z-input>
+		</z-field>
 		{#if hasFailure}
-			<fem-text color="danger" size="small">{failureMessage}</fem-text>
+			<z-text color="danger" size="sm">{failureMessage}</z-text>
 		{/if}
-		<fem-button type="submit" size="large" wide loading={isSaving}>Create my page</fem-button>
+		<z-button type="submit" size="lg" is-full-width is-loading={isSaving}>Create my page</z-button>
 	</form>
 </section>

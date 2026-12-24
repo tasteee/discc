@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { updateTrack } from '../data/studio.svelte'
 	import { getErrorReason } from '../data/studio-api'
-	import type { FemesTrackT, VisibilityT } from '../data/types'
-	import { readValue } from '../parts/read-value'
+	import type { CatalogTrackT, VisibilityT } from '../data/types'
+	import { readSelection, readValue } from '../parts/read-value'
 	import CroppedImagePicker from './CroppedImagePicker.svelte'
 
 	type EditTrackDialogPropsT = {
-		track: FemesTrackT | undefined
+		track: CatalogTrackT | undefined
 		onClose: () => void
-		onDelete: (track: FemesTrackT) => void
+		onDelete: (track: CatalogTrackT) => void
 	}
 
 	const props: EditTrackDialogPropsT = $props()
@@ -56,11 +56,11 @@
 	}
 
 	const handleDescriptionInput = (event: Event) => {
-		description = readValue(event)
+		description = readValue(event, 1000)
 	}
 
 	const handleVisibilityChange = (event: Event) => {
-		visibility = readValue(event) as VisibilityT
+		visibility = readSelection(event) as VisibilityT
 	}
 
 	// Artwork is cropped square and uploads right away,
@@ -92,47 +92,47 @@
 	}
 </script>
 
-<fem-dialog class="studio-dialog isWide" open={isOpen} heading="Edit track" onclose={props.onClose}>
-	<fem-column gap="5">
+<z-dialog size="lg" is-open={isOpen} heading="Edit track" onclose={(event) => { if (event.target === event.currentTarget) props.onClose() }}>
+	<z-column gap="5">
 	<div class="edit-track">
-		<fem-field label="Artwork" help="Square, 1400 px or more.">
+		<z-field label="Artwork" description="Square, 1400 px or more.">
 			<CroppedImagePicker
 				label="Add artwork"
 				cropHeading="Crop artwork"
 				src={artworkSource}
 				aspect={1}
-				shape="square"
+				shape="rect"
 				outputWidth={1400}
 				hasPending={hasPendingArtwork}
 				onUploaded={handleArtworkUploaded}
 				onBusyChange={handleArtworkBusy}
 				onFailure={handleArtworkFailure}
 			/>
-		</fem-field>
-		<fem-column gap="4">
-			<fem-field label="Title">
-				<fem-input value={title} oninput={handleTitleInput}></fem-input>
-			</fem-field>
-			<fem-field label="Genre">
-				<fem-input value={genre} placeholder="Dark pop" oninput={handleGenreInput}></fem-input>
-			</fem-field>
-		</fem-column>
+		</z-field>
+		<z-column gap="4">
+			<z-field label="Title">
+				<z-input value={title} oninput={handleTitleInput}></z-input>
+			</z-field>
+			<z-field label="Genre">
+				<z-input value={genre} placeholder="Dark pop" oninput={handleGenreInput}></z-input>
+			</z-field>
+		</z-column>
 	</div>
-	<fem-field label="Description">
-		<fem-textarea autosize maxlength={1000} value={description} oninput={handleDescriptionInput}></fem-textarea>
-	</fem-field>
-	<fem-field label="Who can listen" help={shownHelp}>
-		<fem-segmented value={visibility} onchange={handleVisibilityChange}>
-			<fem-segment value="public">Public</fem-segment>
-			<fem-segment value="unlisted">Unlisted</fem-segment>
-			<fem-segment value="private">Private</fem-segment>
-		</fem-segmented>
-	</fem-field>
+	<z-field label="Description">
+		<z-textarea is-auto-resize value={description} oninput={handleDescriptionInput}></z-textarea>
+	</z-field>
+	<z-field label="Who can listen" description={shownHelp}>
+		<z-toggle-button-group value={[visibility]} onchange={handleVisibilityChange}>
+			<z-toggle-button-group-item value="public">Public</z-toggle-button-group-item>
+			<z-toggle-button-group-item value="unlisted">Unlisted</z-toggle-button-group-item>
+			<z-toggle-button-group-item value="private">Private</z-toggle-button-group-item>
+		</z-toggle-button-group>
+	</z-field>
 	{#if hasFailure}
-		<fem-text size="small" color="danger">{failure}</fem-text>
+		<z-text size="sm" color="danger">{failure}</z-text>
 	{/if}
-	</fem-column>
-	<fem-button slot="actions" kind="ghost" color="danger" onclick={handleDelete}>Delete</fem-button>
-	<fem-button slot="actions" kind="soft" onclick={props.onClose}>Cancel</fem-button>
-	<fem-button slot="actions" loading={isSaving} disabled={isBusy} onclick={handleSave}>Save</fem-button>
-</fem-dialog>
+	</z-column>
+	<z-button slot="footer" kind="ghost" tone="danger" onclick={handleDelete}>Delete</z-button>
+	<z-button slot="footer" kind="soft" onclick={props.onClose}>Cancel</z-button>
+	<z-button slot="footer" is-loading={isSaving} is-disabled={isBusy} onclick={handleSave}>Save</z-button>
+</z-dialog>

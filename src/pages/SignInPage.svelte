@@ -80,8 +80,8 @@
 					<p class="signin-note">That link expired or was already used. Send yourself a new one.</p>
 				{/if}
 				<form class="signin-row" onsubmit={handleSubmit}>
-					<fem-input class="signin-input" type="email" size="large" required label="Email" placeholder="you@example.com" value={email} oninput={handleEmailInput}></fem-input>
-					<fem-button type="submit" size="large" color="accent" loading={isSending}>Email me a link</fem-button>
+					<z-input class="signin-input" type="email" size="lg" is-required aria-label="Email" placeholder="you@example.com" value={email} oninput={handleEmailInput}></z-input>
+					<z-button type="submit" size="lg" tone="primary" is-loading={isSending}>Email me a link</z-button>
 				</form>
 				{#if isFailed}
 					<p class="signin-note isDanger">{failureMessage}</p>

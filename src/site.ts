@@ -1,3 +1,3 @@
-// The address femes lives at. Shown in examples, so it
+// The address tracks lives at. Shown in examples, so it
 // reads the same on previews and local runs.
-export const siteHost = 'femes.studio'
+export const siteHost = 'tracks.ink'

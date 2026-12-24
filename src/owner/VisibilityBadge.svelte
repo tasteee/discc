@@ -20,5 +20,5 @@
 </script>
 
 {#if isHidden}
-	<fem-badge>{label}</fem-badge>
+	<z-badge>{label}</z-badge>
 {/if}

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Icon from '../parts/Icon.svelte'
+	import TrackRow from '../media/TrackRow.svelte'
 	import { studio } from '../data/studio.svelte'
 	import GuestTrackMenu from '../owner/GuestTrackMenu.svelte'
 	import LoadingPage from '../parts/LoadingPage.svelte'
@@ -23,21 +25,21 @@
 	<div class="app-page">
 		<SiteHeader />
 		<div class="studio-toolbar">
-			<fem-heading level={1} size="title">Saved</fem-heading>
+			<z-heading tag="h1" size="xl">Saved</z-heading>
 		</div>
 		{#if hasSavedTracks}
 			<div class="track-list">
 				{#each savedTracks as track (track.id)}
-					<fem-track-row {track} queue={savedTracks}>
-						<span slot="trailing" class="row-action"><GuestTrackMenu {track} /></span>
-					</fem-track-row>
+					<TrackRow {track} queue={savedTracks}>
+						<span class="row-action"><GuestTrackMenu {track} /></span>
+					</TrackRow>
 				{/each}
 			</div>
 		{:else}
-			<fem-empty-state heading="No saved songs">
-				<fem-icon slot="icon" name="bookmark-simple"></fem-icon>
+			<z-empty-state heading="No saved songs">
+				<span slot="icon"><Icon name="bookmark-simple" /></span>
 				Press Save on another artist's song. Then you can add it to your playlists.
-			</fem-empty-state>
+			</z-empty-state>
 		{/if}
 	</div>
 {/if}

@@ -1,7 +1,12 @@
 <script lang="ts">
+	import ActionMenu from '../parts/ActionMenu.svelte'
+	import Icon from '../parts/Icon.svelte'
+	import PlayButton from '../media/PlayButton.svelte'
+	import TrackRow from '../media/TrackRow.svelte'
 	import { moveTrack, signOutOfStudio, studio } from '../data/studio.svelte'
 	import type { ArtistT, PlaylistT } from '../data/types'
 	import { formatPlaylistCount, formatTrackCount } from '../parts/format-count'
+	import { readSelection } from '../parts/read-value'
 	import SiteHeader from '../parts/SiteHeader.svelte'
 	import { navigate } from '../routing/router.svelte'
 	import { buildArtistPath } from '../routing/routes'
@@ -9,6 +14,8 @@
 	import { openNewPlaylist, openProfile, openUpload } from './owner-dialogs.svelte'
 	import OwnTrackMenu from './OwnTrackMenu.svelte'
 	import { shareLink } from './share-link'
+	import ReorderHandle from './ReorderHandle.svelte'
+	import { readSort } from './read-sort'
 	import VisibilityBadge from './VisibilityBadge.svelte'
 
 	type OwnArtistViewPropsT = {
@@ -16,7 +23,6 @@
 	}
 
 	type TabT = 'tracks' | 'playlists'
-	type ReorderDetailT = { from: number; to: number }
 
 	// The artist's own page. It looks like the public one,
 	// with controls only they see: upload, edit, reorder,
@@ -33,13 +39,12 @@
 	const hasBio = $derived(props.artist.bio !== '')
 
 	const handleTabChange = (event: Event) => {
-		const segmented = event.currentTarget as HTMLElement & { value: TabT }
-		selectedTab = segmented.value
+		selectedTab = readSelection(event) as TabT
 	}
 
-	const handleReorder = (event: Event) => {
-		const detail = (event as CustomEvent<ReorderDetailT>).detail
-		moveTrack(detail.from, detail.to)
+	const handleReorder = (event: Parameters<typeof readSort>[0]) => {
+		const { oldIndex, newIndex } = readSort(event)
+		moveTrack(oldIndex, newIndex)
 	}
 
 	const handleShare = () => shareLink(pagePath, props.artist.name)
@@ -66,87 +71,85 @@
 <div class="app-page">
 	<SiteHeader />
 	<div class="profile-header">
-		<fem-image src={props.artist.headerUrl} alt="" ratio="4 / 1" radius="container" eager></fem-image>
+		<z-image src={props.artist.headerUrl} alt="" ratio="4 / 1" radius="lg" is-eager></z-image>
 	</div>
 	<div class="profile-layout">
 		<div class="profile-intro">
 			<span class="profile-avatar-ring">
-				<fem-avatar size="large" name={props.artist.name} src={props.artist.avatarUrl}></fem-avatar>
+				<z-avatar size="lg" name={props.artist.name} src={props.artist.avatarUrl}></z-avatar>
 			</span>
-			<fem-heading level={1} size="display">{props.artist.name}</fem-heading>
+			<z-heading tag="h1" size="xxl">{props.artist.name}</z-heading>
 			{#if hasBio}
-				<fem-text>{props.artist.bio}</fem-text>
+				<z-text>{props.artist.bio}</z-text>
 			{:else}
-				<fem-text color="muted">Add a line about your music in Edit profile.</fem-text>
+				<z-text color="muted">Add a line about your music in Edit profile.</z-text>
 			{/if}
 			<div class="profile-links">
 				{#each props.artist.links as link (link.url)}
 					<a class="profile-link" href={link.url} target="_blank" rel="noopener noreferrer">
-						<fem-icon name="link" size="small"></fem-icon>
+						<Icon name="link" size="sm" />
 						{link.label}
 					</a>
 				{/each}
 			</div>
 			<div class="profile-actions">
-				<fem-play-button queue={studio.tracks}></fem-play-button>
-				<fem-button kind="soft" onclick={openProfile}>Edit profile</fem-button>
-				<fem-button kind="soft" shape="circle" label="Share" onclick={handleShare}>
-					<fem-icon name="share-fat"></fem-icon>
-				</fem-button>
-				<fem-menu>
-					<fem-button slot="trigger" kind="ghost" shape="circle" label="More">
-						<fem-icon name="dots-three"></fem-icon>
-					</fem-button>
-					<fem-menu-item onclick={handleSignOut}>Sign out</fem-menu-item>
-				</fem-menu>
+				<PlayButton queue={studio.tracks} />
+				<z-button kind="soft" onclick={openProfile}>Edit profile</z-button>
+				<z-button kind="soft" is-icon class="round-button" aria-label="Share" onclick={handleShare}>
+					<Icon name="share-fat" />
+				</z-button>
+				<ActionMenu label="More" actions={[
+					{ label: 'Sign out', run: handleSignOut }
+				]} />
 			</div>
 		</div>
 		<div class="profile-body">
 			<div class="manage-row isNoWrap">
-				<fem-segmented value={selectedTab} onchange={handleTabChange}>
-					<fem-segment value="tracks">Tracks</fem-segment>
-					<fem-segment value="playlists">Playlists</fem-segment>
-				</fem-segmented>
+				<z-toggle-button-group value={[selectedTab]} onchange={handleTabChange}>
+					<z-toggle-button-group-item value="tracks">Tracks</z-toggle-button-group-item>
+					<z-toggle-button-group-item value="playlists">Playlists</z-toggle-button-group-item>
+				</z-toggle-button-group>
 				<span class="numeric muted">{countLabel}</span>
 				<span class="studio-toolbar-spacer"></span>
 				{#if isTracksTab}
-					<fem-button shape="circle" label="Upload tracks" onclick={openUpload}>
-						<fem-icon name="upload-simple"></fem-icon>
-					</fem-button>
+					<z-button is-icon class="round-button" aria-label="Upload tracks" onclick={openUpload}>
+						<Icon name="upload-simple" />
+					</z-button>
 				{:else}
-					<fem-button shape="circle" label="New playlist" onclick={handleNewPlaylist}>
-						<fem-icon name="plus"></fem-icon>
-					</fem-button>
+					<z-button is-icon class="round-button" aria-label="New playlist" onclick={handleNewPlaylist}>
+						<Icon name="plus" />
+					</z-button>
 				{/if}
 			</div>
 
 			{#if isTracksTab}
 				{#if hasTracks}
-					<fem-sortable class="track-list" label="Your tracks" gap="0" onreorder={handleReorder}>
-						{#each studio.tracks as track (track.id)}
-							<fem-track-row {track} queue={studio.tracks}>
-								<span slot="trailing" class="row-action">
+					<z-sortable class="track-list" aria-label="Your tracks" gap="0" handle=".drag-handle" onsort={handleReorder}>
+						{#each studio.tracks as track, index (track.id)}
+							<TrackRow {track} queue={studio.tracks}>
+								<span class="row-action">
+									<ReorderHandle title={track.title} {index} count={studio.tracks.length} onMove={moveTrack} />
 									<VisibilityBadge visibility={track.visibility} />
 									<OwnTrackMenu {track} />
 								</span>
-							</fem-track-row>
+							</TrackRow>
 						{/each}
-					</fem-sortable>
-					<fem-text size="small" color="muted">Drag to reorder. Listeners see public tracks in this order.</fem-text>
+					</z-sortable>
+					<z-text size="sm" color="muted">Drag to reorder. Listeners see public tracks in this order.</z-text>
 				{:else}
-					<fem-card class="studio-empty">
-						<fem-empty-state heading="Your first track">
-							<fem-icon slot="icon" name="music-notes"></fem-icon>
+					<z-card class="studio-empty">
+						<z-empty-state heading="Your first track">
+							<span slot="icon"><Icon name="music-notes" /></span>
 							Upload audio and get a link anyone can listen to. No account needed to listen.
-							<fem-button slot="actions" onclick={openUpload}>Upload tracks</fem-button>
-						</fem-empty-state>
-					</fem-card>
+							<z-button class="empty-action" onclick={openUpload}>Upload tracks</z-button>
+						</z-empty-state>
+					</z-card>
 				{/if}
 			{:else}
 				<PlaylistShelf artistName={props.artist.name} playlists={shelfPlaylists} showVisibility>
 					{#snippet newTile()}
 						<button class="playlist-tile-new" type="button" onclick={handleNewPlaylist}>
-							<fem-icon name="plus"></fem-icon>
+							<Icon name="plus" />
 							New playlist
 						</button>
 					{/snippet}

@@ -40,7 +40,7 @@ const applyMigrations = async (env: EnvT) => {
 		const statements = splitStatements(migration.sql).map((statement) => env.DB.prepare(statement))
 		const record = env.DB.prepare('INSERT INTO d1_migrations (name) VALUES (?)').bind(migration.name)
 		await env.DB.batch([...statements, record])
-		console.log(`femes: applied ${migration.name}`)
+		console.log(`tracks: applied ${migration.name}`)
 	}
 }
 

@@ -1,8 +1,6 @@
-import type { ArtistT, FemesTrackT, PlaylistT } from './types'
+import type { ArtistT, CatalogTrackT, PlaylistT } from './types'
 
-// Stand-in data until the backend is in. The pages read
-// it through catalog.ts, so swapping it out touches
-// nothing else.
+// Sample page metadata for the visual demo. Use the local Pages preview to upload and play audio.
 
 const buildArtworkUrl = (seed: string): string => `https://picsum.photos/seed/femes-${seed}/800/800`
 
@@ -21,12 +19,12 @@ export const demoArtists: ArtistT[] = [
 	}
 ]
 
-export const demoTracks: FemesTrackT[] = [
+export const demoTracks: CatalogTrackT[] = [
 	{
 		id: 'track-safeword',
 		slug: 'safeword',
 		artistSlug: 'tasteink',
-		src: '/demo/safeword.mp3',
+		src: '',
 		title: 'safeword',
 		artist: 'tasteink',
 		artwork: buildArtworkUrl('safeword'),
@@ -40,7 +38,7 @@ export const demoTracks: FemesTrackT[] = [
 		id: 'track-glass-hours',
 		slug: 'glass-hours',
 		artistSlug: 'tasteink',
-		src: '/demo/glass-hours.mp3',
+		src: '',
 		title: 'glass hours',
 		artist: 'tasteink',
 		artwork: buildArtworkUrl('glass'),
@@ -54,7 +52,7 @@ export const demoTracks: FemesTrackT[] = [
 		id: 'track-low-tide',
 		slug: 'low-tide',
 		artistSlug: 'tasteink',
-		src: '/demo/low-tide.mp3',
+		src: '',
 		title: 'low tide',
 		artist: 'tasteink',
 		artwork: '',

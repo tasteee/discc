@@ -25,7 +25,7 @@ const fetchPage = async <T>(path: string): Promise<T | undefined> => {
 	const response = await fetch(path, { headers: { accept: 'application/json' } })
 	const isMissing = response.status === 404
 	if (isMissing) return undefined
-	if (!response.ok) throw new Error(`femes: ${path} answered ${response.status}`)
+	if (!response.ok) throw new Error(`tracks: ${path} answered ${response.status}`)
 	const body: unknown = await response.json()
 	const isMoved = checkIsMoved(body)
 	if (!isMoved) return body as T

@@ -1,4 +1,4 @@
-import { showToast } from '@tasteee/fem'
+import { toaster } from '@tasteee/zest/z-toaster'
 import * as api from './studio-api'
 import { refreshStudio, studio } from './studio.svelte'
 
@@ -26,9 +26,9 @@ export const toggleSave = async (trackId: string) => {
 		await request
 		await refreshStudio()
 	} catch (saveError) {
-		console.error('femes: save failed', saveError)
+		console.error('tracks: save failed', saveError)
 		setSaved(trackId, wasSaved)
-		showToast("Couldn't save that. Try again.")
+		toaster.show("Couldn't save that. Try again.")
 	}
 }
 
@@ -49,8 +49,8 @@ export const toggleFollow = async (artistId: string) => {
 		const request = wasFollowing ? api.unfollowArtist(artistId) : api.followArtist(artistId)
 		await request
 	} catch (followError) {
-		console.error('femes: follow failed', followError)
+		console.error('tracks: follow failed', followError)
 		setFollowing(artistId, wasFollowing)
-		showToast("Couldn't follow just now. Try again.")
+		toaster.show("Couldn't follow just now. Try again.")
 	}
 }

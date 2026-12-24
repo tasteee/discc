@@ -11,6 +11,6 @@
 </script>
 
 <a class="artist-chip" href={artistPath}>
-	<fem-avatar size="small" name={props.artist.name} src={props.artist.avatarUrl}></fem-avatar>
+	<z-avatar size="sm" name={props.artist.name} src={props.artist.avatarUrl}></z-avatar>
 	{props.artist.name}
 </a>

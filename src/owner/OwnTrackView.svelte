@@ -1,6 +1,8 @@
 <script lang="ts">
+	import ShareField from '../parts/ShareField.svelte'
+	import NowPlaying from '../media/NowPlaying.svelte'
 	import { studio } from '../data/studio.svelte'
-	import type { ArtistT, FemesTrackT } from '../data/types'
+	import type { ArtistT, CatalogTrackT } from '../data/types'
 	import ArtistChip from '../parts/ArtistChip.svelte'
 	import SiteHeader from '../parts/SiteHeader.svelte'
 	import TrackList from '../parts/TrackList.svelte'
@@ -11,7 +13,7 @@
 
 	type OwnTrackViewPropsT = {
 		artist: ArtistT
-		track: FemesTrackT
+		track: CatalogTrackT
 	}
 
 	// The artist's own track page: the same big player,
@@ -42,34 +44,34 @@
 <div class="app-page">
 	<SiteHeader />
 	<div class="track-layout">
-		<fem-now-playing track={props.track} {queue} artistHref={artistPath}></fem-now-playing>
+		<NowPlaying track={props.track} {queue} artistHref={artistPath} />
 		<aside class="track-side">
 			<div class="track-side-head">
 				<ArtistChip artist={props.artist} />
 				<div class="track-owner-actions">
 					<VisibilityBadge visibility={props.track.visibility} />
-					<fem-button kind="soft" size="small" onclick={handleEdit}>Edit</fem-button>
+					<z-button kind="soft" size="sm" onclick={handleEdit}>Edit</z-button>
 					<OwnTrackMenu track={props.track} />
 				</div>
 			</div>
 			{#if hasDescription}
-				<fem-text color="muted">{props.track.description}</fem-text>
+				<z-text color="muted">{props.track.description}</z-text>
 			{/if}
 			{#if isPrivate}
-				<fem-text size="small" color="muted">Private. Only you can open this page. Make it public or unlisted in Edit to share it.</fem-text>
+				<z-text size="sm" color="muted">Private. Only you can open this page. Make it public or unlisted in Edit to share it.</z-text>
 			{:else}
-				<fem-field label="Link">
-					<fem-copy-field value={shareUrl} shareable shareTitle={props.track.title}></fem-copy-field>
-				</fem-field>
-				<fem-field label="Embed" help="Paste into any website.">
-					<fem-copy-field label="Embed code" value={embedCode}></fem-copy-field>
-				</fem-field>
+				<z-field label="Link">
+					<ShareField value={shareUrl} title={props.track.title} />
+				</z-field>
+				<z-field label="Embed" description="Paste into any website.">
+					<z-copy-field aria-label="Embed code" value={embedCode}></z-copy-field>
+				</z-field>
 			{/if}
 			{#if hasMore}
-				<fem-column gap="2">
+				<z-column gap="2">
 					<span class="section-label">More of yours</span>
 					<TrackList tracks={moreTracks} />
-				</fem-column>
+				</z-column>
 			{/if}
 		</aside>
 	</div>

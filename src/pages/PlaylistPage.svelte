@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { formatDuration } from '@tasteee/fem/foundation'
+	import Icon from '../parts/Icon.svelte'
+	import PlayButton from '../media/PlayButton.svelte'
+	import { formatDuration } from '../parts/format-media'
 	import { getPlaylistPage } from '../data/catalog'
 	import { sharePage } from '../data/share-page'
 	import type { PlaylistPageT } from '../data/types'
@@ -41,27 +43,27 @@
 	<LoadingPage />
 {:then page}
 	{#if page}
-		{@const hasDescription = page.playlist.description !== ''}
+		{const hasDescription = $derived(page.playlist.description !== '')}
 		<div class="app-page">
 			<SiteHeader />
 			<div class="playlist-head">
-				<fem-image class="playlist-cover" src={page.playlist.coverUrl} alt="" radius="container" eager></fem-image>
+				<z-image class="playlist-cover" src={page.playlist.coverUrl} alt="" radius="lg" is-eager></z-image>
 				<div class="playlist-titles">
 					<span class="section-label">Playlist</span>
-					<fem-heading level={1} size="title">{page.playlist.name}</fem-heading>
+					<z-heading tag="h1" size="xl">{page.playlist.name}</z-heading>
 					<ArtistChip artist={page.artist} />
 					<span class="numeric muted">{buildSummary(page)}</span>
 				</div>
 			</div>
 			{#if hasDescription}
-				<fem-text color="muted">{page.playlist.description}</fem-text>
+				<z-text color="muted">{page.playlist.description}</z-text>
 			{/if}
-			<fem-row gap="3" align-y="center">
-				<fem-play-button queue={page.tracks}></fem-play-button>
-				<fem-button kind="soft" shape="circle" label="Share" onclick={handleShare}>
-					<fem-icon name="share-fat"></fem-icon>
-				</fem-button>
-			</fem-row>
+			<z-row gap="3" aligns-y="center">
+				<PlayButton queue={page.tracks} />
+				<z-button kind="soft" is-icon class="round-button" aria-label="Share" onclick={handleShare}>
+					<Icon name="share-fat" />
+				</z-button>
+			</z-row>
 			<TrackList tracks={page.tracks} />
 		</div>
 	{:else}

@@ -1,23 +1,27 @@
 <script lang="ts">
-	import { showToast } from '@tasteee/fem'
-	import { formatDuration } from '@tasteee/fem/foundation'
+	import ActionMenu from '../parts/ActionMenu.svelte'
+	import Icon from '../parts/Icon.svelte'
+	import PlayButton from '../media/PlayButton.svelte'
+	import TrackRow from '../media/TrackRow.svelte'
+	import { toaster } from '@tasteee/zest/z-toaster'
+	import { formatDuration } from '../parts/format-media'
 	import { listPlaylistTracks, setPlaylistTracks } from '../data/studio.svelte'
 	import { getErrorReason } from '../data/studio-api'
-	import type { ArtistT, FemesTrackT, PlaylistT } from '../data/types'
+	import type { ArtistT, CatalogTrackT, PlaylistT } from '../data/types'
 	import ArtistChip from '../parts/ArtistChip.svelte'
 	import { formatTrackCount } from '../parts/format-count'
 	import SiteHeader from '../parts/SiteHeader.svelte'
 	import { buildPlaylistPath } from '../routing/routes'
 	import { openDeletePlaylist, openEditPlaylist, openFillPlaylist } from './owner-dialogs.svelte'
 	import { shareLink } from './share-link'
+	import ReorderHandle from './ReorderHandle.svelte'
+	import { readSort } from './read-sort'
 	import VisibilityBadge from './VisibilityBadge.svelte'
 
 	type OwnPlaylistViewPropsT = {
 		artist: ArtistT
 		playlist: PlaylistT
 	}
-
-	type ReorderDetailT = { from: number; to: number }
 
 	// The artist's own playlist: edit it, add songs, drag
 	// to reorder, remove with the ×.
@@ -38,19 +42,23 @@
 		try {
 			await setPlaylistTracks(props.playlist.id, trackIds)
 		} catch (saveError) {
-			showToast(`Couldn't update tracks (${getErrorReason(saveError)}).`)
+			toaster.show(`Couldn't update tracks (${getErrorReason(saveError)}).`)
 		}
 	}
 
-	const handleReorder = (event: Event) => {
-		const detail = (event as CustomEvent<ReorderDetailT>).detail
+	const movePlaylistTrack = (oldIndex: number, newIndex: number) => {
 		const ids = tracks.map((track) => track.id)
-		const moved = ids.splice(detail.from, 1)
-		ids.splice(detail.to, 0, ...moved)
+		const moved = ids.splice(oldIndex, 1)
+		ids.splice(newIndex, 0, ...moved)
 		saveTrackIds(ids)
 	}
 
-	const removeTrack = (track: FemesTrackT) => {
+	const handleReorder = (event: Parameters<typeof readSort>[0]) => {
+		const { oldIndex, newIndex } = readSort(event)
+		movePlaylistTrack(oldIndex, newIndex)
+	}
+
+	const removeTrack = (track: CatalogTrackT) => {
 		const ids = tracks.map((entry) => entry.id)
 		const remaining = ids.filter((id) => id !== track.id)
 		saveTrackIds(remaining)
@@ -60,16 +68,16 @@
 	const handleFill = () => openFillPlaylist(props.playlist)
 	const handleDelete = () => openDeletePlaylist(props.playlist)
 	const handleShare = () => shareLink(playlistPath, props.playlist.name)
-	const buildRemoveLabel = (track: FemesTrackT) => `Remove ${track.title}`
+	const buildRemoveLabel = (track: CatalogTrackT) => `Remove ${track.title}`
 </script>
 
 <div class="app-page">
 	<SiteHeader />
 	<div class="playlist-head">
-		<fem-image class="playlist-cover" src={props.playlist.coverUrl} alt="" radius="container" eager></fem-image>
+		<z-image class="playlist-cover" src={props.playlist.coverUrl} alt="" radius="lg" is-eager></z-image>
 		<div class="playlist-titles">
 			<span class="section-label">Playlist</span>
-			<fem-heading level={1} size="title">{props.playlist.name}</fem-heading>
+			<z-heading tag="h1" size="xl">{props.playlist.name}</z-heading>
 			<ArtistChip artist={props.artist} />
 			<span class="playlist-tile-meta">
 				<span class="numeric muted">{summary}</span>
@@ -78,46 +86,44 @@
 		</div>
 	</div>
 	{#if hasDescription}
-		<fem-text color="muted">{props.playlist.description}</fem-text>
+		<z-text color="muted">{props.playlist.description}</z-text>
 	{/if}
 	<div class="manage-row">
-		<fem-play-button queue={tracks}></fem-play-button>
-		<fem-button kind="soft" shape="circle" label="Add songs" onclick={handleFill}>
-			<fem-icon name="plus"></fem-icon>
-		</fem-button>
-		<fem-button kind="soft" shape="circle" label="Edit playlist" onclick={handleEdit}>
-			<fem-icon name="pencil-simple"></fem-icon>
-		</fem-button>
-		<fem-button kind="soft" shape="circle" label="Share" onclick={handleShare}>
-			<fem-icon name="share-fat"></fem-icon>
-		</fem-button>
-		<fem-menu>
-			<fem-button slot="trigger" kind="ghost" shape="circle" label="More">
-				<fem-icon name="dots-three"></fem-icon>
-			</fem-button>
-			<fem-menu-item color="danger" onclick={handleDelete}>Delete playlist</fem-menu-item>
-		</fem-menu>
+		<PlayButton queue={tracks} />
+		<z-button kind="soft" is-icon class="round-button" aria-label="Add songs" onclick={handleFill}>
+			<Icon name="plus" />
+		</z-button>
+		<z-button kind="soft" is-icon class="round-button" aria-label="Edit playlist" onclick={handleEdit}>
+			<Icon name="pencil-simple" />
+		</z-button>
+		<z-button kind="soft" is-icon class="round-button" aria-label="Share" onclick={handleShare}>
+			<Icon name="share-fat" />
+		</z-button>
+		<ActionMenu label="More" actions={[
+			{ label: 'Delete playlist', run: handleDelete, isDanger: true }
+		]} />
 	</div>
 	{#if hasTracks}
-		<fem-sortable class="track-list" label="Playlist order" gap="0" onreorder={handleReorder}>
-			{#each tracks as track (track.id)}
-				<fem-track-row {track} queue={tracks}>
-					<span slot="trailing" class="row-action">
-						<fem-button kind="ghost" shape="circle" size="small" label={buildRemoveLabel(track)} onclick={() => removeTrack(track)}>
-							<fem-icon name="x"></fem-icon>
-						</fem-button>
+		<z-sortable class="track-list" aria-label="Playlist order" gap="0" handle=".drag-handle" onsort={handleReorder}>
+			{#each tracks as track, index (track.id)}
+				<TrackRow {track} queue={tracks}>
+					<span class="row-action">
+						<ReorderHandle title={track.title} {index} count={tracks.length} onMove={movePlaylistTrack} />
+						<z-button kind="ghost" is-icon class="round-button" size="sm" aria-label={buildRemoveLabel(track)} onclick={() => removeTrack(track)}>
+							<Icon name="x" />
+						</z-button>
 					</span>
-				</fem-track-row>
+				</TrackRow>
 			{/each}
-		</fem-sortable>
-		<fem-text size="small" color="muted">Drag to reorder.</fem-text>
+		</z-sortable>
+		<z-text size="sm" color="muted">Drag to reorder.</z-text>
 	{:else}
-		<fem-card class="studio-empty">
-			<fem-empty-state heading="An empty playlist">
-				<fem-icon slot="icon" name="list"></fem-icon>
+		<z-card class="studio-empty">
+			<z-empty-state heading="An empty playlist">
+				<span slot="icon"><Icon name="list" /></span>
 				Add your tracks, or songs you saved from other artists.
-				<fem-button slot="actions" onclick={handleFill}>Add songs</fem-button>
-			</fem-empty-state>
-		</fem-card>
+				<z-button class="empty-action" onclick={handleFill}>Add songs</z-button>
+			</z-empty-state>
+		</z-card>
 	{/if}
 </div>

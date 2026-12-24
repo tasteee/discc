@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ImageCropShapeT } from '@tasteee/fem'
+	import type { ZImageCropperElement } from '@tasteee/zest/z-image-cropper'
 	import { getErrorReason, uploadFile } from '../data/studio-api'
 	import CropDialog from './CropDialog.svelte'
 
@@ -8,7 +8,7 @@
 		cropHeading: string
 		src: string
 		aspect: number
-		shape: ImageCropShapeT
+		shape: NonNullable<ZImageCropperElement['shape']>
 		outputWidth: number
 		ratio?: string
 		class?: string
@@ -32,7 +32,8 @@
 	const displayRatio = $derived(props.ratio ?? '1 / 1')
 
 	const handlePick = (event: Event) => {
-		const detail = (event as CustomEvent<{ files: File[] }>).detail
+		if (!(event instanceof CustomEvent)) return
+		const detail: { files: File[] } = event.detail
 		const picker = event.currentTarget as HTMLElement & { files: File[] }
 		const file = detail.files[0]
 		picker.files = []
@@ -68,5 +69,8 @@
 	}
 </script>
 
-<fem-file-upload class={props.class} kind="image" accept="image/*" ratio={displayRatio} label={props.label} src={shownSource} onchange={handlePick}></fem-file-upload>
+<div class={['image-picker', props.class]}>
+	<z-image src={shownSource} ratio={displayRatio} alt="" radius="sm"></z-image>
+	<z-dropzone accept="image/*" aria-label={props.label} is-disabled={isUploading} ondrop={handlePick}>{props.label}</z-dropzone>
+</div>
 <CropDialog file={pickedFile} heading={props.cropHeading} aspect={props.aspect} shape={props.shape} outputWidth={props.outputWidth} onDone={handleCropped} onClose={closeCrop} />
