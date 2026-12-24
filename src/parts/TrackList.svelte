@@ -1,7 +1,9 @@
 <script lang="ts">
 	import TrackRow from '../media/TrackRow.svelte'
 	import type { CatalogTrackT } from '../data/types'
+	import { replaceListPage, router } from '../routing/router.svelte'
 	import { viewport } from '../shell/viewport.svelte'
+	import { tick } from 'svelte'
 	import type { ActionT } from './ActionMenu.svelte'
 
 	type TrackListPropsT = {
@@ -14,10 +16,31 @@
 		onRemove?: (track: CatalogTrackT) => void
 	}
 
-	// Every list of tracks in the app. Each row plays the
-	// whole list from its own spot.
+	// Every list of tracks in the app, ten at a time. Each row
+	// plays the whole list from its own spot, page or no page.
 	const props: TrackListPropsT = $props()
-	const canMove = $derived(props.onMove !== undefined && props.tracks.length > 1)
+	const pageSize = 10
+	const topBarHeight = 56
+	let list = $state<HTMLElement>()
+
+	// Deleting the last page's only track lands on the one
+	// before it.
+	const pageCount = $derived(Math.max(1, Math.ceil(props.tracks.length / pageSize)))
+	const page = $derived(Math.min(router.listPage, pageCount))
+	const firstIndex = $derived((page - 1) * pageSize)
+	const shownTracks = $derived(props.tracks.slice(firstIndex, firstIndex + pageSize))
+	const hasPages = $derived(pageCount > 1)
+	const range = $derived(`${firstIndex + 1}–${firstIndex + shownTracks.length} of ${props.tracks.length}`)
+
+	// A new page starts at its top, if that's out of view.
+	const handlePageChange = async (event: CustomEvent<{ page: number }>) => {
+		replaceListPage(event.detail.page)
+		await tick()
+		const isTopHidden = (list?.getBoundingClientRect().top ?? 0) < topBarHeight
+		if (isTopHidden) list?.scrollIntoView({ block: 'start' })
+	}
+
+	const canMove = $derived(props.onMove !== undefined && shownTracks.length > 1)
 	const canDrag = $derived(canMove && viewport.canDrag)
 	const doesShowArtist = $derived(props.tracks.some((track) => track.artistSlug !== props.pageArtistSlug))
 	const doesShowGenre = $derived(!viewport.isCompact && props.tracks.some((track) => track.genre))
@@ -47,18 +70,44 @@
 	const handleSort = (event: CustomEvent<{ oldIndex: number; newIndex: number }>) => {
 		const list = event.currentTarget as HTMLElement
 		if (draggedRow) list.insertBefore(draggedRow, nodeAfterDragged)
-		props.onMove?.(event.detail.oldIndex, event.detail.newIndex)
+		props.onMove?.(firstIndex + event.detail.oldIndex, firstIndex + event.detail.newIndex)
 	}
 </script>
 
 {#snippet rows()}
-	{#each props.tracks as track, index (track.id)}
-		<TrackRow {track} queue={props.tracks} {doesShowArtist} {doesShowGenre} hasHandle={canDrag} listActions={buildListActions(track, index)} />
+	{#each shownTracks as track, index (track.id)}
+		<TrackRow {track} queue={props.tracks} {doesShowArtist} {doesShowGenre} hasHandle={canDrag} listActions={buildListActions(track, firstIndex + index)} />
 	{/each}
 {/snippet}
 
-{#if canDrag}
-	<z-sortable handle=".drag-handle" onstart={handleDragStart} onsort={handleSort}>{@render rows()}</z-sortable>
-{:else}
-	<div>{@render rows()}</div>
-{/if}
+<div class="list" bind:this={list}>
+	{#if canDrag}
+		<z-sortable handle=".drag-handle" onstart={handleDragStart} onsort={handleSort}>{@render rows()}</z-sortable>
+	{:else}
+		<div>{@render rows()}</div>
+	{/if}
+	{#if hasPages}
+		<div class="pages">
+			<z-text tag="span" size="sm" color="muted">{range}</z-text>
+			<z-pagination aria-label="Track pages" {page} total={pageCount} onchange={handlePageChange}></z-pagination>
+		</div>
+	{/if}
+</div>
+
+<style>
+	/* Leaves the tabs showing above the first row. */
+	.list {
+		scroll-margin-top: 4rem;
+	}
+
+	.pages {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		margin-top: var(--space-2);
+		padding-top: var(--space-3);
+		border-top: 1px solid var(--border-default);
+		font-variant-numeric: tabular-nums;
+	}
+</style>

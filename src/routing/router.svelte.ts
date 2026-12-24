@@ -14,11 +14,14 @@ const readRoute = (): RouteT => {
 	return pagePath ? parseRoute(pagePath) : { kind: 'not-found' }
 }
 
-// A page's open tab lives in the address, so Back and a
-// shared link both land on it.
-const readTab = () => new URLSearchParams(window.location.search).get('tab') ?? ''
+// A page's open tab, and how far into a long list it is,
+// live in the address, so Back and a shared link both
+// land on them.
+const readParam = (name: string) => new URLSearchParams(window.location.search).get(name) ?? ''
+const readTab = () => readParam('tab')
+const readListPage = () => Math.max(1, Math.floor(Number(readParam('page'))) || 1)
 
-export const router = $state<{ route: RouteT; tab: string }>({ route: readRoute(), tab: readTab() })
+export const router = $state<{ route: RouteT; tab: string; listPage: number }>({ route: readRoute(), tab: readTab(), listPage: readListPage() })
 
 const maxHoldMs = 300
 const getAddress = () => window.location.pathname + window.location.search
@@ -28,6 +31,7 @@ let entryKey = readEntryKey()
 const readAddress = () => {
 	router.route = readRoute()
 	router.tab = readTab()
+	router.listPage = readListPage()
 }
 
 type ViewTransitionDocumentT = Document & {
@@ -69,12 +73,15 @@ export const replacePath = (path: string) => {
 	readAddress()
 }
 
-export const replaceTab = (tab: string) => {
+const replaceParam = (name: string, value: string) => {
 	const url = new URL(window.location.href)
-	url.searchParams.set('tab', tab)
+	url.searchParams.set(name, value)
 	window.history.replaceState(window.history.state, '', url)
-	router.tab = tab
+	readAddress()
 }
+
+export const replaceTab = (tab: string) => replaceParam('tab', tab)
+export const replaceListPage = (listPage: number) => replaceParam('page', String(listPage))
 
 const findAnchor = (event: MouseEvent): HTMLAnchorElement | undefined => {
 	const path = event.composedPath()

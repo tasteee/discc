@@ -2,6 +2,7 @@
 	import Artwork from '../parts/Artwork.svelte'
 	import Icon from '../parts/Icon.svelte'
 	import { buildPageHref } from '../routing/page-href'
+	import { theme } from '../shell/theme.svelte'
 	import { viewport } from '../shell/viewport.svelte'
 	import NowPlaying from './NowPlaying.svelte'
 	import { player } from './player'
@@ -9,7 +10,8 @@
 	import Transport from './Transport.svelte'
 
 	// Floats at the bottom of every page once a track plays.
-	// A phone gets a slim one that opens the full player.
+	// A phone gets a slim one that opens the full player. It
+	// wears the opposite theme, so it never blends in.
 	const track = $derived($player.track)
 	const label = $derived($player.isPlaying ? 'Pause' : 'Play')
 	const icon = $derived($player.isPlaying ? 'pause' : 'play')
@@ -32,7 +34,7 @@
 {#if track}
 	<section aria-label="Player">
 		{#if viewport.isCompact}
-			<div class="bar slim">
+			<div class="bar slim" data-theme={theme.opposite}>
 				<button type="button" class="what" aria-label={`Open player, ${track.title}`} aria-haspopup="dialog" onclick={openExpanded}>
 					<Artwork src={track.artwork} width="2.75rem" />
 					<span class="names">
@@ -45,9 +47,9 @@
 				</z-button>
 				<span class="progress" style:scale={`${progress} 1`} aria-hidden="true"></span>
 			</div>
-			<NowPlaying {track} isOpen={isExpanded} onClose={closeExpanded} />
+			<div data-theme={theme.opposite}><NowPlaying {track} isOpen={isExpanded} onClose={closeExpanded} /></div>
 		{:else}
-			<div class="bar">
+			<div class="bar" data-theme={theme.opposite}>
 				<a class="what" href={buildPageHref(track.href ?? '/')}>
 					<Artwork src={track.artwork} width="2.75rem" />
 					<span class="names">
@@ -106,6 +108,7 @@
 		border: 1px solid var(--border-strong);
 		border-radius: var(--radius-lg);
 		background: var(--surface-overlay);
+		color: var(--text-primary);
 		box-shadow: var(--shadow-overlay);
 		pointer-events: auto;
 	}

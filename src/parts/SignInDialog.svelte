@@ -88,7 +88,7 @@
 		</z-column>
 	{:else}
 		<form onsubmit={handleSubmit}>
-			<z-column gap="4">
+			<z-column gap="4" padding-top="2">
 				<z-field label="Email">
 					<z-input type="email" name="email" autocomplete="email" size="lg" is-required placeholder="you@example.com" value={email} oninput={handleEmailInput}></z-input>
 				</z-field>

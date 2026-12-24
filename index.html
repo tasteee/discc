@@ -7,12 +7,14 @@
 		<title>tracks</title>
 		<meta name="description" content="A quiet place for your music." />
 		<script>
-			// Follows the device's light or dark setting. Runs
-			// before the first paint so nothing flashes.
-			const darkQuery = window.matchMedia('(prefers-color-scheme: dark)')
-			const applyTheme = () => (document.documentElement.dataset.theme = darkQuery.matches ? 'dark' : 'light')
-			applyTheme()
-			darkQuery.addEventListener('change', applyTheme)
+			// Picks the theme before the first paint so nothing
+			// flashes. src/shell/theme.svelte.ts takes over after.
+			const isDeviceDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+			let savedTheme = null
+			try {
+				savedTheme = localStorage.getItem('tracks-theme')
+			} catch {}
+			document.documentElement.dataset.theme = savedTheme ?? (isDeviceDark ? 'dark' : 'light')
 		</script>
 	</head>
 	<body>

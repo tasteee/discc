@@ -51,7 +51,7 @@
 			{/if}
 			<PlayableArt {track} queue={props.queue} width="2.75rem" />
 			<div class="names">
-				<z-text tag="span" weight={500} color={isCurrent ? 'secondary' : 'strong'}>{track.title}</z-text>
+				<z-text tag="span" weight={isCurrent ? 700 : 500} color="strong">{track.title}</z-text>
 				{#if props.doesShowArtist}
 					<z-text tag="span" size="sm" color="muted">{track.artist}</z-text>
 				{/if}
@@ -89,7 +89,7 @@
 	}
 
 	.is-current::before {
-		background: color-mix(in oklch, var(--accent-secondary) 8%, transparent);
+		background: color-mix(in oklch, var(--text-primary) 10%, transparent);
 	}
 
 	/* Hairlines give way around a lit row. */
@@ -100,7 +100,7 @@
 
 	@media (hover: hover) {
 		.row:not(.is-current):hover::before {
-			background: color-mix(in oklch, var(--text-primary) 6%, transparent);
+			background: color-mix(in oklch, var(--text-primary) 5%, transparent);
 		}
 
 		.row:hover,
@@ -121,7 +121,7 @@
 	}
 
 	.has-genre {
-		grid-template-columns: 2.75rem minmax(0, 1fr) 10rem 5.5rem 3rem 2rem;
+		grid-template-columns: 2.75rem minmax(0, 1fr) 7rem 5.5rem 3rem 2rem;
 	}
 
 	.names {

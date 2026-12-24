@@ -13,6 +13,7 @@
 	import { router } from './routing/router.svelte'
 	import ShareDialog from './share/ShareDialog.svelte'
 	import Shell from './shell/Shell.svelte'
+	import { theme } from './shell/theme.svelte'
 
 	// An embed is a bare player inside someone's page, so
 	// it gets no shell or sign-in check.
@@ -21,6 +22,10 @@
 
 	$effect(() => {
 		if (!isEmbed) ensureStudio()
+	})
+
+	$effect(() => {
+		document.documentElement.dataset.theme = theme.current
 	})
 </script>
 

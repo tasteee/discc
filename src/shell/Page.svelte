@@ -1,11 +1,10 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte'
-	import SiteHeader from '../parts/SiteHeader.svelte'
 	import { viewport } from './viewport.svelte'
 
 	type PagePropsT = {
 		title: string
-		// Forms sit in a narrow column under the same header.
+		// Forms sit in a narrow column.
 		size?: string
 		children: Snippet
 	}
@@ -20,12 +19,9 @@
 </script>
 
 <z-container size="72rem" {gutter}>
-	<z-column gap={viewport.isCompact ? '4' : '6'} padding-y="4">
-		<SiteHeader />
-		<z-container size={props.size ?? '100%'} gutter="0">
-			<z-column gap={viewport.isCompact ? '6' : '8'} padding-bottom="12">
-				{@render props.children()}
-			</z-column>
-		</z-container>
-	</z-column>
+	<z-container size={props.size ?? '100%'} gutter="0">
+		<z-column gap={viewport.isCompact ? '4' : '6'} padding-y={viewport.isCompact ? '4' : '6'}>
+			{@render props.children()}
+		</z-column>
+	</z-container>
 </z-container>

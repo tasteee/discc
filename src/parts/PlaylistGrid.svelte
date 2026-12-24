@@ -6,7 +6,8 @@
 	import { formatTrackCount } from './format-count'
 	import VisibilityBadge from './VisibilityBadge.svelte'
 
-	// An artist's playlists, by cover. The whole tile opens it.
+	// An artist's playlists, by cover, when they have a tab to
+	// themselves. The whole tile opens it.
 	const props: { playlists: PlaylistT[] } = $props()
 	const buildHref = (playlist: PlaylistT) => buildPageHref(buildPlaylistPath(playlist.artistSlug, playlist.slug))
 </script>
@@ -32,10 +33,10 @@
 	ul {
 		isolation: isolate;
 		display: grid;
-		grid-template-columns: repeat(5, minmax(0, 1fr));
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: var(--space-6);
 		margin: 0;
-		padding: var(--space-5) 0 0;
+		padding: var(--space-3) 0 0;
 		list-style: none;
 	}
 

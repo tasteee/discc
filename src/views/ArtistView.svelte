@@ -6,6 +6,7 @@
 	import IconButton from '../parts/IconButton.svelte'
 	import MediaHeader from '../parts/MediaHeader.svelte'
 	import PlaylistGrid from '../parts/PlaylistGrid.svelte'
+	import PlaylistList from '../parts/PlaylistList.svelte'
 	import Section from '../parts/Section.svelte'
 	import ShareButton from '../parts/ShareButton.svelte'
 	import SocialLinks from '../parts/SocialLinks.svelte'
@@ -13,6 +14,7 @@
 	import { replaceTab, router } from '../routing/router.svelte'
 	import { buildArtistPath } from '../routing/routes'
 	import Page from '../shell/Page.svelte'
+	import { viewport } from '../shell/viewport.svelte'
 
 	type ArtistViewPropsT = {
 		artist: ArtistT
@@ -21,9 +23,10 @@
 		isOwner?: boolean
 	}
 
-	// An artist's page: who they are, then one list that
-	// switches between their tracks and playlists. The owner
-	// sees what listeners do, plus the controls to change it.
+	// An artist's page: who they are, then their tracks with
+	// their playlists alongside. Without room for both, tabs
+	// switch between them. The owner sees what listeners do,
+	// plus the controls to change it.
 	const props: ArtistViewPropsT = $props()
 
 	const tabs = $derived([
@@ -33,8 +36,10 @@
 
 	const hasTracks = $derived(props.tracks.length > 0)
 	const hasPlaylists = $derived(props.playlists.length > 0)
-	// A listener never gets a tab with nothing behind it.
-	const hasTabs = $derived(props.isOwner || hasPlaylists)
+	// A listener never gets a list with nothing in it.
+	const doesShowPlaylists = $derived(props.isOwner || hasPlaylists)
+	const isSideBySide = $derived(doesShowPlaylists && viewport.isWide)
+	const hasTabs = $derived(doesShowPlaylists && !viewport.isWide)
 	const isPlaylistsTab = $derived(hasTabs && router.tab === 'playlists')
 	const currentTab = $derived(isPlaylistsTab ? 'playlists' : 'tracks')
 	const hasLinks = $derived(props.artist.links.length > 0)
@@ -59,35 +64,62 @@
 	<z-button kind="outline" size="sm" onclick={openProfile}>Add a photo and bio</z-button>
 {/snippet}
 
-{#snippet add()}
-	{#if props.isOwner && isPlaylistsTab}
-		<IconButton isMain icon="plus" label="New playlist" onClick={handleNewPlaylist} />
-	{:else if props.isOwner}
+{#snippet addTracks()}
+	{#if props.isOwner}
 		<IconButton isMain icon="plus" label="Add tracks" onClick={openUpload} />
 	{/if}
 {/snippet}
 
+{#snippet addPlaylist()}
+	{#if props.isOwner}
+		<IconButton isMain={hasTabs} isSmall icon="plus" label="New playlist" onClick={handleNewPlaylist} />
+	{/if}
+{/snippet}
+
+{#snippet tracks()}
+	{#if hasTracks}
+		<TrackList tracks={props.tracks} pageArtistSlug={props.artist.slug} onMove={props.isOwner ? moveTrack : undefined} />
+	{:else if props.isOwner}
+		<z-empty-state heading="Add your first track" description="Upload any audio or video file. You get a link anyone can listen to, no account needed.">
+			<Icon slot="icon" name="music-notes" size="lg" />
+			<z-button tone="secondary" onclick={openUpload}>Add tracks</z-button>
+		</z-empty-state>
+	{:else}
+		<z-empty-state heading="No tracks yet" description={`New music from ${props.artist.name} shows up here.`}>
+			<Icon slot="icon" name="music-notes" size="lg" />
+		</z-empty-state>
+	{/if}
+{/snippet}
+
+{#snippet noPlaylists()}
+	<z-empty-state heading="Make a playlist" description="Put your tracks in an order worth sharing. Each playlist gets its own link.">
+		<Icon slot="icon" name="playlist" size="lg" />
+		<z-button kind={hasTabs ? 'solid' : 'outline'} tone={hasTabs ? 'secondary' : 'neutral'} onclick={handleNewPlaylist}>New playlist</z-button>
+	</z-empty-state>
+{/snippet}
+
 <Page title={props.artist.name}>
-	<MediaHeader title={props.artist.name} image={props.artist.avatarUrl} fallbackIcon="user" banner={props.artist.headerUrl} description={props.artist.bio} {actions} footer={isBlank ? setUp : hasLinks ? links : undefined} />
-	<Section title={hasTabs ? 'Music' : 'Tracks'} tabs={hasTabs ? tabs : undefined} tab={currentTab} onTabChange={replaceTab} action={add}>
-		{#if !isPlaylistsTab && hasTracks}
-			<TrackList tracks={props.tracks} pageArtistSlug={props.artist.slug} onMove={props.isOwner ? moveTrack : undefined} />
-		{:else if !isPlaylistsTab && props.isOwner}
-			<z-empty-state heading="Add your first track" description="Upload any audio or video file. You get a link anyone can listen to, no account needed.">
-				<Icon slot="icon" name="music-notes" size="lg" />
-				<z-button tone="secondary" onclick={openUpload}>Add tracks</z-button>
-			</z-empty-state>
-		{:else if !isPlaylistsTab}
-			<z-empty-state heading="No tracks yet" description={`New music from ${props.artist.name} shows up here.`}>
-				<Icon slot="icon" name="music-notes" size="lg" />
-			</z-empty-state>
-		{:else if hasPlaylists}
-			<PlaylistGrid playlists={props.playlists} />
-		{:else}
-			<z-empty-state heading="Make your first playlist" description="Put your tracks in an order worth sharing. Each playlist gets its own link.">
-				<Icon slot="icon" name="playlist" size="lg" />
-				<z-button tone="secondary" onclick={handleNewPlaylist}>New playlist</z-button>
-			</z-empty-state>
-		{/if}
-	</Section>
+	<MediaHeader title={props.artist.name} image={props.artist.avatarUrl} fallbackIcon="user" description={props.artist.bio} {actions} footer={isBlank ? setUp : hasLinks ? links : undefined} />
+	{#if isSideBySide}
+		<z-grid columns="minmax(0, 1fr) 20rem" gap="12" aligns-y="start">
+			<Section title="Tracks" count={props.tracks.length} action={addTracks}>{@render tracks()}</Section>
+			<Section title="Playlists" count={props.playlists.length} action={addPlaylist}>
+				{#if hasPlaylists}
+					<PlaylistList playlists={props.playlists} />
+				{:else}
+					{@render noPlaylists()}
+				{/if}
+			</Section>
+		</z-grid>
+	{:else}
+		<Section title={hasTabs ? 'Music' : 'Tracks'} count={hasTabs ? undefined : props.tracks.length} tabs={hasTabs ? tabs : undefined} tab={currentTab} onTabChange={replaceTab} action={isPlaylistsTab ? addPlaylist : addTracks}>
+			{#if !isPlaylistsTab}
+				{@render tracks()}
+			{:else if hasPlaylists}
+				<PlaylistGrid playlists={props.playlists} />
+			{:else}
+				{@render noPlaylists()}
+			{/if}
+		</Section>
+	{/if}
 </Page>

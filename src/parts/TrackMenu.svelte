@@ -4,7 +4,7 @@
 	import { openAddToPlaylist, openDeleteTrack, openEditTrack } from '../owner/owner-dialogs.svelte'
 	import { navigate } from '../routing/router.svelte'
 	import { buildTrackPath } from '../routing/routes'
-	import { buildTrackShare, openShare } from '../share/share.svelte'
+	import { buildTrackShare, copyShareLink, openShare } from '../share/share.svelte'
 	import ActionMenu from './ActionMenu.svelte'
 	import type { ActionT } from './ActionMenu.svelte'
 
@@ -23,7 +23,8 @@
 	const actions = $derived.by(() => {
 		const track = props.track
 		const result: ActionT[] = [{ label: 'Go to track', run: () => navigate(buildTrackPath(track.artistSlug, track.slug)) }]
-		if (!isPrivate) result.push({ label: 'Share', run: () => openShare(buildTrackShare(track)) })
+		if (!isPrivate) result.push({ label: 'Copy link', run: () => copyShareLink(buildTrackShare(track)) })
+		if (!isPrivate) result.push({ label: 'Embed', run: () => openShare(buildTrackShare(track)) })
 		if (isOwn) result.push({ label: 'Edit', run: () => openEditTrack(track) })
 		if (isOwn) result.push({ label: 'Add to playlist', run: () => openAddToPlaylist(track) })
 		result.push(...(props.listActions ?? []))
