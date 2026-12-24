@@ -5,7 +5,7 @@
 	import { player } from './player'
 	import type { TrackT } from './player'
 
-	let { track, queue, artistHref }: { track: TrackT; queue: TrackT[]; artistHref: string } = $props()
+	let { track, artistHref }: { track: TrackT; artistHref: string } = $props()
 
 	const isCurrent = $derived($player.track?.id === track.id)
 	const repeat = $derived($player.repeat)
@@ -34,7 +34,7 @@
 		<z-button is-icon class="round-button" kind="ghost" aria-label="Previous" is-disabled={!isCurrent} onclick={player.previous}>
 			<Icon name="skip-back" />
 		</z-button>
-		<PlayButton {track} {queue} />
+		<PlayButton {track} />
 		<z-button is-icon class="round-button" kind="ghost" aria-label="Next" is-disabled={!isCurrent || !hasNext} onclick={player.next}>
 			<Icon name="skip-forward" />
 		</z-button>

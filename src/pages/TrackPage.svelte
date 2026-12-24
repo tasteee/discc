@@ -24,9 +24,6 @@
 	const ownTrack = $derived(isOwnPage ? findOwnTrackBySlug(props.trackSlug) : undefined)
 	const pageRequest = $derived(getTrackPage(props.artistSlug, props.trackSlug))
 
-	// Play starts this track, then carries on through the
-	// artist's other tracks.
-	const buildQueue = (page: TrackPageT) => [page.track, ...page.moreTracks]
 	const buildShareUrl = () => window.location.href
 
 	// What an artist pastes into their own site.
@@ -54,7 +51,7 @@
 		<div class="app-page">
 			<SiteHeader />
 			<div class="track-layout">
-				<NowPlaying track={page.track} queue={buildQueue(page)} artistHref={buildArtistPath(page.artist.slug)} />
+				<NowPlaying track={page.track} artistHref={buildArtistPath(page.artist.slug)} />
 				<aside class="track-side">
 					<div class="track-side-head">
 						<ArtistChip artist={page.artist} />

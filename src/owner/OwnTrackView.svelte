@@ -24,7 +24,6 @@
 
 	const otherTracks = $derived(studio.tracks.filter((entry) => entry.id !== props.track.id))
 	const moreTracks = $derived(otherTracks.slice(0, moreTracksCount))
-	const queue = $derived([props.track, ...otherTracks])
 	const hasDescription = $derived(props.track.description !== '')
 	const hasMore = $derived(moreTracks.length > 0)
 	const isPrivate = $derived(props.track.visibility === 'private')
@@ -44,7 +43,7 @@
 <div class="app-page">
 	<SiteHeader />
 	<div class="track-layout">
-		<NowPlaying track={props.track} {queue} artistHref={artistPath} />
+		<NowPlaying track={props.track} artistHref={artistPath} />
 		<aside class="track-side">
 			<div class="track-side-head">
 				<ArtistChip artist={props.artist} />
