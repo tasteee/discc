@@ -6,14 +6,17 @@
 	import Icon from './Icon.svelte'
 
 	// Positions refer to the 4 × 2 image of placeholder portraits.
+	// drop, depth and drift [x, y, z] are fractions of the portrait size. Each tile
+	// drifts along its own line and sways on a separate clock, so no two move alike.
+	// Depth curves the row toward the viewer at its ends, which opens it up in perspective.
 	const portraits = [
-		{ position: '0% 0%', tilt: -13, drop: 0.14, yaw: 14, drift: 0.8 },
-		{ position: '33.333% 0%', tilt: -9, drop: 0.035, yaw: -11, drift: 3.4 },
-		{ position: '100% 0%', tilt: -4, drop: -0.025, yaw: 8, drift: 2.2 },
-		{ position: '66.667% 0%', tilt: -1, drop: -0.055, yaw: -4, drift: 4.9 },
-		{ position: '0% 100%', tilt: 4, drop: -0.025, yaw: 9, drift: 1.6 },
-		{ position: '66.667% 100%', tilt: 9, drop: 0.035, yaw: -9, drift: 5.2 },
-		{ position: '100% 100%', tilt: 13, drop: 0.14, yaw: 13, drift: 2.9 }
+		{ position: '0% 0%', tilt: -13, yaw: 16, drop: 0.16, depth: 0.45, drift: [0.03, -0.08, 0.2], roll: 2.4, driftTime: 6.1, swayTime: 8.3 },
+		{ position: '33.333% 0%', tilt: -8, yaw: -12, drop: 0, depth: 0.2, drift: [-0.035, 0.07, 0.24], roll: -2, driftTime: 7.4, swayTime: 5.9 },
+		{ position: '100% 0%', tilt: -5, yaw: 10, drop: 0.05, depth: 0.05, drift: [0.04, 0.06, -0.22], roll: 2.8, driftTime: 5.6, swayTime: 7.7 },
+		{ position: '66.667% 0%', tilt: 1, yaw: -6, drop: -0.1, depth: -0.15, drift: [-0.025, -0.09, 0.18], roll: -2.2, driftTime: 8.2, swayTime: 6.4 },
+		{ position: '0% 100%', tilt: 4, yaw: 11, drop: 0.04, depth: 0, drift: [-0.04, 0.075, -0.2], roll: 2, driftTime: 6.7, swayTime: 9.1 },
+		{ position: '66.667% 100%', tilt: 9, yaw: -11, drop: -0.01, depth: 0.25, drift: [0.035, -0.065, 0.25], roll: -2.6, driftTime: 5.9, swayTime: 7.1 },
+		{ position: '100% 100%', tilt: 13, yaw: -15, drop: 0.15, depth: 0.5, drift: [-0.03, -0.085, -0.18], roll: 2.2, driftTime: 7.8, swayTime: 6.8 }
 	]
 
 	let artists = $state<HomeArtistT[]>([])
@@ -43,10 +46,15 @@
 			class="artist-tile"
 			style:--position={portrait.position}
 			style:--tilt={`${portrait.tilt}deg`}
-			style:--drop={portrait.drop}
 			style:--yaw={`${portrait.yaw}deg`}
-			style:--drift-delay={`-${portrait.drift}s`}
-			style:--drift-duration={`${7.2 + portrait.drift / 2}s`}
+			style:--drop={portrait.drop}
+			style:--depth={portrait.depth}
+			style:--drift-x={portrait.drift[0]}
+			style:--drift-y={portrait.drift[1]}
+			style:--drift-z={portrait.drift[2]}
+			style:--roll={`${portrait.roll}deg`}
+			style:--drift-time={`${portrait.driftTime}s`}
+			style:--sway-time={`${portrait.swayTime}s`}
 		>
 			{#if artist}
 				<button
@@ -78,12 +86,14 @@
 
 <style>
 	.artist-portraits {
-		--portrait-size: clamp(2.75rem, 15vw, 8rem);
-		--portrait-overlap: clamp(0.625rem, 3.35vw, 1.6rem);
+		--portrait-size: clamp(2rem, 10vw, 7.5rem);
+		--portrait-gap: calc(var(--portrait-size) * 0.2);
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		gap: var(--portrait-gap);
 		isolation: isolate;
+		perspective: calc(var(--portrait-size) * 8);
 		min-width: 0;
 		min-height: calc(var(--portrait-size) * 1.56);
 	}
@@ -92,11 +102,7 @@
 		position: relative;
 		flex: 0 0 var(--portrait-size);
 		width: var(--portrait-size);
-		perspective: 680px;
-	}
-
-	.artist-tile + .artist-tile {
-		margin-inline-start: calc(-1 * var(--portrait-overlap));
+		transform-style: preserve-3d;
 	}
 
 	.artist-tile:has(.artist-button:hover, .artist-button:focus-visible) {
@@ -112,10 +118,10 @@
 		background: none;
 		color: white;
 		cursor: pointer;
+		transform-style: preserve-3d;
 	}
 
 	.portrait {
-		--rest-y: calc(var(--portrait-size) * var(--drop));
 		display: block;
 		position: relative;
 		aspect-ratio: 1;
@@ -124,19 +130,35 @@
 		background: var(--surface-subtle) var(--portraits-image) var(--position) / 400% 200% no-repeat;
 		box-shadow: 0 9px 20px -8px rgb(25 26 21 / 37%), 0 2px 7px -3px rgb(25 26 21 / 22%);
 		transform-origin: center 65%;
-		transform: translate3d(0, var(--rest-y), 0) rotateZ(var(--tilt)) rotateY(var(--yaw)) rotateX(3deg);
-		animation: portrait-float var(--drift-duration) var(--drift-delay) ease-in-out infinite alternate;
+		translate: 0 calc(var(--portrait-size) * var(--drop)) calc(var(--portrait-size) * var(--depth));
+		transform: rotateZ(var(--tilt)) rotateY(var(--yaw)) rotateX(3deg);
+		/* Negative delays start every tile partway through its own path. */
+		animation:
+			portrait-drift var(--drift-time) calc(var(--sway-time) * -0.7) ease-in-out infinite alternate,
+			portrait-sway var(--sway-time) calc(var(--drift-time) * -0.6) ease-in-out infinite alternate;
 	}
 
-	@keyframes portrait-float {
-		0% {
-			transform: translate3d(0, var(--rest-y), -7px) rotateZ(var(--tilt)) rotateY(var(--yaw)) rotateX(3deg);
+	@keyframes portrait-drift {
+		from {
+			translate:
+				calc(var(--portrait-size) * var(--drift-x) * -1)
+				calc(var(--portrait-size) * (var(--drop) - var(--drift-y)))
+				calc(var(--portrait-size) * (var(--depth) - var(--drift-z)));
 		}
-		64% {
-			transform: translate3d(0, calc(var(--rest-y) - 7px), 8px) rotateZ(calc(var(--tilt) + 1.5deg)) rotateY(calc(var(--yaw) * 0.68)) rotateX(-2deg);
+		to {
+			translate:
+				calc(var(--portrait-size) * var(--drift-x))
+				calc(var(--portrait-size) * (var(--drop) + var(--drift-y)))
+				calc(var(--portrait-size) * (var(--depth) + var(--drift-z)));
 		}
-		100% {
-			transform: translate3d(0, calc(var(--rest-y) - 10px), 13px) rotateZ(calc(var(--tilt) + 1deg)) rotateY(calc(var(--yaw) * 0.8)) rotateX(-3deg);
+	}
+
+	@keyframes portrait-sway {
+		from {
+			transform: rotateZ(calc(var(--tilt) - var(--roll))) rotateY(calc(var(--yaw) * 1.3)) rotateX(7deg);
+		}
+		to {
+			transform: rotateZ(calc(var(--tilt) + var(--roll))) rotateY(calc(var(--yaw) * 0.4)) rotateX(-6deg);
 		}
 	}
 
