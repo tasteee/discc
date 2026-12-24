@@ -83,9 +83,9 @@
 {/snippet}
 
 <Page title={`${playlist.name} · ${props.artist.name}`}>
-	<MediaHeader kind="Playlist" title={playlist.name} image={playlist.coverUrl} description={playlist.description} visibility={playlist.visibility} {facts} {byline} {actions} {tools} />
+	<MediaHeader fallbackIcon="playlist" title={playlist.name} image={playlist.coverUrl} description={playlist.description} visibility={playlist.visibility} {facts} {byline} {actions} {tools} />
 	{#if hasTracks}
-		<TrackList tracks={props.tracks} onMove={props.isOwner ? handleMove : undefined} onRemove={props.isOwner ? handleRemove : undefined} />
+		<TrackList tracks={props.tracks} pageArtistSlug={playlist.artistSlug} onMove={props.isOwner ? handleMove : undefined} onRemove={props.isOwner ? handleRemove : undefined} />
 	{:else if props.isOwner}
 		<z-empty-state is-bordered heading="Nothing in here yet" description="Add your tracks, or songs you saved from other artists.">
 			<Icon slot="icon" name="playlist" />

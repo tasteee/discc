@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte'
+	import { viewport } from '../shell/viewport.svelte'
 
 	type PageHeaderPropsT = {
 		title: string
@@ -13,9 +14,9 @@
 </script>
 
 <z-row gap="4" aligns-x="between" aligns-y="end" is-full-width>
-	<z-column gap="2">
-		<z-display size="sm">{props.title}</z-display>
-		<z-text color="muted">{props.description}</z-text>
+	<z-column gap="1">
+		<z-heading tag="h1" size={viewport.isCompact ? 'md' : 'lg'}>{props.title}</z-heading>
+		<z-text size="sm" color="muted">{props.description}</z-text>
 	</z-column>
 	{@render props.action?.()}
 </z-row>

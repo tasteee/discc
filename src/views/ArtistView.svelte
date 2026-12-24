@@ -8,9 +8,9 @@
 	import IconButton from '../parts/IconButton.svelte'
 	import MediaHeader from '../parts/MediaHeader.svelte'
 	import PlaylistShelf from '../parts/PlaylistShelf.svelte'
-	import { readSelection } from '../parts/read-value'
 	import ShareButton from '../parts/ShareButton.svelte'
 	import SocialLinks from '../parts/SocialLinks.svelte'
+	import TabRow from '../parts/TabRow.svelte'
 	import TrackList from '../parts/TrackList.svelte'
 	import { replaceTab, router } from '../routing/router.svelte'
 	import { buildArtistPath } from '../routing/routes'
@@ -40,7 +40,6 @@
 	const isPlaylistsTab = $derived(hasTabs && router.tab === 'playlists')
 	const currentTab = $derived(isPlaylistsTab ? 'playlists' : 'tracks')
 	const shareTarget = $derived({ title: props.artist.name, path: buildArtistPath(props.artist.slug) })
-	const handleTabChange = (event: Event) => replaceTab(readSelection(event))
 	const handleNewPlaylist = () => openNewPlaylist()
 </script>
 
@@ -64,21 +63,22 @@
 {/snippet}
 
 <Page title={props.artist.name}>
-	<MediaHeader kind="Artist" title={props.artist.name} image={props.artist.avatarUrl} banner={props.artist.headerUrl} description={props.artist.bio} byline={props.artist.links.length > 0 ? byline : undefined} {actions} {tools} />
-	<z-column gap="4">
+	<MediaHeader title={props.artist.name} image={props.artist.avatarUrl} fallbackIcon="user" banner={props.artist.headerUrl} description={props.artist.bio} byline={props.artist.links.length > 0 ? byline : undefined} {actions} {tools} />
+	<z-column gap="3">
 		{#if hasTabs}
-			<z-row aligns-x="between" aligns-y="center" min-height="40px">
-				<z-tabs aria-label="Music" {tabs} value={currentTab} onchange={handleTabChange}></z-tabs>
-				{#if props.isOwner && isPlaylistsTab && hasPlaylists}
-					<z-button size="sm" kind="soft" onclick={handleNewPlaylist}>
-						<Icon slot="start" name="plus" size="sm" />
-						New playlist
-					</z-button>
-				{/if}
-			</z-row>
+			<TabRow label="Music" {tabs} value={currentTab} onChange={replaceTab}>
+				{#snippet action()}
+					{#if props.isOwner}
+						<z-button size="sm" kind="ghost" onclick={isPlaylistsTab ? handleNewPlaylist : openUpload}>
+							<Icon slot="start" name="plus" size="sm" />
+							{isPlaylistsTab ? 'New playlist' : 'Upload'}
+						</z-button>
+					{/if}
+				{/snippet}
+			</TabRow>
 		{/if}
 		{#if !isPlaylistsTab && hasTracks}
-			<TrackList tracks={props.tracks} onMove={props.isOwner ? moveTrack : undefined} />
+			<TrackList tracks={props.tracks} pageArtistSlug={props.artist.slug} onMove={props.isOwner ? moveTrack : undefined} />
 		{:else if !isPlaylistsTab && props.isOwner}
 			<z-empty-state is-bordered heading="Upload your first track" description="You get a link anyone can listen to. No account needed.">
 				<Icon slot="icon" name="music-notes" />

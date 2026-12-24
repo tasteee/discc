@@ -53,7 +53,7 @@
 	<form onsubmit={handleSubmit}>
 		<z-column gap="6">
 			<z-column gap="2">
-				<z-heading tag="h1" size="xxl">Set up your page</z-heading>
+				<z-heading tag="h1" size="md">Set up your page</z-heading>
 				<z-text color="muted">Pick the name listeners see and the link you'll share.</z-text>
 			</z-column>
 			<z-field label="Artist name">

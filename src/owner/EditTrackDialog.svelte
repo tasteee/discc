@@ -93,13 +93,14 @@
 
 <Dialog size="lg" {isOpen} heading="Edit track" onClose={props.onClose} {footer}>
 	<z-column gap="5">
-		<z-grid columns="1fr" small-columns="200px minmax(0, 1fr)" gap="5">
+		<z-grid columns="1fr" small-columns="auto minmax(0, 1fr)" gap="5">
 			<z-column>
 				<CroppedImagePicker
 					label="Artwork"
 					cropHeading="Crop artwork"
 					src={artworkSource}
 					aspect={1}
+					width="128px"
 					shape="rect"
 					outputWidth={1400}
 					hasPending={hasPendingArtwork}

@@ -13,7 +13,8 @@ export const getMainLinks = () => [
 
 export const getPlaylistLinks = () => studio.playlists.map((playlist) => ({
 	path: buildPlaylistPath(playlist.artistSlug, playlist.slug),
-	label: playlist.name
+	label: playlist.name,
+	cover: playlist.coverUrl
 }))
 
 // A track of yours counts as being on your page. So does

@@ -53,14 +53,14 @@
 {/snippet}
 
 <Page title={`${track.title} · ${props.artist.name}`}>
-	<MediaHeader kind="Track" title={track.title} image={track.artwork} description={track.description} visibility={track.visibility} {facts} {byline} {actions} {tools} />
+	<MediaHeader title={track.title} image={track.artwork} description={track.description} visibility={track.visibility} {facts} {byline} {actions} {tools} />
 	{#if isPrivate}
 		<z-callout heading="Only you can open this page">Change who can listen in Edit to share it.</z-callout>
 	{/if}
 	{#if hasMore}
 		<z-column gap="4">
-			<z-heading tag="h2" size="xs">{moreLabel}</z-heading>
-			<TrackList tracks={props.moreTracks} />
+			<z-text tag="h2" size="sm" weight={600}>{moreLabel}</z-text>
+			<TrackList tracks={props.moreTracks} pageArtistSlug={props.artist.slug} />
 		</z-column>
 	{/if}
 </Page>

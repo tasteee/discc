@@ -1,24 +1,21 @@
 <script lang="ts">
 	import type { VisibilityT } from '../data/types'
-
-	type VisibilityBadgePropsT = {
-		visibility: VisibilityT
-	}
+	import Icon from './Icon.svelte'
 
 	// Only the owner sees this, and only for things that
-	// aren't public.
-	const props: VisibilityBadgePropsT = $props()
+	// aren't public. Quiet text, so titles stay loudest.
+	const props: { visibility: VisibilityT } = $props()
 
-	const labels: Record<VisibilityT, string> = {
-		public: '',
-		unlisted: 'Unlisted',
-		private: 'Private'
+	const marks = {
+		unlisted: { label: 'Unlisted', icon: 'link-simple' },
+		private: { label: 'Private', icon: 'lock-simple' }
 	}
 
-	const label = $derived(labels[props.visibility])
-	const isHidden = $derived(label !== '')
+	const mark = $derived(props.visibility === 'public' ? undefined : marks[props.visibility])
 </script>
 
-{#if isHidden}
-	<z-badge>{label}</z-badge>
+{#if mark}
+	<z-text tag="span" size="xs" color="muted">
+		<z-row gap="1" aligns-y="center"><Icon name={mark.icon} size="sm" />{mark.label}</z-row>
+	</z-text>
 {/if}
