@@ -1,6 +1,6 @@
 import { replacePath } from '../routing/router.svelte'
 import * as demoReader from './demo-catalog-reader'
-import type { ArtistPageT, PlaylistPageT, TrackPageT } from './types'
+import type { ArtistPageT, HomeArtistT, PlaylistPageT, TrackPageT } from './types'
 
 // What the public pages read. Each call is one request
 // for one page. Undefined means not found.
@@ -31,6 +31,13 @@ const fetchPage = async <T>(path: string): Promise<T | undefined> => {
 	if (!isMoved) return body as T
 	replacePath(body.movedTo)
 	return waitForever<T>()
+}
+
+export const getHomeArtists = async (signal: AbortSignal): Promise<HomeArtistT[]> => {
+	if (isDemo) return []
+	const response = await fetch('/api/home-artists', { signal })
+	if (!response.ok) throw new Error(`tracks: home artists answered ${response.status}`)
+	return response.json()
 }
 
 const encode = (slug: string) => encodeURIComponent(slug)

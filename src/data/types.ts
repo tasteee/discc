@@ -33,6 +33,11 @@ export type CatalogTrackT = {
 	visibility: VisibilityT
 }
 
+export type HomeArtistT = {
+	avatarUrl: string
+	track: CatalogTrackT
+}
+
 export type PlaylistT = {
 	id: string
 	slug: string

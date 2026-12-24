@@ -4,7 +4,7 @@ import { handleMedia } from './media'
 import { serveAppPage } from './meta'
 import { ensureSchema } from './schema'
 import * as social from './social'
-import { handleArtistPage, handlePlaylistPage, handleTrackPage } from './public-api'
+import { handleArtistPage, handleHomeArtists, handlePlaylistPage, handleTrackPage } from './public-api'
 import { respondError, respondJson, respondMissing } from './respond'
 import * as studio from './studio'
 import { handleCompleteUpload, handleStartUpload, handleUploadFile, handleUploadPart } from './uploads'
@@ -131,6 +131,8 @@ const handleApi = async (request: Request, env: EnvT, segments: string[]): Promi
 	const method = request.method
 	const isPublic = area === 'artists' && method === 'GET'
 	if (isPublic) return handlePublic(env, segments)
+	const isHomeArtists = area === 'home-artists' && segments.length === 2 && method === 'GET'
+	if (isHomeArtists) return handleHomeArtists(env)
 	const isHealth = area === 'health'
 	if (isHealth) return handleHealth(env)
 	// Only tracks pages and embeds report plays.

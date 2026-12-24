@@ -1,8 +1,8 @@
-import type { ArtistPageT, ArtistT, PlaylistPageT, TrackPageT } from '../src/data/types'
+import type { ArtistPageT, ArtistT, HomeArtistT, PlaylistPageT, TrackPageT } from '../src/data/types'
 import { buildPlaylistPath, buildTrackPath } from '../src/routing/routes'
 import type { EnvT } from './env'
 import { respondJson, respondMissing, respondMoved } from './respond'
-import { joinedTrackColumns, toArtist, toJoinedTrack, toPlaylist, toTrack } from './rows'
+import { buildMediaUrl, joinedTrackColumns, toArtist, toJoinedTrack, toPlaylist, toTrack } from './rows'
 import type { ArtistRowT, JoinedTrackRowT, PlaylistRowT, TrackRowT } from './rows'
 
 // Read-only answers for the public pages. Private items
@@ -15,6 +15,28 @@ const moreTracksCount = 3
 // tracks, and other artists' public tracks. Anything else
 // quietly drops out.
 export const visiblePlaylistTrack = "(tracks.visibility = 'public' OR (tracks.artist_id = playlists.artist_id AND tracks.visibility != 'private'))"
+
+export const handleHomeArtists = async (env: EnvT): Promise<Response> => {
+	// Use the first public track in each artist's published order.
+	const sql = `
+		SELECT ${joinedTrackColumns}, artists.avatar_key
+		FROM artists
+		JOIN tracks ON tracks.id = (
+			SELECT id FROM tracks
+			WHERE artist_id = artists.id AND visibility = 'public' AND audio_key != ''
+			ORDER BY position, created_at, id
+			LIMIT 1
+		)
+		ORDER BY RANDOM()
+		LIMIT 7
+	`
+	const result = await env.DB.prepare(sql).all<JoinedTrackRowT & { avatar_key: string }>()
+	const artists: HomeArtistT[] = result.results.map((row) => ({
+		avatarUrl: buildMediaUrl(row.avatar_key),
+		track: toJoinedTrack(row)
+	}))
+	return respondJson(artists)
+}
 
 const findArtist = async (env: EnvT, artistSlug: string): Promise<ArtistT | undefined> => {
 	const statement = env.DB.prepare('SELECT * FROM artists WHERE slug = ?').bind(artistSlug)

@@ -23,7 +23,7 @@ const defaultImage = '/og-default.png'
 
 const defaultMeta: PageMetaT = {
 	title: 'tracks',
-	description: 'A quiet place for music.',
+	description: 'A quiet place for your music.',
 	image: defaultImage,
 	type: 'website',
 	audio: '',
