@@ -21,8 +21,8 @@
 	})
 </script>
 
-<z-container size={props.size ?? '68rem'} gutter={viewport.isCompact ? '4' : '8'}>
-	<z-column gap="6" padding-top={isSignedIn ? '6' : '3'} padding-bottom="12">
+<z-container size={props.size ?? '68rem'} gutter={isSignedIn || viewport.isCompact ? '4' : '8'}>
+	<z-column gap="4" padding-top="3" padding-bottom="12">
 		{#if !isSignedIn}
 			<SiteHeader />
 		{/if}

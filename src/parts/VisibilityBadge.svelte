@@ -15,7 +15,5 @@
 </script>
 
 {#if mark}
-	<z-text tag="span" size="xs" color="muted">
-		<z-row gap="1" aligns-y="center"><Icon name={mark.icon} size="sm" />{mark.label}</z-row>
-	</z-text>
+	<z-badge kind="outline" size="sm"><Icon slot="start" name={mark.icon} size="sm" />{mark.label}</z-badge>
 {/if}

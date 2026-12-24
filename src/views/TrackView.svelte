@@ -58,9 +58,6 @@
 		<z-callout heading="Only you can open this page">Change who can listen in Edit to share it.</z-callout>
 	{/if}
 	{#if hasMore}
-		<z-column gap="4">
-			<z-text tag="h2" size="sm" weight={600}>{moreLabel}</z-text>
-			<TrackList tracks={props.moreTracks} pageArtistSlug={props.artist.slug} />
-		</z-column>
+		<TrackList title={moreLabel} tracks={props.moreTracks} pageArtistSlug={props.artist.slug} />
 	{/if}
 </Page>

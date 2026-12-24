@@ -15,7 +15,7 @@
 	const canNavigate = $derived(props.hasNav && studio.status === 'ready')
 	const hasSidebar = $derived(canNavigate && !viewport.isCompact)
 	const hasTabBar = $derived(canNavigate && viewport.isCompact)
-	const columns = $derived(hasSidebar ? '16.5rem minmax(0, 1fr)' : 'minmax(0, 1fr)')
+	const columns = $derived(hasSidebar ? 'auto minmax(0, 1fr)' : 'minmax(0, 1fr)')
 	let scroller = $state<HTMLElement>()
 
 	$effect(() => {
@@ -27,7 +27,7 @@
 <z-grid height="100dvh" columns="minmax(0, 1fr)" rows="minmax(0, 1fr) auto auto">
 	<z-grid {columns} rows="minmax(0, 1fr)" min-height="0">
 		{#if hasSidebar}
-			<z-grid rows="minmax(0, 1fr)" padding-left="2"><Sidebar /></z-grid>
+			<z-grid rows="minmax(0, 1fr)" padding="3" padding-right="0"><Sidebar /></z-grid>
 		{/if}
 		<z-scroll-area bind:this={scroller}>
 			<main>{@render props.children()}</main>

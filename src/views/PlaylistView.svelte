@@ -58,8 +58,11 @@
 
 {#snippet actions()}
 	<PlayButton queue={props.tracks} hasLabel />
+{/snippet}
+
+{#snippet fillAction()}
 	{#if props.isOwner}
-		<z-button kind="soft" onclick={handleFill}>
+		<z-button size="sm" kind="outline" onclick={handleFill}>
 			<Icon slot="start" name="plus" size="sm" />
 			Add tracks
 		</z-button>
@@ -85,7 +88,7 @@
 <Page title={`${playlist.name} · ${props.artist.name}`}>
 	<MediaHeader fallbackIcon="playlist" title={playlist.name} image={playlist.coverUrl} description={playlist.description} visibility={playlist.visibility} {facts} {byline} {actions} {tools} />
 	{#if hasTracks}
-		<TrackList tracks={props.tracks} pageArtistSlug={playlist.artistSlug} onMove={props.isOwner ? handleMove : undefined} onRemove={props.isOwner ? handleRemove : undefined} />
+		<TrackList title="Tracks" action={fillAction} tracks={props.tracks} pageArtistSlug={playlist.artistSlug} onMove={props.isOwner ? handleMove : undefined} onRemove={props.isOwner ? handleRemove : undefined} />
 	{:else if props.isOwner}
 		<z-empty-state is-bordered heading="Nothing in here yet" description="Add your tracks, or songs you saved from other artists.">
 			<Icon slot="icon" name="playlist" />

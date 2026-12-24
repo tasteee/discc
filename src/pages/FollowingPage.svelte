@@ -6,7 +6,7 @@
 	import Artwork from '../parts/Artwork.svelte'
 	import FollowButton from '../parts/FollowButton.svelte'
 	import PageHeader from '../parts/PageHeader.svelte'
-	import RowSurface from '../parts/RowSurface.svelte'
+	import Panel from '../parts/Panel.svelte'
 	import TabRow from '../parts/TabRow.svelte'
 	import TrackList from '../parts/TrackList.svelte'
 	import { trackLoad } from '../data/page-loads'
@@ -72,19 +72,20 @@
 					<Icon slot="icon" name="music-notes" />
 				</z-empty-state>
 			{:else if hasFollowing}
-				<z-column margin-x="-9px">
-					{#each following as artist (artist.id)}
-						<RowSurface>
-							{#snippet children()}
-								<z-grid columns="36px minmax(0, 1fr) auto" gap="3" aligns-y="center">
-									<Artwork src={artist.avatarUrl} width="36px" fallbackIcon="user" />
-									<z-link href={buildArtistPath(artist.slug)} tone="primary">{artist.name}</z-link>
-									<FollowButton {artist} />
-								</z-grid>
-							{/snippet}
-						</RowSurface>
+				<Panel>
+					{#each following as artist, index (artist.id)}
+						{#if index > 0}
+							<z-line></z-line>
+						{/if}
+						<z-list-row>
+							<z-grid columns="40px minmax(0, 1fr) auto" gap="3" aligns-y="center">
+								<Artwork src={artist.avatarUrl} width="40px" fallbackIcon="user" />
+								<z-link href={buildArtistPath(artist.slug)} tone="primary">{artist.name}</z-link>
+								<FollowButton {artist} />
+							</z-grid>
+						</z-list-row>
 					{/each}
-				</z-column>
+				</Panel>
 			{:else}
 				<z-empty-state is-bordered heading="Not following anyone" description="Press Follow on an artist's page. Only you see who you follow.">
 					<Icon slot="icon" name="user-plus" />

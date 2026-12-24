@@ -1,12 +1,16 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte'
 	import TrackRow from '../media/TrackRow.svelte'
 	import type { CatalogTrackT } from '../data/types'
 	import { checkIsSignedInArtist } from '../data/viewer.svelte'
 	import { viewport } from '../shell/viewport.svelte'
 	import type { ActionT } from './ActionMenu.svelte'
+	import Panel from './Panel.svelte'
 	import TrackMenu from './TrackMenu.svelte'
 
 	type TrackListPropsT = {
+		title?: string
+		action?: Snippet
 		tracks: CatalogTrackT[]
 		// On an artist's own page, their name on every row
 		// says nothing new.
@@ -63,12 +67,10 @@
 	{/each}
 {/snippet}
 
-<!-- Pulled out by the rows' own padding, so what's in them
-	lines up with the page. -->
-<z-column margin-x="-9px">
+<Panel title={props.title} action={props.action}>
 	{#if canDrag}
 		<z-sortable handle=".drag-handle" onstart={handleDragStart} onsort={handleSort}>{@render rows()}</z-sortable>
 	{:else}
 		{@render rows()}
 	{/if}
-</z-column>
+</Panel>

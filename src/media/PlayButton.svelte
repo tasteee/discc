@@ -37,7 +37,7 @@
 </script>
 
 {#if props.hasLabel}
-	<z-button is-disabled={isDisabled} onclick={handleClick}>
+	<z-button tone="secondary" is-disabled={isDisabled} onclick={handleClick}>
 		<Icon slot="start" name="play" size="sm" />
 		Play
 	</z-button>

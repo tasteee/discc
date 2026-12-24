@@ -13,7 +13,7 @@
 	const currentPath = $derived(getCurrentPath(true))
 </script>
 
-<z-sidebar is-docked value={currentPath}>
+<z-sidebar value={currentPath}>
 	<z-row slot="header" aligns-x="between" aligns-y="center">
 		<z-link href="/" size="lg" tone="primary" underline="none">tracks</z-link>
 		<IconButton icon="plus" label="Upload tracks" onClick={openUpload} />
