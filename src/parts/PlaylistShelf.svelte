@@ -38,13 +38,13 @@
 	const buildHref = (playlist: PlaylistT) => buildPageHref(buildPlaylistPath(playlist.artistSlug, playlist.slug))
 </script>
 
-<z-column gap="8">
+<z-column gap="6">
 	{#each groups as group (group.heading)}
-		<z-column gap="4">
+		<z-column gap="3">
 			{#if hasHeadings}
-				<z-heading tag="h2" size="xs">{group.heading}</z-heading>
+				<z-text tag="h2" size="sm" weight={600}>{group.heading}</z-text>
 			{/if}
-			<z-grid columns="2" small-columns="3" large-columns="4" gap="5">
+			<z-grid columns="2" small-columns="4" large-columns="5" gap="4">
 				{#each group.playlists as playlist (playlist.id)}
 					<z-column gap="2">
 						<a href={buildHref(playlist)} tabindex="-1" aria-hidden="true">

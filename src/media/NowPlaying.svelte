@@ -33,10 +33,10 @@
 {/snippet}
 
 <Dialog isOpen={props.isOpen} heading="Now playing" onClose={props.onClose} {footer}>
-	<z-column gap="6" aligns-x="center">
+	<z-column gap="5" aligns-x="center">
 		<Artwork src={props.track.artwork} width="240px" />
 		<z-column gap="1" aligns-x="center">
-			<z-heading tag="h3" size="lg">{props.track.title}</z-heading>
+			<z-heading tag="h3" size="sm">{props.track.title}</z-heading>
 			<z-text color="muted">{props.track.artist}</z-text>
 		</z-column>
 		<SeekBar />

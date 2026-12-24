@@ -123,7 +123,7 @@
 
 <Dialog size="lg" isOpen={props.open} heading="Edit profile" onClose={props.onClose} {footer}>
 	<z-column gap="5">
-		<z-grid columns="1fr" small-columns="200px minmax(0, 1fr)" gap="5">
+		<z-grid columns="1fr" small-columns="auto minmax(0, 1fr)" gap="5">
 			<z-column>
 				<CroppedImagePicker
 					label="Avatar"
@@ -148,6 +148,21 @@
 				</z-field>
 			</z-column>
 		</z-grid>
+		<CroppedImagePicker
+			label="Header"
+			description="A wide image, at least 1600 × 400."
+			cropHeading="Crop header"
+			src={headerSource}
+			aspect={4}
+			ratio="4/1"
+			width="24rem"
+			shape="rect"
+			outputWidth={2400}
+			hasPending={hasPendingHeader}
+			onUploaded={handleHeaderUploaded}
+			onBusyChange={handleImageBusy}
+			onFailure={handleImageFailure}
+		/>
 		<z-field label="Bio">
 			<z-textarea is-auto-resize value={bio} placeholder="A line or two about your music." oninput={handleBioInput}></z-textarea>
 		</z-field>
@@ -170,20 +185,6 @@
 				</z-row>
 			{/if}
 		</z-fieldset>
-		<CroppedImagePicker
-			label="Header"
-			description="A wide image, at least 1600 × 400."
-			cropHeading="Crop header"
-			src={headerSource}
-			aspect={4}
-			ratio="4/1"
-			shape="rect"
-			outputWidth={2400}
-			hasPending={hasPendingHeader}
-			onUploaded={handleHeaderUploaded}
-			onBusyChange={handleImageBusy}
-			onFailure={handleImageFailure}
-		/>
 		{#if hasFailure}
 			<z-alert tone="danger">{failure}</z-alert>
 		{/if}

@@ -86,13 +86,14 @@
 
 <Dialog size="lg" {isOpen} heading="Edit playlist" onClose={props.onClose} {footer}>
 	<z-column gap="5">
-		<z-grid columns="1fr" small-columns="200px minmax(0, 1fr)" gap="5">
+		<z-grid columns="1fr" small-columns="auto minmax(0, 1fr)" gap="5">
 			<z-column>
 				<CroppedImagePicker
 					label="Cover"
 					cropHeading="Crop cover"
 					src={coverSource}
 					aspect={1}
+					width="128px"
 					shape="rect"
 					outputWidth={1400}
 					hasPending={hasPendingCover}

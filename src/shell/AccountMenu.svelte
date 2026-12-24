@@ -25,11 +25,11 @@
 {:else}
 	<ActionMenu label="Account" {actions}>
 		{#snippet trigger()}
-			<z-button slot="trigger" kind="ghost" is-full-width>
+			<z-sidebar-item slot="trigger">
 				<z-avatar slot="start" size="xs" name={props.artist.name} src={props.artist.avatarUrl}></z-avatar>
 				{props.artist.name}
 				<Icon slot="end" name="caret-up-down" size="sm" />
-			</z-button>
+			</z-sidebar-item>
 		{/snippet}
 	</ActionMenu>
 {/if}

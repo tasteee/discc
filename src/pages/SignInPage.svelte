@@ -55,7 +55,7 @@
 	{#if isSent}
 		<z-column gap="6">
 			<z-column gap="2">
-				<z-heading tag="h1" size="xxl">Check your inbox</z-heading>
+				<z-heading tag="h1" size="md">Check your inbox</z-heading>
 				<z-text color="muted">{sentMessage}</z-text>
 			</z-column>
 			{#if hasDevLink}
@@ -67,7 +67,7 @@
 		<form onsubmit={handleSubmit}>
 			<z-column gap="6">
 				<z-column gap="2">
-					<z-heading tag="h1" size="xxl">Sign in or join</z-heading>
+					<z-heading tag="h1" size="md">Sign in or join</z-heading>
 					<z-text color="muted">No password. We email you a link, and it signs you in.</z-text>
 				</z-column>
 				{#if isExpiredLink}

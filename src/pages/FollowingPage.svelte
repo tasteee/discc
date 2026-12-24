@@ -3,9 +3,11 @@
 		import { studio } from '../data/studio.svelte'
 	import { getLibrary } from '../data/studio-api'
 	import type { LibraryT } from '../data/studio-api'
+	import Artwork from '../parts/Artwork.svelte'
 	import FollowButton from '../parts/FollowButton.svelte'
 	import PageHeader from '../parts/PageHeader.svelte'
-	import { readSelection } from '../parts/read-value'
+	import RowSurface from '../parts/RowSurface.svelte'
+	import TabRow from '../parts/TabRow.svelte'
 	import TrackList from '../parts/TrackList.svelte'
 	import { trackLoad } from '../data/page-loads'
 	import { replacePath, replaceTab, router } from '../routing/router.svelte'
@@ -52,7 +54,6 @@
 		{ value: 'artists', label: 'Artists' }
 	]
 
-	const handleTabChange = (event: Event) => replaceTab(readSelection(event))
 </script>
 
 {#if isLoading}
@@ -61,9 +62,9 @@
 	<PageFailure />
 {:else}
 	<Page title="Following">
-		<PageHeader title="Following" description="New music from artists you follow. Only you see this." />
-		<z-column gap="4">
-			<z-tabs aria-label="Following" {tabs} value={currentTab} onchange={handleTabChange}></z-tabs>
+		<PageHeader title="Following" description="Only you see who you follow." />
+		<z-column gap="3">
+			<TabRow label="Following" {tabs} value={currentTab} onChange={replaceTab} />
 			{#if !isArtistsTab && hasFreshTracks}
 				<TrackList tracks={freshTracks} />
 			{:else if !isArtistsTab}
@@ -71,18 +72,19 @@
 					<Icon slot="icon" name="music-notes" />
 				</z-empty-state>
 			{:else if hasFollowing}
-				<z-list>
+				<z-column margin-x="-9px">
 					{#each following as artist (artist.id)}
-						<z-list-row>
-							<z-avatar name={artist.name} src={artist.avatarUrl}></z-avatar>
-							<z-column>
-								<z-link href={buildArtistPath(artist.slug)} tone="primary">{artist.name}</z-link>
-								<z-text tag="span" size="sm" color="muted">/{artist.slug}</z-text>
-							</z-column>
-							<FollowButton {artist} />
-						</z-list-row>
+						<RowSurface>
+							{#snippet children()}
+								<z-grid columns="36px minmax(0, 1fr) auto" gap="3" aligns-y="center">
+									<Artwork src={artist.avatarUrl} width="36px" fallbackIcon="user" />
+									<z-link href={buildArtistPath(artist.slug)} tone="primary">{artist.name}</z-link>
+									<FollowButton {artist} />
+								</z-grid>
+							{/snippet}
+						</RowSurface>
 					{/each}
-				</z-list>
+				</z-column>
 			{:else}
 				<z-empty-state is-bordered heading="Not following anyone" description="Press Follow on an artist's page. Only you see who you follow.">
 					<Icon slot="icon" name="user-plus" />

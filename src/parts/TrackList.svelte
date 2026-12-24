@@ -8,6 +8,9 @@
 
 	type TrackListPropsT = {
 		tracks: CatalogTrackT[]
+		// On an artist's own page, their name on every row
+		// says nothing new.
+		pageArtistSlug?: string
 		// Given when the list is yours to reorder.
 		onMove?: (fromIndex: number, toIndex: number) => void
 		onRemove?: (track: CatalogTrackT) => void
@@ -18,6 +21,8 @@
 	const props: TrackListPropsT = $props()
 	const canMove = $derived(props.onMove !== undefined && props.tracks.length > 1)
 	const canDrag = $derived(canMove && viewport.canDrag)
+	const doesShowArtist = $derived(props.tracks.some((track) => track.artistSlug !== props.pageArtistSlug))
+	const doesShowGenre = $derived(!viewport.isCompact && props.tracks.some((track) => track.genre))
 	const hasMenu = $derived(checkIsSignedInArtist())
 
 	const buildListActions = (track: CatalogTrackT, index: number): ActionT[] => {
@@ -51,18 +56,19 @@
 
 {#snippet rows()}
 	{#each props.tracks as track, index (track.id)}
-		<TrackRow {track} queue={props.tracks} hasHandle={canDrag}>
-			{#if hasMenu}
-				<TrackMenu {track} listActions={buildListActions(track, index)} />
-			{/if}
-		</TrackRow>
+		{#snippet menu()}
+			<TrackMenu {track} listActions={buildListActions(track, index)} />
+		{/snippet}
+		<TrackRow {track} queue={props.tracks} position={index + 1} {doesShowArtist} {doesShowGenre} hasHandle={canDrag} menu={hasMenu ? menu : undefined} />
 	{/each}
 {/snippet}
 
-<z-list>
+<!-- Pulled out by the rows' own padding, so what's in them
+	lines up with the page. -->
+<z-column margin-x="-9px">
 	{#if canDrag}
 		<z-sortable handle=".drag-handle" onstart={handleDragStart} onsort={handleSort}>{@render rows()}</z-sortable>
 	{:else}
-		<z-column>{@render rows()}</z-column>
+		{@render rows()}
 	{/if}
-</z-list>
+</z-column>
