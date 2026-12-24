@@ -1,5 +1,4 @@
-// Pages scroll inside the shell, between the sidebar and
-// the player, so the shell keeps each page's position
+// Pages scroll inside the shell, so the shell keeps each page's position
 // that a browser would normally keep for the window.
 
 const positions = new Map<string, number>()

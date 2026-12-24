@@ -1,22 +1,20 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte'
-	import { studio } from '../data/studio.svelte'
+	import { player } from '../media/player'
 	import PlayerBar from '../media/PlayerBar.svelte'
+	import SignInDialog from '../parts/SignInDialog.svelte'
 	import { setPageScroller } from './page-scroll'
-	import Sidebar from './Sidebar.svelte'
-	import TabBar from './TabBar.svelte'
-	import { viewport } from './viewport.svelte'
+	import TopBar from './TopBar.svelte'
 
-	// The frame that never moves: places on the left, the
-	// page beside them, the player along the bottom. A
-	// phone puts the places under the player.
-	const props: { hasNav: boolean; children: Snippet } = $props()
-
-	const canNavigate = $derived(props.hasNav && studio.status === 'ready')
-	const hasSidebar = $derived(canNavigate && !viewport.isCompact)
-	const hasTabBar = $derived(canNavigate && viewport.isCompact)
-	const columns = $derived(hasSidebar ? '16.5rem minmax(0, 1fr)' : 'minmax(0, 1fr)')
+	// The top bar stays put, the page scrolls under it, and
+	// the player floats over the end while a track is loaded.
+	const props: { children: Snippet } = $props()
+	const hasPlayer = $derived($player.track !== undefined)
 	let scroller = $state<HTMLElement>()
+	let isLogInOpen = $state(false)
+
+	const openLogIn = () => (isLogInOpen = true)
+	const closeLogIn = () => (isLogInOpen = false)
 
 	$effect(() => {
 		setPageScroller(scroller)
@@ -24,17 +22,27 @@
 	})
 </script>
 
-<z-grid height="100dvh" columns="minmax(0, 1fr)" rows="minmax(0, 1fr) auto auto">
-	<z-grid {columns} rows="minmax(0, 1fr)" min-height="0">
-		{#if hasSidebar}
-			<z-grid rows="minmax(0, 1fr)" padding-left="2"><Sidebar /></z-grid>
-		{/if}
-		<z-scroll-area bind:this={scroller}>
-			<main>{@render props.children()}</main>
-		</z-scroll-area>
-	</z-grid>
-	<PlayerBar />
-	{#if hasTabBar}
-		<TabBar />
-	{/if}
-</z-grid>
+<div>
+	<TopBar onLogIn={openLogIn} />
+	<z-scroll-area bind:this={scroller}>
+		<main class={{ 'has-player': hasPlayer }}>{@render props.children()}</main>
+	</z-scroll-area>
+</div>
+<PlayerBar />
+<SignInDialog mode="login" isOpen={isLogInOpen} onClose={closeLogIn} />
+
+<style>
+	/* Fixed, so nothing outside it, like a closed dialog, can
+	   make the window itself scroll. */
+	div {
+		position: fixed;
+		inset: 0;
+		display: grid;
+		grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+	}
+
+	/* Room to scroll the last row out from under the player. */
+	.has-player {
+		padding-bottom: 5rem;
+	}
+</style>

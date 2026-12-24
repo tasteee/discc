@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte'
-	import type { VisibilityT } from '../data/types'
+	import type { CatalogTrackT, VisibilityT } from '../data/types'
+	import PlayableArt from '../media/PlayableArt.svelte'
 	import { viewport } from '../shell/viewport.svelte'
 	import Artwork from './Artwork.svelte'
 	import VisibilityBadge from './VisibilityBadge.svelte'
@@ -9,100 +10,127 @@
 		title: string
 		image: string | undefined
 		fallbackIcon?: 'music-notes' | 'playlist' | 'user'
-		// A wide picture. It sits to the right of the square one.
-		banner?: string
+		// Given, the picture plays this track.
+		track?: CatalogTrackT
+		queue?: CatalogTrackT[]
 		description?: string
 		// Short facts under the title: "6 tracks", "3:07".
 		facts?: string[]
 		visibility?: VisibilityT
-		byline?: Snippet
-		// Play, and the one or two things listeners come to do.
+		// Where this lives, above the title.
+		trail?: Snippet
+		// Icons at the end of the title's own row.
 		actions: Snippet
-		// Edit, share, and more, as icons beside those.
-		tools: Snippet
+		// After the description, like an artist's links.
+		footer?: Snippet
 	}
 
 	// Artists, tracks, and playlists all open the same way:
-	// picture, name, what it is, then what you can do.
+	// the picture, and beside it the name with what you can
+	// do to it, then what it is.
 	const props: MediaHeaderPropsT = $props()
-	const bannerRatio = $derived(viewport.isCompact ? 3 : 5)
-	// Beside its picture on a phone, a long title needs room.
-	const compactTitleSize = $derived(props.banner ? 'md' : 'sm')
 	const factLine = $derived((props.facts ?? []).filter((fact) => fact !== '').join(' · '))
 	const isListed = $derived(props.visibility === undefined || props.visibility === 'public')
-	const hasMeta = $derived(props.byline !== undefined || factLine !== '' || !isListed)
+	const hasMeta = $derived(factLine !== '' || !isListed)
+	const isLongTitle = $derived(props.title.length > 24)
+	const titleSize = $derived(viewport.isCompact ? (isLongTitle ? 'xs' : 'sm') : isLongTitle ? 'lg' : 'xl')
 </script>
 
-{#snippet identity()}
-	<z-column gap="1-5">
-		<z-heading tag="h1" size={viewport.isCompact ? compactTitleSize : 'lg'}>{props.title}</z-heading>
+{#snippet description()}
+	{#if props.description}
+		<z-box max-width="40rem"><z-text color="muted">{props.description}</z-text></z-box>
+	{/if}
+{/snippet}
+
+<header class={{ 'has-track': props.track }}>
+	{#if props.track}
+		<PlayableArt track={props.track} queue={props.queue} width="100%" isLarge />
+	{:else}
+		<Artwork src={props.image} width="100%" radius="lg" fallbackIcon={props.fallbackIcon} isEager />
+	{/if}
+	<div class="details">
+		{@render props.trail?.()}
+		<div class="title-row">
+			<z-heading tag="h1" size={titleSize}>{props.title}</z-heading>
+			<z-row gap="2" aligns-y="center">{@render props.actions()}</z-row>
+		</div>
 		{#if hasMeta}
 			<z-row gap="2" aligns-y="center" does-wrap>
-				{@render props.byline?.()}
 				{#if factLine}
-					<z-text tag="span" size="sm" color="muted">{factLine}</z-text>
+					<z-text tag="span" color="muted">{factLine}</z-text>
 				{/if}
 				{#if props.visibility}
 					<VisibilityBadge visibility={props.visibility} />
 				{/if}
 			</z-row>
 		{/if}
-	</z-column>
-{/snippet}
+		{#if !viewport.isCompact}{@render description()}{/if}
+		{@render props.footer?.()}
+	</div>
+	<!-- A phone has no room for it beside the picture. -->
+	{#if viewport.isCompact}{@render description()}{/if}
+</header>
 
-{#snippet description()}
-	{#if props.description}
-		<z-box max-width="38rem"><z-text size="sm" color="muted">{props.description}</z-text></z-box>
-	{/if}
-{/snippet}
+<style>
+	header {
+		display: grid;
+		grid-template-columns: 11rem minmax(0, 1fr);
+		gap: var(--space-8);
+		align-items: center;
+	}
 
-{#snippet tools()}
-	<z-row gap="0-5" aligns-y="center">{@render props.tools()}</z-row>
-{/snippet}
+	.details {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-2);
+		justify-items: start;
+		min-width: 0;
+	}
 
-<!-- The main action takes the outer edge: first on the
-	left, last on the right. -->
-{#snippet controls(isAtEnd: boolean)}
-	<z-row gap="2" aligns-y="center">
-		{#if isAtEnd}{@render tools()}{/if}
-		{@render props.actions()}
-		{#if !isAtEnd}{@render tools()}{/if}
-	</z-row>
-{/snippet}
+	.title-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-4);
+		width: 100%;
+	}
 
-{#if props.banner}
-	<z-column gap="4">
-		<!-- Column widths match the picture ratios, so both are the same height. -->
-		<z-grid columns={`minmax(0, 1fr) minmax(0, ${bannerRatio}fr)`} gap={viewport.isCompact ? '2' : '3'}>
-			<Artwork src={props.image} width="100%" fallbackIcon={props.fallbackIcon} isEager />
-			<z-image src={props.banner} alt="" ratio={`${bannerRatio}/1`} radius="md" is-eager></z-image>
-		</z-grid>
-		<z-row gap="4" aligns-x="between" aligns-y="start" stack-below="medium">
-			<z-column gap="2">
-				{@render identity()}
-				{@render description()}
-			</z-column>
-			{@render controls(!viewport.isCompact)}
-		</z-row>
-	</z-column>
-{:else if viewport.isCompact}
-	<z-column gap="4">
-		<z-grid columns="96px minmax(0, 1fr)" gap="4" aligns-y="center">
-			<Artwork src={props.image} width="96px" fallbackIcon={props.fallbackIcon} isEager />
-			{@render identity()}
-		</z-grid>
-		{@render description()}
-		{@render controls(false)}
-	</z-column>
-{:else}
-	<z-grid columns="176px minmax(0, 1fr)" gap="6" aligns-y="center">
-		<Artwork src={props.image} width="176px" fallbackIcon={props.fallbackIcon} isEager />
-		<z-column gap="4">
-			<z-column gap="2">
-				{@render identity()}
-				{@render description()}
-			</z-column>
-			{@render controls(false)}
-		</z-column>
-	</z-grid>
-{/if}
+	/* Never squeezed or pushed off by a long title. */
+	.title-row > z-row {
+		flex: none;
+	}
+
+	/* Zest barely tightens its biggest type. */
+	z-heading {
+		--z-heading-color: var(--text-strong);
+		--font-heading-tracking-scale: 3.8;
+		min-width: 0;
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+	}
+
+	z-heading::part(base) {
+		line-height: 1.1;
+	}
+
+	@media (max-width: 47.99rem) {
+		header {
+			grid-template-columns: 5.5rem minmax(0, 1fr);
+			gap: var(--space-3) var(--space-4);
+		}
+
+		header > :global(z-box) {
+			grid-column: 1 / -1;
+		}
+
+		.title-row {
+			gap: var(--space-2);
+		}
+
+		/* A track's artwork is its play button, so it gets the
+		   whole width. */
+		.has-track {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

@@ -3,17 +3,16 @@
 	import { setPlaylistTracks } from '../data/studio.svelte'
 	import { getErrorReason } from '../data/studio-api'
 	import type { ArtistT, CatalogTrackT, PlaylistT } from '../data/types'
-	import PlayButton from '../media/PlayButton.svelte'
-	import { openDeletePlaylist, openEditPlaylist, openFillPlaylist } from '../owner/owner-dialogs.svelte'
-	import ActionMenu from '../parts/ActionMenu.svelte'
-	import ArtistLink from '../parts/ArtistLink.svelte'
+	import { openEditPlaylist, openFillPlaylist } from '../owner/owner-dialogs.svelte'
 	import { formatTrackCount } from '../parts/format-count'
 	import { formatDuration } from '../parts/format-media'
 	import Icon from '../parts/Icon.svelte'
 	import IconButton from '../parts/IconButton.svelte'
 	import MediaHeader from '../parts/MediaHeader.svelte'
+	import Section from '../parts/Section.svelte'
 	import ShareButton from '../parts/ShareButton.svelte'
 	import TrackList from '../parts/TrackList.svelte'
+	import Trail from '../parts/Trail.svelte'
 	import { buildPlaylistPath } from '../routing/routes'
 	import Page from '../shell/Page.svelte'
 
@@ -34,10 +33,6 @@
 	const handleEdit = () => openEditPlaylist(playlist)
 	const handleFill = () => openFillPlaylist(playlist)
 
-	const manageActions = $derived([
-		{ label: 'Delete playlist', run: () => openDeletePlaylist(playlist), isDanger: true }
-	])
-
 	const saveTracks = async (tracks: CatalogTrackT[]) => {
 		try {
 			await setPlaylistTracks(playlist.id, tracks.map((track) => track.id))
@@ -57,43 +52,38 @@
 </script>
 
 {#snippet actions()}
-	<PlayButton queue={props.tracks} hasLabel />
-	{#if props.isOwner}
-		<z-button kind="soft" onclick={handleFill}>
-			<Icon slot="start" name="plus" size="sm" />
-			Add tracks
-		</z-button>
-	{/if}
-{/snippet}
-
-{#snippet tools()}
 	{#if props.isOwner}
 		<IconButton icon="pencil-simple" label="Edit playlist" onClick={handleEdit} />
 	{/if}
 	{#if !isPrivate}
 		<ShareButton target={shareTarget} />
 	{/if}
-	{#if props.isOwner}
-		<ActionMenu label="More playlist actions" size="md" actions={manageActions} />
-	{/if}
 {/snippet}
 
-{#snippet byline()}
-	<ArtistLink artist={props.artist} />
+{#snippet trail()}
+	<Trail artist={props.artist} isPlaylist />
+{/snippet}
+
+{#snippet add()}
+	{#if props.isOwner}
+		<IconButton isMain icon="plus" label="Add tracks" onClick={handleFill} />
+	{/if}
 {/snippet}
 
 <Page title={`${playlist.name} · ${props.artist.name}`}>
-	<MediaHeader fallbackIcon="playlist" title={playlist.name} image={playlist.coverUrl} description={playlist.description} visibility={playlist.visibility} {facts} {byline} {actions} {tools} />
-	{#if hasTracks}
-		<TrackList tracks={props.tracks} pageArtistSlug={playlist.artistSlug} onMove={props.isOwner ? handleMove : undefined} onRemove={props.isOwner ? handleRemove : undefined} />
-	{:else if props.isOwner}
-		<z-empty-state is-bordered heading="Nothing in here yet" description="Add your tracks, or songs you saved from other artists.">
-			<Icon slot="icon" name="playlist" />
-			<z-button onclick={handleFill}>Add tracks</z-button>
-		</z-empty-state>
-	{:else}
-		<z-empty-state is-bordered heading="Nothing in here yet" description="Check back soon.">
-			<Icon slot="icon" name="playlist" />
-		</z-empty-state>
-	{/if}
+	<MediaHeader fallbackIcon="playlist" title={playlist.name} image={playlist.coverUrl} description={playlist.description} visibility={playlist.visibility} {facts} {trail} {actions} />
+	<Section title="Tracks" action={add}>
+		{#if hasTracks}
+			<TrackList tracks={props.tracks} pageArtistSlug={playlist.artistSlug} onMove={props.isOwner ? handleMove : undefined} onRemove={props.isOwner ? handleRemove : undefined} />
+		{:else if props.isOwner}
+			<z-empty-state heading="Nothing in here yet" description="Pick from the tracks on your page.">
+				<Icon slot="icon" name="playlist" size="lg" />
+				<z-button tone="secondary" onclick={handleFill}>Add tracks</z-button>
+			</z-empty-state>
+		{:else}
+			<z-empty-state heading="Nothing in here yet" description="Check back soon.">
+				<Icon slot="icon" name="playlist" size="lg" />
+			</z-empty-state>
+		{/if}
+	</Section>
 </Page>

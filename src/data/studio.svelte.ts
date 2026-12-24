@@ -18,8 +18,6 @@ type StudioStateT = {
 	playlists: PlaylistT[]
 	savedTracks: CatalogTrackT[]
 	guestTracks: CatalogTrackT[]
-	savedTrackIds: string[]
-	followingIds: string[]
 }
 
 export const studio = $state<StudioStateT>({
@@ -29,9 +27,7 @@ export const studio = $state<StudioStateT>({
 	tracks: [],
 	playlists: [],
 	savedTracks: [],
-	guestTracks: [],
-	savedTrackIds: [],
-	followingIds: []
+	guestTracks: []
 })
 
 const isDemo = import.meta.env.VITE_CATALOG === 'demo'
@@ -45,15 +41,6 @@ const applyData = (data: api.StudioDataT) => {
 	studio.savedTracks = data.savedTracks
 	studio.guestTracks = data.guestTracks
 	studio.status = 'ready'
-}
-
-// After a save or follow from a public page. Only a
-// Studio that already loaded needs the fresh copy.
-export const refreshStudio = async () => {
-	const isReady = studio.status === 'ready'
-	if (!isReady) return
-	const data = await api.getStudio()
-	applyData(data)
 }
 
 export const loadStudio = async () => {
@@ -71,8 +58,6 @@ export const loadStudio = async () => {
 		}
 
 		studio.email = me.email
-		studio.savedTrackIds = me.savedTrackIds
-		studio.followingIds = me.followingIds
 		const hasArtist = me.artist !== null
 
 		if (!hasArtist) {
@@ -124,8 +109,6 @@ export const signOutOfStudio = async () => {
 	studio.playlists = []
 	studio.savedTracks = []
 	studio.guestTracks = []
-	studio.savedTrackIds = []
-	studio.followingIds = []
 }
 
 // ---------- tracks ----------
@@ -232,8 +215,8 @@ export const setPlaylistTracks = async (playlistId: string, trackIds: string[]) 
 	replacePlaylist(playlistId, { trackIds: result.trackIds })
 }
 
-// Own tracks first, then other artists' songs the
-// artist saved or already put in a playlist.
+// Own tracks first, then other artists' songs that are
+// already in a playlist.
 export const findTrack = (trackId: string) => {
 	const isMatch = (track: CatalogTrackT) => track.id === trackId
 	const ownTrack = studio.tracks.find(isMatch)
@@ -243,8 +226,8 @@ export const findTrack = (trackId: string) => {
 	return studio.guestTracks.find(isMatch)
 }
 
-// Other artists' songs a playlist can take: saved ones,
-// plus ones already in a playlist.
+// Other artists' songs from before saving went away.
+// Playlists that hold them keep working.
 export const listPickableGuestTracks = (): CatalogTrackT[] => {
 	const savedIds = new Set(studio.savedTracks.map((track) => track.id))
 	const unsavedGuests = studio.guestTracks.filter((track) => !savedIds.has(track.id))

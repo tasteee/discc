@@ -26,7 +26,6 @@
 	let bio = $state('')
 	let links = $state<LinkRowT[]>([])
 	let avatarKey = $state<string | undefined>(undefined)
-	let headerKey = $state<string | undefined>(undefined)
 	let isSaving = $state(false)
 	let failure = $state('')
 
@@ -41,12 +40,10 @@
 		bio = artist.bio
 		links = artist.links.map(toLinkRow)
 		avatarKey = undefined
-		headerKey = undefined
 		failure = ''
 	})
 
 	const avatarSource = $derived(studio.artist?.avatarUrl ?? '')
-	const headerSource = $derived(studio.artist?.headerUrl ?? '')
 	const publicPath = $derived(buildArtistPath(slug || 'your-name'))
 	const linkHelp = $derived(`Your page: ${window.location.host}${publicPath}`)
 	const canAddLink = $derived(links.length < maxLinks)
@@ -82,12 +79,10 @@
 		links = links.filter((link) => link.id !== linkId)
 	}
 
-	// Both pictures are cropped before they upload: the
-	// avatar square, the header wide.
+	// The picture is cropped square before it uploads.
 	let busyImageCount = $state(0)
 	const isUploadingImage = $derived(busyImageCount > 0)
 	const hasPendingAvatar = $derived(avatarKey !== undefined)
-	const hasPendingHeader = $derived(headerKey !== undefined)
 
 	const handleImageBusy = (isBusy: boolean) => {
 		const change = isBusy ? 1 : -1
@@ -96,7 +91,6 @@
 
 	const handleImageFailure = (message: string) => toaster.show(message)
 	const handleAvatarUploaded = (key: string) => (avatarKey = key)
-	const handleHeaderUploaded = (key: string) => (headerKey = key)
 
 	const handleSave = async () => {
 		isSaving = true
@@ -104,7 +98,7 @@
 		const savedLinks = links.map((link) => ({ label: link.label, url: link.url }))
 
 		try {
-			await updateArtist({ name, slug, bio, links: savedLinks, avatarKey, headerKey })
+			await updateArtist({ name, slug, bio, links: savedLinks, avatarKey })
 			props.onClose()
 			toaster.show('Profile saved')
 		} catch (saveError) {
@@ -126,8 +120,8 @@
 		<z-grid columns="1fr" small-columns="auto minmax(0, 1fr)" gap="5">
 			<z-column>
 				<CroppedImagePicker
-					label="Avatar"
-					cropHeading="Crop avatar"
+					label="Photo"
+					cropHeading="Crop photo"
 					src={avatarSource}
 					aspect={1}
 					width="96px"
@@ -148,21 +142,6 @@
 				</z-field>
 			</z-column>
 		</z-grid>
-		<CroppedImagePicker
-			label="Header"
-			description="A wide image, at least 1600 × 400."
-			cropHeading="Crop header"
-			src={headerSource}
-			aspect={4}
-			ratio="4/1"
-			width="24rem"
-			shape="rect"
-			outputWidth={2400}
-			hasPending={hasPendingHeader}
-			onUploaded={handleHeaderUploaded}
-			onBusyChange={handleImageBusy}
-			onFailure={handleImageFailure}
-		/>
 		<z-field label="Bio">
 			<z-textarea is-auto-resize value={bio} placeholder="A line or two about your music." oninput={handleBioInput}></z-textarea>
 		</z-field>

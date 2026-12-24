@@ -8,11 +8,11 @@ A quiet place for your music at **tracks.ink**. The frontend is a Svelte 5 singl
 | --- | --- |
 | Artist | `/tasteink` |
 | Track | `/tasteink/track/safeword` |
+| Playlists | `/tasteink?tab=playlists` |
 | Playlist | `/tasteink/playlist/late-night-drafts` |
 | Embed | `/embed/tasteink/track/safeword` |
 | Sign in | `/signin` |
 | Artist settings and uploads | `/studio` redirects signed-in artists to their page |
-| Library | `/following` and `/saved` |
 
 Renamed tracks and playlists keep their old paths through redirects.
 

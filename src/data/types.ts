@@ -47,8 +47,7 @@ export type PlaylistT = {
 	coverUrl: string
 	visibility: VisibilityT
 	trackIds: string[]
-	// True when it holds other artists' songs: one of the
-	// artist's picks rather than their own music.
+	// True when it holds other artists' songs.
 	hasGuests: boolean
 }
 
