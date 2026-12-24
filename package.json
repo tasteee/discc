@@ -16,7 +16,7 @@
 	"dependencies": {
 		"@breezystack/lamejs": "1.2.7",
 		"@phosphor-icons/core": "^2.1.1",
-		"@tasteee/zest": "2.0.0-rc.1",
+		"@tasteee/zest": "2.0.0-rc.2",
 		"svelte": "^5.57.2"
 	},
 	"devDependencies": {
