@@ -10,7 +10,7 @@ export default {
 	compilerOptions: {
 		warningFilter: (warning) => !(
 			customControlWarnings.has(warning.code) &&
-			/<z-(button|dropzone)>/.test(warning.message)
+			/<z-(button|dropzone|list-row|row)>/.test(warning.message)
 		)
 	}
 }

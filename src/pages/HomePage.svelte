@@ -4,6 +4,7 @@
 	import SignInDialog from '../parts/SignInDialog.svelte'
 	import SiteHeader from '../parts/SiteHeader.svelte'
 	import { buildPageHref, isGitHubPages } from '../routing/page-href'
+	import { navigate } from '../routing/router.svelte'
 	import { buildArtistPath, studioPath } from '../routing/routes'
 	import { demoArtists } from '../data/demo-catalog'
 
@@ -27,11 +28,16 @@
 		isSignInOpen = false
 	}
 
+	const openStudio = () => navigate(studioPath)
 	const exampleHref = buildPageHref(buildArtistPath(demoArtists[0].slug))
+
+	$effect(() => {
+		document.title = 'tracks'
+	})
 </script>
 
-<div class="home landing">
-	<div class="home-frame">
+<z-container size="1200px" gutter="4">
+	<z-column gap="0" padding-y="4">
 		<SiteHeader>
 			{#snippet end()}
 				{#if !isSignedIn}
@@ -40,68 +46,29 @@
 				{/if}
 			{/snippet}
 		</SiteHeader>
-	</div>
 
-	<main class="home-frame introduction">
-		<h1>A quiet place for your music.</h1>
+		<z-center does-center-text padding-y="16">
+			<z-column gap="5" aligns-x="center">
+				<z-box max-width="54rem"><z-display>A quiet place for your music.</z-display></z-box>
 
-		<ArtistPortraits />
+				<ArtistPortraits />
 
-		<div class="introduction-copy">
-			<p>Upload your music for free and share it with a link.</p>
-			<p>No ads. No sign-up or app for listeners. Only your music plays on your page.</p>
-		</div>
+				<z-column gap="2" max-width="30rem">
+					<z-text size="lg">Upload your music for free and share it with a link.</z-text>
+					<z-text size="lg" color="muted">No ads. No sign-up or app for listeners. Only your music plays on your page.</z-text>
+				</z-column>
 
-		{#if isSignedIn}
-			<a class="home-action isPrimary" href={studioPath}>Go to your page</a>
-		{:else}
-			<z-button size="lg" tone="primary" onclick={openJoin}>Join for free</z-button>
-		{/if}
-		{#if isGitHubPages}
-			<a class="home-header-link" href={exampleHref}>See an example</a>
-		{/if}
-	</main>
-</div>
+				{#if isSignedIn}
+					<z-button size="lg" tone="primary" onclick={openStudio}>Go to your page</z-button>
+				{:else}
+					<z-button size="lg" tone="primary" onclick={openJoin}>Join for free</z-button>
+				{/if}
+				{#if isGitHubPages}
+					<z-link href={exampleHref} size="sm" tone="primary">See an example</z-link>
+				{/if}
+			</z-column>
+		</z-center>
+	</z-column>
+</z-container>
 
 <SignInDialog mode={signInMode} isOpen={isSignInOpen} onClose={closeSignIn} />
-
-<style>
-	.landing {
-		box-sizing: border-box;
-		display: grid;
-		grid-template-rows: auto 1fr;
-		gap: 0;
-		min-height: min(100svh, 56rem);
-	}
-
-	.introduction {
-		display: grid;
-		justify-items: center;
-		align-content: center;
-		gap: var(--space-5);
-		padding-block: clamp(var(--space-8), 7vh, var(--space-16));
-		text-align: center;
-	}
-
-	h1 {
-		max-width: 14.5ch;
-		font-size: clamp(2.875rem, 7.5vw, 6.25rem);
-		font-weight: var(--font-weight-semibold);
-		line-height: 0.98;
-		letter-spacing: -0.055em;
-		text-wrap: balance;
-	}
-
-	.introduction-copy {
-		display: grid;
-		gap: var(--space-2);
-		max-width: 30rem;
-		color: var(--text-secondary);
-		font-size: var(--font-size-lg);
-		text-wrap: balance;
-	}
-
-	.introduction-copy p:first-child {
-		color: var(--text-strong);
-	}
-</style>

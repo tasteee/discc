@@ -1,110 +1,56 @@
 <script lang="ts">
-	import { buildPageHref } from '../routing/page-href'
 	import type { Snippet } from 'svelte'
+	import type { CatalogTrackT } from '../data/types'
+	import Artwork from '../parts/Artwork.svelte'
 	import { formatDuration } from '../parts/format-media'
 	import Icon from '../parts/Icon.svelte'
+	import VisibilityBadge from '../parts/VisibilityBadge.svelte'
+	import { buildPageHref } from '../routing/page-href'
+	import { buildTrackPath } from '../routing/routes'
+	import { viewport } from '../shell/viewport.svelte'
+	import PlayButton from './PlayButton.svelte'
 	import { player } from './player'
 	import type { TrackT } from './player'
 
-	let {
-		track,
-		queue,
-		children
-	}: { track: TrackT; queue: TrackT[]; children?: Snippet } = $props()
+	type TrackRowPropsT = {
+		track: CatalogTrackT
+		queue: TrackT[]
+		hasHandle?: boolean
+		children?: Snippet
+	}
 
+	// Press anywhere on the row to play. The title opens
+	// the track's page.
+	const props: TrackRowPropsT = $props()
+	const track = $derived(props.track)
 	const isCurrent = $derived($player.track?.id === track.id)
-	const isPlaying = $derived(isCurrent && $player.isPlaying)
-	const label = $derived(track.src ? `${isPlaying ? 'Pause' : 'Play'} ${track.title}` : `${track.title} (no preview audio)`)
+	const canPlay = $derived(track.src !== '')
+	const href = $derived(buildPageHref(buildTrackPath(track.artistSlug, track.slug)))
+	const controlTags = ['Z-BUTTON', 'A', 'Z-MENU']
+
+	const handleRowClick = (event: MouseEvent) => {
+		const isOnControl = event.composedPath().some((entry) => entry instanceof Element && controlTags.includes(entry.tagName))
+		if (canPlay && !isOnControl) player.playTrack(track, props.queue)
+	}
 </script>
 
-<div class={["track-row", { isCurrent }]}>
-	<button class="track-art" type="button" aria-label={label} disabled={!track.src} onclick={() => player.playTrack(track, queue)}>
-		{#if track.artwork}
-			<z-image src={track.artwork} alt="" radius="sm"></z-image>
+<z-list-row is-clickable={canPlay} onclick={handleRowClick}>
+	<z-row gap="2" aligns-y="center">
+		{#if props.hasHandle}
+			<z-button class="drag-handle" kind="ghost" size="xs" is-icon aria-label={`Drag to reorder ${track.title}`}>
+				<Icon name="dots-six-vertical" size="sm" />
+			</z-button>
 		{/if}
-		<span class="track-art-icon">
-			<Icon name={isPlaying ? 'pause' : track.src ? 'play' : 'music-notes'} size="sm" />
-		</span>
-	</button>
-	<div class="track-info">
-		{#if track.href}
-			<a class="media-title" href={buildPageHref(track.href)}>{track.title}</a>
-		{:else}
-			<span class="media-title">{track.title}</span>
-		{/if}
-		<span class="media-artist">{track.artist}</span>
-	</div>
-	{#if track.duration}
-		<span class="numeric muted track-duration">{formatDuration(track.duration)}</span>
+		<PlayButton {track} queue={props.queue} />
+		<Artwork src={track.artwork} width="40px" />
+	</z-row>
+	<z-column>
+		<z-link {href} tone="primary">{track.title}</z-link>
+		<z-text tag="span" size="sm" color="muted">{track.artist}</z-text>
+	</z-column>
+	<VisibilityBadge visibility={track.visibility} />
+	{#if track.duration && !viewport.isCompact}
+		<z-text tag="span" size="sm" color={isCurrent ? 'strong' : 'muted'}>{formatDuration(track.duration)}</z-text>
 	{/if}
-	{@render children?.()}
-</div>
-
-<style>
-	.track-row {
-		display: flex;
-		align-items: center;
-		gap: var(--space-3);
-		min-width: 0;
-		padding: var(--space-2) var(--space-3);
-		border-radius: var(--radius-md);
-	}
-
-	.track-row:hover,
-	.track-row.isCurrent {
-		background: var(--surface-subtle);
-	}
-
-	.track-art {
-		position: relative;
-		width: var(--track-row-art);
-		height: var(--track-row-art);
-		padding: 0;
-		border: 0;
-		border-radius: var(--radius-sm);
-		background: var(--surface-strong);
-		color: var(--text-strong);
-		flex: none;
-		cursor: pointer;
-	}
-
-	.track-art:disabled {
-		cursor: default;
-	}
-
-	.track-art-icon {
-		position: absolute;
-		inset: 0;
-		display: grid;
-		place-items: center;
-		border-radius: inherit;
-	}
-
-	.track-art:has(z-image) .track-art-icon {
-		opacity: 0;
-		background: rgb(0 0 0 / 48%);
-		color: white;
-	}
-
-	.track-art:hover:not(:disabled) .track-art-icon,
-	.track-art:focus-visible .track-art-icon,
-	.isCurrent .track-art-icon {
-		opacity: 1;
-	}
-
-	.track-info {
-		display: grid;
-		flex: 1;
-		min-width: 0;
-	}
-
-	.track-duration {
-		flex: none;
-	}
-
-	@media (pointer: coarse) {
-		.track-art:not(:disabled) .track-art-icon {
-			opacity: 1;
-		}
-	}
-</style>
+	{@render props.children?.()}
+</z-list-row>

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { studio } from '../data/studio.svelte'
-	import LoadingPage from '../parts/LoadingPage.svelte'
-	import SiteHeader from '../parts/SiteHeader.svelte'
 	import { replacePath } from '../routing/router.svelte'
 	import { buildArtistPath } from '../routing/routes'
+	import PageFailure from '../shell/PageFailure.svelte'
+	import PageSkeleton from '../shell/PageSkeleton.svelte'
 	import Onboarding from './Onboarding.svelte'
 
 	// Where sign-in lands. Signed out goes to sign in. A
@@ -16,25 +16,12 @@
 		const isReady = studio.status === 'ready' && artist !== null
 		if (isReady) replacePath(buildArtistPath(artist.slug))
 	})
-
-	const needsArtist = $derived(studio.status === 'no-artist')
-	const hasFailed = $derived(studio.status === 'failed')
-	const handleRetry = () => window.location.reload()
 </script>
 
-{#if needsArtist}
-	<div class="app-page">
-		<SiteHeader />
-		<Onboarding />
-	</div>
-{:else if hasFailed}
-	<div class="app-page">
-		<SiteHeader />
-		<z-empty-state heading="Couldn't load your page">
-			Check your connection and try again.
-			<z-button class="empty-action" kind="soft" onclick={handleRetry}>Try again</z-button>
-		</z-empty-state>
-	</div>
+{#if studio.status === 'no-artist'}
+	<Onboarding />
+{:else if studio.status === 'failed'}
+	<PageFailure />
 {:else}
-	<LoadingPage />
+	<PageSkeleton />
 {/if}

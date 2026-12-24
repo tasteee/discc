@@ -18,14 +18,14 @@
 	const isSaved = $derived(checkIsSaved(props.track.id))
 	const label = $derived(isSaved ? 'Saved' : 'Save')
 	const iconName = $derived(isSaved ? 'check' : 'bookmark-simple')
-	const kind = $derived(isSaved ? 'solid' : 'soft')
+	const kind = $derived(isSaved ? 'outline' : 'soft')
 
 	const handleClick = () => toggleSave(props.track.id)
 </script>
 
 {#if canSave}
-	<z-button {kind} size="sm" onclick={handleClick}>
-		<Icon name={iconName} size="sm" />
+	<z-button {kind} onclick={handleClick}>
+		<Icon slot="start" name={iconName} size="sm" />
 		{label}
 	</z-button>
 {/if}

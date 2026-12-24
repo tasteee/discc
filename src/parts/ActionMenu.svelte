@@ -1,27 +1,42 @@
-<script lang="ts">
-	import Icon from './Icon.svelte'
-
-	type Action = {
+<script module lang="ts">
+	export type ActionT = {
 		label: string
 		run: () => void
 		isDanger?: boolean
 	}
+</script>
 
-	let { label, actions }: { label: string; actions: Action[] } = $props()
+<script lang="ts">
+	import type { Snippet } from 'svelte'
+	import Icon from './Icon.svelte'
 
-	const items = $derived(actions.map((action, index) => ({
+	type ActionMenuPropsT = {
+		label: string
+		actions: ActionT[]
+		size?: 'sm' | 'md'
+		// Replaces the "⋯". Must carry slot="trigger".
+		trigger?: Snippet
+	}
+
+	const props: ActionMenuPropsT = $props()
+
+	const items = $derived(props.actions.map((action, index) => ({
 		label: action.label,
 		value: String(index),
 		isDanger: action.isDanger
 	})))
 
 	const handleSelect = (event: CustomEvent<{ value: string }>) => {
-		actions[Number(event.detail.value)]?.run()
+		props.actions[Number(event.detail.value)]?.run()
 	}
 </script>
 
 <z-menu {items} align="end" onselect={handleSelect}>
-	<z-button slot="trigger" class="round-button" kind="ghost" is-icon size="sm" aria-label={label}>
-		<Icon name="dots-three" />
-	</z-button>
+	{#if props.trigger}
+		{@render props.trigger()}
+	{:else}
+		<z-button slot="trigger" kind="ghost" is-icon size={props.size ?? 'sm'} aria-label={props.label}>
+			<Icon name="dots-three" />
+		</z-button>
+	{/if}
 </z-menu>

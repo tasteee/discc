@@ -2,8 +2,10 @@
 	import { updatePlaylist } from '../data/studio.svelte'
 	import { getErrorReason } from '../data/studio-api'
 	import type { PlaylistT, VisibilityT } from '../data/types'
-	import { readSelection, readValue } from '../parts/read-value'
+	import Dialog from '../parts/Dialog.svelte'
+	import { readValue } from '../parts/read-value'
 	import CroppedImagePicker from './CroppedImagePicker.svelte'
+	import VisibilityField from './VisibilityField.svelte'
 
 	type EditPlaylistDialogPropsT = {
 		playlist: PlaylistT | undefined
@@ -37,14 +39,6 @@
 	const hasFailure = $derived(failure !== '')
 	const isBusy = $derived(isSaving || isUploadingCover)
 
-	const visibilityHelp: Record<VisibilityT, string> = {
-		public: 'Shows on your page.',
-		unlisted: 'Works by link only. Hidden from your page.',
-		private: 'Only you can see it.'
-	}
-
-	const shownHelp = $derived(visibilityHelp[visibility])
-
 	const handleNameInput = (event: Event) => {
 		name = readValue(event)
 	}
@@ -53,9 +47,7 @@
 		description = readValue(event, 1000)
 	}
 
-	const handleVisibilityChange = (event: Event) => {
-		visibility = readSelection(event) as VisibilityT
-	}
+	const handleVisibilityChange = (next: VisibilityT) => (visibility = next)
 
 	// The cover is cropped square and uploads right away.
 	const handleCoverUploaded = (key: string) => (coverKey = key)
@@ -85,12 +77,19 @@
 	}
 </script>
 
-<z-dialog size="lg" is-open={isOpen} heading="Edit playlist" onclose={(event) => { if (event.target === event.currentTarget) props.onClose() }}>
+{#snippet footer()}
+	<z-button kind="ghost" tone="danger" onclick={handleDelete}>Delete</z-button>
+	<z-spacer can-grow></z-spacer>
+	<z-button kind="soft" onclick={props.onClose}>Cancel</z-button>
+	<z-button is-loading={isSaving} is-disabled={isBusy} onclick={handleSave}>Save</z-button>
+{/snippet}
+
+<Dialog size="lg" {isOpen} heading="Edit playlist" onClose={props.onClose} {footer}>
 	<z-column gap="5">
-		<div class="edit-track">
-			<z-field label="Cover">
+		<z-grid columns="1fr" small-columns="200px minmax(0, 1fr)" gap="5">
+			<z-column>
 				<CroppedImagePicker
-					label="Add cover"
+					label="Cover"
 					cropHeading="Crop cover"
 					src={coverSource}
 					aspect={1}
@@ -101,7 +100,7 @@
 					onBusyChange={handleCoverBusy}
 					onFailure={handleCoverFailure}
 				/>
-			</z-field>
+			</z-column>
 			<z-column gap="4">
 				<z-field label="Name" description="Renaming keeps the old link working.">
 					<z-input value={name} oninput={handleNameInput}></z-input>
@@ -110,19 +109,10 @@
 					<z-textarea is-auto-resize value={description} oninput={handleDescriptionInput}></z-textarea>
 				</z-field>
 			</z-column>
-		</div>
-		<z-field label="Who can listen" description={shownHelp}>
-			<z-toggle-button-group value={[visibility]} onchange={handleVisibilityChange}>
-				<z-toggle-button-group-item value="public">Public</z-toggle-button-group-item>
-				<z-toggle-button-group-item value="unlisted">Unlisted</z-toggle-button-group-item>
-				<z-toggle-button-group-item value="private">Private</z-toggle-button-group-item>
-			</z-toggle-button-group>
-		</z-field>
+		</z-grid>
+		<VisibilityField value={visibility} onChange={handleVisibilityChange} />
 		{#if hasFailure}
-			<z-text size="sm" color="danger">{failure}</z-text>
+			<z-alert tone="danger">{failure}</z-alert>
 		{/if}
 	</z-column>
-	<z-button slot="footer" kind="ghost" tone="danger" onclick={handleDelete}>Delete</z-button>
-	<z-button slot="footer" kind="soft" onclick={props.onClose}>Cancel</z-button>
-	<z-button slot="footer" is-loading={isSaving} is-disabled={isBusy} onclick={handleSave}>Save</z-button>
-</z-dialog>
+</Dialog>

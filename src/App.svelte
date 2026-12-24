@@ -1,7 +1,4 @@
 <script lang="ts">
-	import PlayerBar from './media/PlayerBar.svelte'
-	import { player } from './media/player'
-	import type { PlayerStateT } from './media/player'
 	import { ensureStudio, studio } from './data/studio.svelte'
 	import OwnerDialogs from './owner/OwnerDialogs.svelte'
 	import ArtistPage from './pages/ArtistPage.svelte'
@@ -14,77 +11,50 @@
 	import SignInPage from './pages/SignInPage.svelte'
 	import StudioPage from './pages/StudioPage.svelte'
 	import TrackPage from './pages/TrackPage.svelte'
-	import AppTabs from './parts/AppTabs.svelte'
 	import { isGitHubPages } from './routing/page-href'
-	import { navigate, router } from './routing/router.svelte'
+	import { router } from './routing/router.svelte'
+	import ShareDialog from './share/ShareDialog.svelte'
+	import Shell from './shell/Shell.svelte'
 
 	// An embed is a bare player inside someone's page, so
-	// it gets no player bar, tabs, or sign-in check.
+	// it gets no shell or sign-in check.
 	const isEmbed = $derived(router.route.kind === 'embed-track')
+	const isHome = $derived(router.route.kind === 'home')
 	const isSignedInArtist = $derived(studio.status === 'ready')
-	const shouldShowTabs = $derived(isSignedInArtist && !isEmbed)
-	let hasTrack = $state(false)
-
-	// Pages leave room at the bottom only for what is
-	// actually floating there.
-	const handlePlayerChange = (playerState: PlayerStateT) => {
-		hasTrack = playerState.track !== undefined
-	}
-
-	$effect(() => player.subscribe(handlePlayerChange))
 
 	$effect(() => {
-		const root = document.documentElement
-		const isPlayerShowing = hasTrack && !isEmbed
-		root.toggleAttribute('data-embed', isEmbed)
-		root.toggleAttribute('data-tabs', shouldShowTabs)
-		root.toggleAttribute('data-playing', isPlayerShowing)
 		if (!isEmbed) ensureStudio()
 	})
-
-	// Tapping the player bar opens the playing track's page,
-	// which is its big now-playing view.
-	const handleExpand = () => {
-		const playingTrack = player.getState().track
-		const trackPath = playingTrack?.href
-		if (!trackPath) return
-		navigate(trackPath)
-	}
 </script>
 
 {#if router.route.kind === 'embed-track'}
 	<EmbedTrackPage artistSlug={router.route.artistSlug} trackSlug={router.route.trackSlug} />
-{:else if router.route.kind === 'home'}
-	<HomePage />
-{:else if router.route.kind === 'artist'}
-	<ArtistPage artistSlug={router.route.artistSlug} />
-{:else if router.route.kind === 'track'}
-	<TrackPage artistSlug={router.route.artistSlug} trackSlug={router.route.trackSlug} />
-{:else if router.route.kind === 'playlist'}
-	<PlaylistPage artistSlug={router.route.artistSlug} playlistSlug={router.route.playlistSlug} />
-{:else if !isGitHubPages && router.route.kind === 'signin'}
-	<SignInPage />
-{:else if !isGitHubPages && router.route.kind === 'studio'}
-	<StudioPage />
-{:else if !isGitHubPages && router.route.kind === 'following'}
-	<FollowingPage />
-{:else if !isGitHubPages && router.route.kind === 'saved'}
-	<SavedPage />
 {:else}
-	<NotFoundPage />
-{/if}
-
-{#if !isEmbed}
-	<div class="player-dock">
-		<PlayerBar onExpand={handleExpand} />
-		{#if shouldShowTabs}
-			<AppTabs />
+	<Shell hasNav={!isHome}>
+		{#if router.route.kind === 'home'}
+			<HomePage />
+		{:else if router.route.kind === 'artist'}
+			<ArtistPage artistSlug={router.route.artistSlug} />
+		{:else if router.route.kind === 'track'}
+			<TrackPage artistSlug={router.route.artistSlug} trackSlug={router.route.trackSlug} />
+		{:else if router.route.kind === 'playlist'}
+			<PlaylistPage artistSlug={router.route.artistSlug} playlistSlug={router.route.playlistSlug} />
+		{:else if !isGitHubPages && router.route.kind === 'signin'}
+			<SignInPage />
+		{:else if !isGitHubPages && router.route.kind === 'studio'}
+			<StudioPage />
+		{:else if !isGitHubPages && router.route.kind === 'following'}
+			<FollowingPage />
+		{:else if !isGitHubPages && router.route.kind === 'saved'}
+			<SavedPage />
+		{:else}
+			<NotFoundPage />
 		{/if}
-	</div>
-{/if}
-
-{#if isSignedInArtist}
-	<OwnerDialogs />
+	</Shell>
+	<ShareDialog />
+	{#if isSignedInArtist}
+		<OwnerDialogs />
+	{/if}
 {/if}
 
 <z-toaster position="top-center" max-visible={3}></z-toaster>

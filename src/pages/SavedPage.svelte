@@ -1,45 +1,37 @@
 <script lang="ts">
-	import Icon from '../parts/Icon.svelte'
-	import TrackRow from '../media/TrackRow.svelte'
 	import { studio } from '../data/studio.svelte'
-	import GuestTrackMenu from '../owner/GuestTrackMenu.svelte'
-	import LoadingPage from '../parts/LoadingPage.svelte'
-	import SiteHeader from '../parts/SiteHeader.svelte'
+	import { formatTrackCount } from '../parts/format-count'
+	import Icon from '../parts/Icon.svelte'
+	import PageHeader from '../parts/PageHeader.svelte'
+	import TrackList from '../parts/TrackList.svelte'
 	import { replacePath } from '../routing/router.svelte'
+	import Page from '../shell/Page.svelte'
+	import PageFailure from '../shell/PageFailure.svelte'
+	import PageSkeleton from '../shell/PageSkeleton.svelte'
 
-	// Songs you saved from other artists. Each "⋯" can put
-	// one in a playlist.
+	// Tracks you saved from other artists.
 	$effect(() => {
 		const isSignedOut = studio.status === 'signed-out' || studio.status === 'no-artist'
 		if (isSignedOut) replacePath('/studio')
 	})
 
-	const isLoading = $derived(studio.status === 'loading')
-	const savedTracks = $derived(studio.savedTracks)
-	const hasSavedTracks = $derived(savedTracks.length > 0)
+	const hasSavedTracks = $derived(studio.savedTracks.length > 0)
+	const description = $derived(hasSavedTracks ? `${formatTrackCount(studio.savedTracks.length)} from other artists. Only you see this.` : 'Tracks you keep from other artists. Only you see this.')
 </script>
 
-{#if isLoading}
-	<LoadingPage />
+{#if studio.status === 'failed'}
+	<PageFailure />
+{:else if studio.status !== 'ready'}
+	<PageSkeleton />
 {:else}
-	<div class="app-page">
-		<SiteHeader />
-		<div class="studio-toolbar">
-			<z-heading tag="h1" size="xl">Saved</z-heading>
-		</div>
+	<Page title="Saved">
+		<PageHeader title="Saved" {description} />
 		{#if hasSavedTracks}
-			<div class="track-list">
-				{#each savedTracks as track (track.id)}
-					<TrackRow {track} queue={savedTracks}>
-						<span class="row-action"><GuestTrackMenu {track} /></span>
-					</TrackRow>
-				{/each}
-			</div>
+			<TrackList tracks={studio.savedTracks} />
 		{:else}
-			<z-empty-state heading="No saved songs">
-				<span slot="icon"><Icon name="bookmark-simple" /></span>
-				Press Save on another artist's song. Then you can add it to your playlists.
+			<z-empty-state is-bordered heading="Nothing saved yet" description="Press Save on another artist's track. Then you can add it to your playlists.">
+				<Icon slot="icon" name="bookmark-simple" />
 			</z-empty-state>
 		{/if}
-	</div>
+	</Page>
 {/if}

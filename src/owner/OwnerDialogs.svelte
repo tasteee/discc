@@ -6,7 +6,6 @@
 	import { buildArtistPath, buildPlaylistPath } from '../routing/routes'
 	import AddToPlaylistDialog from './AddToPlaylistDialog.svelte'
 	import AddTracksDialog from './AddTracksDialog.svelte'
-	import ConfirmDialog from './ConfirmDialog.svelte'
 	import EditPlaylistDialog from './EditPlaylistDialog.svelte'
 	import EditProfileDialog from './EditProfileDialog.svelte'
 	import EditTrackDialog from './EditTrackDialog.svelte'
@@ -89,21 +88,25 @@
 <NewPlaylistDialog open={openDialogs.isNewPlaylistOpen} trackId={openDialogs.newPlaylistTrackId} onClose={dialogs.closeNewPlaylist} />
 <EditPlaylistDialog playlist={openDialogs.editingPlaylist} onClose={dialogs.closeEditPlaylist} onDelete={dialogs.openDeletePlaylist} />
 <AddTracksDialog open={isFillOpen} chosenIds={fillChosenIds} onSave={saveFilledTracks} onClose={dialogs.closeFillPlaylist} />
-<ConfirmDialog
-	open={isDeleteTrackOpen}
+<z-alert-dialog
+	tone="danger"
+	is-open={isDeleteTrackOpen}
+	is-loading={isDeleting}
 	heading={deleteTrackHeading}
-	message="The track, its artwork, and its link go away for everyone. It also leaves any playlists. This can't be undone."
-	confirmLabel="Delete track"
-	isWorking={isDeleting}
-	onConfirm={confirmDeleteTrack}
-	onClose={dialogs.closeDeleteTrack}
-/>
-<ConfirmDialog
-	open={isDeletePlaylistOpen}
+	description="The track, its artwork, and its link go away for everyone. It also leaves any playlists. This can't be undone."
+	confirm-label="Delete track"
+	cancel-label="Keep it"
+	onconfirm={confirmDeleteTrack}
+	oncancel={dialogs.closeDeleteTrack}
+></z-alert-dialog>
+<z-alert-dialog
+	tone="danger"
+	is-open={isDeletePlaylistOpen}
+	is-loading={isDeleting}
 	heading={deletePlaylistHeading}
-	message="The playlist and its link go away. Its tracks stay on your page."
-	confirmLabel="Delete playlist"
-	isWorking={isDeleting}
-	onConfirm={confirmDeletePlaylist}
-	onClose={dialogs.closeDeletePlaylist}
-/>
+	description="The playlist and its link go away. Its tracks stay on your page."
+	confirm-label="Delete playlist"
+	cancel-label="Keep it"
+	onconfirm={confirmDeletePlaylist}
+	oncancel={dialogs.closeDeletePlaylist}
+></z-alert-dialog>

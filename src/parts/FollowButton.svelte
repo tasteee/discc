@@ -17,14 +17,14 @@
 	const isFollowing = $derived(checkIsFollowing(props.artist.id))
 	const label = $derived(isFollowing ? 'Following' : 'Follow')
 	const iconName = $derived(isFollowing ? 'user-check' : 'user-plus')
-	const kind = $derived(isFollowing ? 'solid' : 'soft')
+	const kind = $derived(isFollowing ? 'outline' : 'soft')
 
 	const handleClick = () => toggleFollow(props.artist.id)
 </script>
 
 {#if canFollow}
 	<z-button {kind} onclick={handleClick}>
-		<Icon name={iconName} size="sm" />
+		<Icon slot="start" name={iconName} size="sm" />
 		{label}
 	</z-button>
 {/if}

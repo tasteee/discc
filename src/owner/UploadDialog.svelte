@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { toaster } from '@tasteee/zest/z-toaster'
+	import Dialog from '../parts/Dialog.svelte'
+	import { openEditTrack } from './owner-dialogs.svelte'
+	import type { CatalogTrackT } from '../data/types'
 	import { formatFileSize } from '../parts/format-media'
 	import { prepareAudioUpload } from '../data/convert-audio'
 	import { addTrack } from '../data/studio.svelte'
@@ -18,6 +22,7 @@
 		state: UploadStateT
 		percent: number
 		failure: string
+		track?: CatalogTrackT
 	}
 
 	// Any audio or video file works. Each is turned into an
@@ -70,8 +75,9 @@
 			updateRow(rowId, { state: 'uploading', percent: 0, sizeLabel: formatFileSize(prepared.file.size) })
 			const audioKey = await uploadFile(prepared.file, 'audio', handleUploadProgress)
 			const title = buildTitleFromFileName(file.name)
-			await addTrack(title, audioKey, prepared.duration)
-			updateRow(rowId, { state: 'done', percent: 100 })
+			const track = await addTrack(title, audioKey, prepared.duration)
+			updateRow(rowId, { state: 'done', percent: 100, track })
+			if (!props.open) toaster.show(`${track.title} is on your page`)
 		} catch (uploadError) {
 			updateRow(rowId, { state: 'failed', failure: describeError(uploadError) })
 		}
@@ -83,20 +89,18 @@
 		queue = queue.then(runNext)
 	}
 
-	const getStatusLabel = (row: UploadRowT): string => {
-		const isConverting = row.state === 'converting'
-		if (isConverting) return `Converting ${row.fileName} to MP3`
-		const isWaiting = row.state === 'waiting'
-		if (isWaiting) return `${row.fileName} is waiting`
-		return `Uploading ${row.fileName}`
+	const stateLabels: Record<UploadStateT, string> = {
+		waiting: 'Waiting',
+		converting: 'Converting',
+		uploading: 'Uploading',
+		done: 'Added',
+		failed: ''
 	}
 
-	const getStatusText = (row: UploadRowT): string => {
-		const isConverting = row.state === 'converting'
-		if (isConverting) return 'Converting to MP3'
-		const isWaiting = row.state === 'waiting'
-		if (isWaiting) return 'Waiting'
-		return 'Uploading'
+	const getStatus = (row: UploadRowT) => {
+		if (row.state === 'done') return 'ready'
+		if (row.state === 'failed') return 'error'
+		return 'uploading'
 	}
 
 	const handleFilesChange = (event: Event) => {
@@ -120,9 +124,14 @@
 	}
 </script>
 
-<z-dialog size="lg" is-open={props.open} heading="Upload tracks" onclose={handleClose}>
+{#snippet footer()}
+	<z-text size="sm" color="muted">Uploads keep going if you close this.</z-text>
+	<z-spacer can-grow></z-spacer>
+	<z-button onclick={handleClose}>Done</z-button>
+{/snippet}
+
+<Dialog size="lg" isOpen={props.open} heading="Upload" description="Each file becomes a track on your page." onClose={handleClose} {footer}>
 	<z-column gap="3">
-		<z-text size="sm" color="muted">Each file becomes a track. Edit its details after.</z-text>
 		<z-dropzone
 			is-multiple
 			accept="audio/*,video/*,.mp3,.wav,.aif,.aiff,.flac,.m4a,.aac,.mp4,.mov,.webm"
@@ -130,26 +139,20 @@
 			aria-label="Choose audio or video files"
 			ondrop={handleFilesChange}
 			onreject={handleReject}
-		>Any audio or video file · we make it an MP3</z-dropzone>
+		>
+			<z-text tag="span" weight={500}>Drop files here, or press to choose</z-text>
+			<z-text tag="span" size="sm" color="muted">Any audio or video. We make it an MP3.</z-text>
+		</z-dropzone>
 		{#each uploads as row (row.id)}
-			{const isWorking = $derived(row.state === 'waiting' || row.state === 'converting' || row.state === 'uploading')}
-			{const isDone = $derived(row.state === 'done')}
-			<div class="upload-row">
-				<z-row aligns-y="center" gap="2">
-					<z-text class="truncate" weight={500}>{row.fileName}</z-text>
-					<span class="numeric muted">{row.sizeLabel}</span>
+			{const track = $derived(row.track)}
+			<z-file-attachment name={row.fileName} file-size={row.sizeLabel} type="audio" status={getStatus(row)} progress={row.percent} error-message={row.failure}>
+				<z-row slot="actions" gap="2" aligns-y="center">
+					<z-text tag="span" size="sm" color={row.state === 'done' ? 'success' : 'muted'}>{stateLabels[row.state]}</z-text>
+					{#if track}
+						<z-button size="sm" kind="soft" onclick={() => openEditTrack(track)}>Edit details</z-button>
+					{/if}
 				</z-row>
-				{#if isWorking}
-					<z-text size="sm" color="muted">{getStatusText(row)}</z-text>
-					<z-progress value={row.percent} max={100} aria-label={getStatusLabel(row)}></z-progress>
-				{:else if isDone}
-					<z-text size="sm" color="success">Added to your tracks</z-text>
-				{:else}
-					<z-text size="sm" color="danger">{row.failure}</z-text>
-				{/if}
-			</div>
+			</z-file-attachment>
 		{/each}
 	</z-column>
-	<z-text slot="footer" size="sm" color="muted">Uploads keep going if you close this.</z-text>
-	<z-button slot="footer" onclick={handleClose}>Done</z-button>
-</z-dialog>
+</Dialog>
