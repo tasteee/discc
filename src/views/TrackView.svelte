@@ -5,7 +5,7 @@
 	import { openEditTrack } from '../owner/owner-dialogs.svelte'
 	import ArtistLink from '../parts/ArtistLink.svelte'
 	import { formatDuration } from '../parts/format-media'
-	import Icon from '../parts/Icon.svelte'
+	import IconButton from '../parts/IconButton.svelte'
 	import MediaHeader from '../parts/MediaHeader.svelte'
 	import SaveButton from '../parts/SaveButton.svelte'
 	import ShareButton from '../parts/ShareButton.svelte'
@@ -34,11 +34,11 @@
 {#snippet actions()}
 	<PlayButton {track} {queue} hasLabel />
 	<SaveButton {track} />
+{/snippet}
+
+{#snippet tools()}
 	{#if props.isOwner}
-		<z-button kind="soft" onclick={handleEdit}>
-			<Icon slot="start" name="pencil-simple" size="sm" />
-			Edit
-		</z-button>
+		<IconButton icon="pencil-simple" label="Edit track" onClick={handleEdit} />
 	{/if}
 	{#if !isPrivate}
 		<ShareButton target={buildTrackShare(track)} />
@@ -53,7 +53,7 @@
 {/snippet}
 
 <Page title={`${track.title} · ${props.artist.name}`}>
-	<MediaHeader kind="Track" title={track.title} image={track.artwork} description={track.description} visibility={track.visibility} {facts} {byline} {actions} />
+	<MediaHeader kind="Track" title={track.title} image={track.artwork} description={track.description} visibility={track.visibility} {facts} {byline} {actions} {tools} />
 	{#if isPrivate}
 		<z-callout heading="Only you can open this page">Change who can listen in Edit to share it.</z-callout>
 	{/if}

@@ -4,12 +4,13 @@
 	import PlayButton from '../media/PlayButton.svelte'
 	import { openNewPlaylist, openProfile, openUpload } from '../owner/owner-dialogs.svelte'
 	import FollowButton from '../parts/FollowButton.svelte'
-	import { formatPlaylistCount, formatTrackCount } from '../parts/format-count'
 	import Icon from '../parts/Icon.svelte'
+	import IconButton from '../parts/IconButton.svelte'
 	import MediaHeader from '../parts/MediaHeader.svelte'
 	import PlaylistShelf from '../parts/PlaylistShelf.svelte'
 	import { readSelection } from '../parts/read-value'
 	import ShareButton from '../parts/ShareButton.svelte'
+	import SocialLinks from '../parts/SocialLinks.svelte'
 	import TrackList from '../parts/TrackList.svelte'
 	import { replaceTab, router } from '../routing/router.svelte'
 	import { buildArtistPath } from '../routing/routes'
@@ -38,7 +39,6 @@
 	const hasTabs = $derived(props.isOwner || hasPlaylists)
 	const isPlaylistsTab = $derived(hasTabs && router.tab === 'playlists')
 	const currentTab = $derived(isPlaylistsTab ? 'playlists' : 'tracks')
-	const facts = $derived([formatTrackCount(props.tracks.length), hasPlaylists ? formatPlaylistCount(props.playlists.length) : ''])
 	const shareTarget = $derived({ title: props.artist.name, path: buildArtistPath(props.artist.slug) })
 	const handleTabChange = (event: Event) => replaceTab(readSelection(event))
 	const handleNewPlaylist = () => openNewPlaylist()
@@ -47,11 +47,11 @@
 {#snippet actions()}
 	<PlayButton queue={props.tracks} hasLabel />
 	<FollowButton artist={props.artist} />
+{/snippet}
+
+{#snippet tools()}
 	{#if props.isOwner}
-		<z-button kind="soft" onclick={openProfile}>
-			<Icon slot="start" name="pencil-simple" size="sm" />
-			Edit
-		</z-button>
+		<IconButton icon="pencil-simple" label="Edit profile" onClick={openProfile} />
 	{/if}
 	<ShareButton target={shareTarget} />
 	{#if props.isOwner && viewport.isCompact}
@@ -60,16 +60,11 @@
 {/snippet}
 
 {#snippet byline()}
-	{#each props.artist.links as link (link.url)}
-		<z-link href={link.url} size="sm" tone="primary" is-external>{link.label}</z-link>
-	{/each}
+	<SocialLinks links={props.artist.links} />
 {/snippet}
 
 <Page title={props.artist.name}>
-	{#if props.artist.headerUrl}
-		<z-image src={props.artist.headerUrl} alt="" ratio="4/1" radius="lg" is-eager></z-image>
-	{/if}
-	<MediaHeader kind="Artist" title={props.artist.name} image={props.artist.avatarUrl} description={props.artist.bio} {facts} {byline} {actions} />
+	<MediaHeader kind="Artist" title={props.artist.name} image={props.artist.avatarUrl} banner={props.artist.headerUrl} description={props.artist.bio} byline={props.artist.links.length > 0 ? byline : undefined} {actions} {tools} />
 	<z-column gap="4">
 		{#if hasTabs}
 			<z-row aligns-x="between" aligns-y="center" min-height="40px">

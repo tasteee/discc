@@ -10,6 +10,7 @@
 	import { formatTrackCount } from '../parts/format-count'
 	import { formatDuration } from '../parts/format-media'
 	import Icon from '../parts/Icon.svelte'
+	import IconButton from '../parts/IconButton.svelte'
 	import MediaHeader from '../parts/MediaHeader.svelte'
 	import ShareButton from '../parts/ShareButton.svelte'
 	import TrackList from '../parts/TrackList.svelte'
@@ -30,10 +31,10 @@
 	const totalSeconds = $derived(props.tracks.reduce((sum, track) => sum + (track.duration ?? 0), 0))
 	const facts = $derived([formatTrackCount(props.tracks.length), hasTracks ? formatDuration(totalSeconds) : ''])
 	const shareTarget = $derived({ title: playlist.name, path: buildPlaylistPath(playlist.artistSlug, playlist.slug) })
+	const handleEdit = () => openEditPlaylist(playlist)
 	const handleFill = () => openFillPlaylist(playlist)
 
 	const manageActions = $derived([
-		{ label: 'Edit playlist', run: () => openEditPlaylist(playlist) },
 		{ label: 'Delete playlist', run: () => openDeletePlaylist(playlist), isDanger: true }
 	])
 
@@ -63,6 +64,12 @@
 			Add tracks
 		</z-button>
 	{/if}
+{/snippet}
+
+{#snippet tools()}
+	{#if props.isOwner}
+		<IconButton icon="pencil-simple" label="Edit playlist" onClick={handleEdit} />
+	{/if}
 	{#if !isPrivate}
 		<ShareButton target={shareTarget} />
 	{/if}
@@ -76,7 +83,7 @@
 {/snippet}
 
 <Page title={`${playlist.name} · ${props.artist.name}`}>
-	<MediaHeader kind="Playlist" title={playlist.name} image={playlist.coverUrl} description={playlist.description} visibility={playlist.visibility} {facts} {byline} {actions} />
+	<MediaHeader kind="Playlist" title={playlist.name} image={playlist.coverUrl} description={playlist.description} visibility={playlist.visibility} {facts} {byline} {actions} {tools} />
 	{#if hasTracks}
 		<TrackList tracks={props.tracks} onMove={props.isOwner ? handleMove : undefined} onRemove={props.isOwner ? handleRemove : undefined} />
 	{:else if props.isOwner}

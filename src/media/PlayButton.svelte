@@ -6,8 +6,8 @@
 	type PlayButtonPropsT = {
 		track?: TrackT
 		queue?: TrackT[]
-		// The page's main action says "Play". Rows and
-		// players show just the icon.
+		// The page's main action always says "Play", since the
+		// player bar is where you pause. Rows show the icon.
 		hasLabel?: boolean
 	}
 
@@ -23,8 +23,14 @@
 	const icon = $derived(isPlaying ? 'pause' : 'play')
 	const isDisabled = $derived(!startTrack?.src)
 
+	const playFromTop = () => {
+		if (startTrack && activeTrack?.id === startTrack.id) player.seek(0)
+		else if (startTrack) player.playTrack(startTrack, queue.length > 0 ? queue : undefined)
+	}
+
 	const handleClick = () => {
-		if (isPlaying) player.pause()
+		if (isPlaying && props.hasLabel) playFromTop()
+		else if (isPlaying) player.pause()
 		else if (activeTrack && isOurs) player.playTrack(activeTrack, queue.length > 0 ? queue : undefined)
 		else if (startTrack) player.playTrack(startTrack, queue.length > 0 ? queue : undefined)
 	}
@@ -32,8 +38,8 @@
 
 {#if props.hasLabel}
 	<z-button is-disabled={isDisabled} onclick={handleClick}>
-		<Icon slot="start" name={icon} size="sm" />
-		{label}
+		<Icon slot="start" name="play" size="sm" />
+		Play
 	</z-button>
 {:else}
 	<z-button

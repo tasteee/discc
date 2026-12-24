@@ -83,7 +83,7 @@
 	}
 
 	// Both pictures are cropped before they upload: the
-	// avatar round, the header wide.
+	// avatar square, the header wide.
 	let busyImageCount = $state(0)
 	const isUploadingImage = $derived(busyImageCount > 0)
 	const hasPendingAvatar = $derived(avatarKey !== undefined)
@@ -131,7 +131,7 @@
 					src={avatarSource}
 					aspect={1}
 					width="96px"
-					shape="circle"
+					shape="rect"
 					outputWidth={800}
 					hasPending={hasPendingAvatar}
 					onUploaded={handleAvatarUploaded}

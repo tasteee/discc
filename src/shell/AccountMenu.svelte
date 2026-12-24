@@ -15,14 +15,13 @@
 		navigate('/')
 	}
 
-	const actions = [
-		{ label: 'Edit profile', run: openProfile },
-		{ label: 'Sign out', run: handleSignOut }
-	]
+	const signOut = { label: 'Sign out', run: handleSignOut }
+	const actions = [{ label: 'Edit profile', run: openProfile }, signOut]
 </script>
 
 {#if props.isIcon}
-	<ActionMenu label="Account" size="md" {actions} />
+	<!-- The page already has its own edit button here. -->
+	<ActionMenu label="Account" size="md" actions={[signOut]} />
 {:else}
 	<ActionMenu label="Account" {actions}>
 		{#snippet trigger()}
