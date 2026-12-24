@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { buildPageHref } from '../routing/page-href'
 	import type { Snippet } from 'svelte'
 	import HeaderNav from './HeaderNav.svelte'
 
@@ -10,7 +11,7 @@
 </script>
 
 <header class="site-header">
-	<a class="site-brand" href="/">tracks</a>
+	<a class="site-brand" href={buildPageHref('/')}>tracks</a>
 	<div class="site-header-end">
 		<HeaderNav />
 		{@render props.end?.()}

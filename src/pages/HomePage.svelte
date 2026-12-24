@@ -2,17 +2,20 @@
 	import { studio } from '../data/studio.svelte'
 	import ArtistPortraits from '../parts/ArtistPortraits.svelte'
 	import SiteHeader from '../parts/SiteHeader.svelte'
-	import { studioPath } from '../routing/routes'
+	import { buildPageHref, isGitHubPages } from '../routing/page-href'
+	import { buildArtistPath, studioPath } from '../routing/routes'
+	import { demoArtists } from '../data/demo-catalog'
 
 	const signInPath = '/signin'
 	const isSignedIn = $derived(studio.status === 'ready')
+	const exampleHref = buildPageHref(buildArtistPath(demoArtists[0].slug))
 </script>
 
 <div class="home landing">
 	<div class="home-frame">
 		<SiteHeader>
 			{#snippet end()}
-				{#if !isSignedIn}
+				{#if !isSignedIn && !isGitHubPages}
 					<a class="home-header-link" href={signInPath}>Sign in</a>
 				{/if}
 			{/snippet}
@@ -29,9 +32,13 @@
 			<p>No ads. No sign-up or app for listeners. Only your music plays on your page.</p>
 		</div>
 
-		<a class="home-action isPrimary" href={isSignedIn ? studioPath : signInPath}>
-			{isSignedIn ? 'Go to your page' : 'Sign up for free'}
-		</a>
+		{#if isGitHubPages}
+			<a class="home-action isPrimary" href={exampleHref}>See an example</a>
+		{:else}
+			<a class="home-action isPrimary" href={isSignedIn ? studioPath : signInPath}>
+				{isSignedIn ? 'Go to your page' : 'Sign up for free'}
+			</a>
+		{/if}
 	</main>
 </div>
 

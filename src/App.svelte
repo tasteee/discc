@@ -15,6 +15,7 @@
 	import StudioPage from './pages/StudioPage.svelte'
 	import TrackPage from './pages/TrackPage.svelte'
 	import AppTabs from './parts/AppTabs.svelte'
+	import { isGitHubPages } from './routing/page-href'
 	import { navigate, router } from './routing/router.svelte'
 
 	// An embed is a bare player inside someone's page, so
@@ -61,13 +62,13 @@
 	<TrackPage artistSlug={router.route.artistSlug} trackSlug={router.route.trackSlug} />
 {:else if router.route.kind === 'playlist'}
 	<PlaylistPage artistSlug={router.route.artistSlug} playlistSlug={router.route.playlistSlug} />
-{:else if router.route.kind === 'signin'}
+{:else if !isGitHubPages && router.route.kind === 'signin'}
 	<SignInPage />
-{:else if router.route.kind === 'studio'}
+{:else if !isGitHubPages && router.route.kind === 'studio'}
 	<StudioPage />
-{:else if router.route.kind === 'following'}
+{:else if !isGitHubPages && router.route.kind === 'following'}
 	<FollowingPage />
-{:else if router.route.kind === 'saved'}
+{:else if !isGitHubPages && router.route.kind === 'saved'}
 	<SavedPage />
 {:else}
 	<NotFoundPage />

@@ -46,3 +46,9 @@ The Wrangler config uses these bindings in both preview and production.
 Set `RESEND_API_KEY` as a secret and `MAIL_FROM` to a verified Resend sender such as `tracks <hello@tracks.ink>` for both environments. The built-in Resend onboarding sender can send only to the account's own email address.
 
 On the Pages preview, verify that `/api/health` reports `database`, `media`, and `email` as `true`, and that the table list includes `artists`, `tracks`, and `playlists`. Check existing artist, track, playlist, and embed URLs. Because the preview uses the existing stores, sign in and test upload and playback with a designated test artist and test media. Then attach `tracks.ink` in Pages and repeat the checks on the custom domain. The old monorepo app stays deployed until the production checks pass.
+
+## GitHub Pages preview
+
+The GitHub Pages workflow builds and deploys a static preview on each push to `main`, including merges. It uses the demo catalog for the public pages. The Cloudflare Pages build provides live sign-in, uploads, and streaming.
+
+Run `npm run build:github-pages` to generate the preview in `dist-github-pages/`. Set `GITHUB_PAGES_BASE_PATH=/tracks` to match the project URL on GitHub Pages.

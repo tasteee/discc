@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { buildPageHref } from '../routing/page-href'
+	import { buildTrackPath } from '../routing/routes'
 	import Scrubber from '../media/Scrubber.svelte'
 	import PlayButton from '../media/PlayButton.svelte'
 	import { player } from '../media/player'
@@ -28,7 +30,7 @@
 
 	$effect(() => player.subscribe(applyState))
 
-	const buildTrackUrl = (page: TrackPageT) => `${window.location.origin}${page.track.href}`
+	const buildTrackUrl = (page: TrackPageT) => buildPageHref(buildTrackPath(page.artist.slug, page.track.slug))
 	const shownTime = $derived(isCurrent ? currentTime : 0)
 
 	// Before play, the stored length shows. After, the

@@ -1,4 +1,5 @@
 import { tick } from 'svelte'
+import { buildPageHref, readPagePath } from './page-href'
 import { parseRoute } from './routes'
 import type { RouteT } from './routes'
 
@@ -6,7 +7,12 @@ import type { RouteT } from './routes'
 // shadow DOM, move between pages without a reload, so
 // the music never stops.
 
-export const router = $state<{ route: RouteT }>({ route: parseRoute(window.location.pathname) })
+const readRoute = (): RouteT => {
+	const pagePath = readPagePath(window.location.pathname)
+	return pagePath ? parseRoute(pagePath) : { kind: 'not-found' }
+}
+
+export const router = $state<{ route: RouteT }>({ route: readRoute() })
 
 type ViewTransitionDocumentT = Document & {
 	startViewTransition?: (update: () => Promise<void>) => unknown
@@ -17,7 +23,7 @@ type ViewTransitionDocumentT = Document & {
 // view transitions just switch.
 const showRoute = (shouldScrollUp: boolean) => {
 	const updatePage = async () => {
-		router.route = parseRoute(window.location.pathname)
+		router.route = readRoute()
 		if (shouldScrollUp) window.scrollTo(0, 0)
 		await tick()
 	}
@@ -29,17 +35,17 @@ const showRoute = (shouldScrollUp: boolean) => {
 }
 
 export const navigate = (path: string) => {
-	const isSamePath = path === window.location.pathname
-	if (isSamePath) return
-	window.history.pushState(null, '', path)
+	const href = buildPageHref(path)
+	if (href === window.location.pathname) return
+	window.history.pushState(null, '', href)
 	showRoute(true)
 }
 
 // Swaps the address without a new history entry, as when
 // an old link points at a renamed track.
 export const replacePath = (path: string) => {
-	window.history.replaceState(null, '', path)
-	router.route = parseRoute(window.location.pathname)
+	window.history.replaceState(null, '', buildPageHref(path))
+	router.route = readRoute()
 }
 
 const findAnchor = (event: MouseEvent): HTMLAnchorElement | undefined => {
@@ -65,10 +71,12 @@ const handleDocumentClick = (event: MouseEvent) => {
 	const isOwnSite = url.origin === window.location.origin
 	if (!isOwnSite) return
 	// Server paths, like a sign-in link, load for real.
-	const isServerPath = url.pathname.startsWith('/api/') || url.pathname.startsWith('/media/')
+	const pagePath = readPagePath(url.pathname)
+	if (!pagePath) return
+	const isServerPath = pagePath.startsWith('/api/') || pagePath.startsWith('/media/')
 	if (isServerPath) return
 	event.preventDefault()
-	navigate(url.pathname)
+	navigate(pagePath)
 }
 
 const handlePopState = () => showRoute(false)

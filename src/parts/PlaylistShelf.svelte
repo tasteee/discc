@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { buildPageHref } from '../routing/page-href'
 	import type { Snippet } from 'svelte'
 	import type { PlaylistT, VisibilityT } from '../data/types'
 	import { buildPlaylistPath } from '../routing/routes'
@@ -43,7 +44,7 @@
 {#snippet tile(playlist: PlaylistT)}
 	{const visibilityLabel = $derived(getVisibilityLabel(playlist))}
 	{const hasVisibilityLabel = $derived(visibilityLabel !== '')}
-	<a class="playlist-tile" href={getPath(playlist)}>
+	<a class="playlist-tile" href={buildPageHref(getPath(playlist))}>
 		<z-image src={playlist.coverUrl} alt="" radius="lg"></z-image>
 		<span class="playlist-tile-name">{playlist.name}</span>
 		<span class="playlist-tile-meta">

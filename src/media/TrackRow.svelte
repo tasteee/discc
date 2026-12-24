@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { buildPageHref } from '../routing/page-href'
 	import type { Snippet } from 'svelte'
 	import { formatDuration } from '../parts/format-media'
 	import Icon from '../parts/Icon.svelte'
@@ -27,7 +28,7 @@
 	</button>
 	<div class="track-info">
 		{#if track.href}
-			<a class="media-title" href={track.href}>{track.title}</a>
+			<a class="media-title" href={buildPageHref(track.href)}>{track.title}</a>
 		{:else}
 			<span class="media-title">{track.title}</span>
 		{/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { buildPageHref } from '../routing/page-href'
 	import ShareField from '../parts/ShareField.svelte'
 	import NowPlaying from '../media/NowPlaying.svelte'
 	import { getTrackPage } from '../data/catalog'
@@ -29,7 +30,7 @@
 	// What an artist pastes into their own site.
 	const buildEmbedCode = (page: TrackPageT) => {
 		const embedPath = buildEmbedTrackPath(page.artist.slug, page.track.slug)
-		const embedUrl = `${window.location.origin}${embedPath}`
+		const embedUrl = new URL(buildPageHref(embedPath), window.location.origin).href
 		const safeTitle = page.track.title.replace(/"/g, '&quot;')
 		return `<iframe src="${embedUrl}" width="100%" height="120" style="border:0;border-radius:12px" allow="autoplay" loading="lazy" title="${safeTitle}"></iframe>`
 	}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { buildPageHref } from '../routing/page-href'
 	import Icon from '../parts/Icon.svelte'
 	import PlayButton from './PlayButton.svelte'
 	import Scrubber from './Scrubber.svelte'
@@ -18,7 +19,7 @@
 	</z-image>
 	<div class="titles">
 		<h1>{track.title}</h1>
-		<a class="media-artist" href={artistHref}>{track.artist}</a>
+		<a class="media-artist" href={buildPageHref(artistHref)}>{track.artist}</a>
 	</div>
 	<Scrubber
 		value={isCurrent ? $player.currentTime : 0}
