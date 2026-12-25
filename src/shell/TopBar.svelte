@@ -18,7 +18,7 @@
 
 <header>
 	<div>
-		<a href={buildPageHref(homePath)}><span class="mark" aria-hidden="true"></span>tracks</a>
+		<a href={buildPageHref(homePath)}><span class="mark" aria-hidden="true"></span>discc</a>
 		<z-row gap="1" aligns-y="center">
 			<SettingsMenu />
 			{#if studio.artist}

@@ -19,7 +19,7 @@
 	const exampleHref = buildPageHref(buildArtistPath(demoArtists[0].slug))
 
 	$effect(() => {
-		document.title = 'tracks'
+		document.title = 'discc'
 	})
 </script>
 

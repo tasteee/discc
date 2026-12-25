@@ -1,6 +1,6 @@
-# tracks
+# discc
 
-A quiet place for your music at **tracks.ink**. The frontend is a Svelte 5 single-page app built with Vite and `@tasteee/zest@2.0.0-rc.2`. Cloudflare Pages serves the static build and runs the existing Worker for sign-in, uploads, streaming, and link previews.
+A quiet place for your music at **discc.app**. The frontend is a Svelte 5 single-page app built with Vite and `@tasteee/zest@2.0.0-rc.2`. Cloudflare Pages serves the static build and runs the existing Worker for sign-in, uploads, streaming, and link previews.
 
 ## Routes
 
@@ -40,15 +40,17 @@ The Wrangler config uses these bindings in both preview and production.
 
 | Binding | Existing resource |
 | --- | --- |
-| `DB` | D1 `femes-db` |
+| `DB` | D1 `discc-db`, found by its ID |
 | `MEDIA` | R2 `femes-media` |
 
-Set `RESEND_API_KEY` as a secret and `MAIL_FROM` to a verified Resend sender such as `tracks <hello@tracks.ink>` for both environments. The built-in Resend onboarding sender can send only to the account's own email address.
+The Pages project and the R2 bucket keep their original names. Cloudflare finds both by name, so changing either one here would disconnect the live site.
 
-On the Pages preview, verify that `/api/health` reports `database`, `media`, and `email` as `true`, and that the table list includes `artists`, `tracks`, and `playlists`. Check existing artist, track, playlist, and embed URLs. Because the preview uses the existing stores, sign in and test upload and playback with a designated test artist and test media. Then attach `tracks.ink` in Pages and repeat the checks on the custom domain. The old monorepo app stays deployed until the production checks pass.
+Set `RESEND_API_KEY` as a secret and `MAIL_FROM` to a verified Resend sender such as `discc <hello@discc.app>` for both environments. The built-in Resend onboarding sender can send only to the account's own email address.
+
+On the Pages preview, verify that `/api/health` reports `database`, `media`, and `email` as `true`, and that the table list includes `artists`, `tracks`, and `playlists`. Check existing artist, track, playlist, and embed URLs. Because the preview uses the existing stores, sign in and test upload and playback with a designated test artist and test media. Then attach `discc.app` in Pages and repeat the checks on the custom domain. The old monorepo app stays deployed until the production checks pass.
 
 ## GitHub Pages preview
 
 The GitHub Pages workflow builds and deploys a static preview on each push to `main`, including merges. It uses the demo catalog for the public pages. The Cloudflare Pages build provides live sign-in, uploads, and streaming.
 
-Run `npm run build:github-pages` to generate the preview in `dist-github-pages/`. Set `GITHUB_PAGES_BASE_PATH=/tracks` to match the project URL on GitHub Pages.
+Run `npm run build:github-pages` to generate the preview in `dist-github-pages/`. Set `GITHUB_PAGES_BASE_PATH` to `/` plus the repository name, to match the project URL on GitHub Pages.

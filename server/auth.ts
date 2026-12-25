@@ -7,7 +7,7 @@ import { readJson, respondError, respondJson } from './respond'
 
 const linkMinutes = 15
 const sessionDays = 30
-const sessionCookie = 'tracks_session'
+const sessionCookie = 'discc_session'
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const addMinutes = (minutes: number): string => new Date(Date.now() + minutes * 60_000).toISOString()
@@ -31,13 +31,13 @@ const buildCookie = (url: URL, value: string, maxAgeSeconds: number): string => 
 // ---------- sending the link ----------
 
 const buildEmailHtml = (link: string): string => {
-	return `<p>Here's your tracks sign-in link. It works once, for ${linkMinutes} minutes.</p><p><a href="${link}">Sign in to tracks</a></p><p>If you didn't ask for this, ignore it.</p>`
+	return `<p>Here's your discc sign-in link. It works once, for ${linkMinutes} minutes.</p><p><a href="${link}">Sign in to discc</a></p><p>If you didn't ask for this, ignore it.</p>`
 }
 
 const sendLinkEmail = async (env: EnvT, email: string, link: string): Promise<boolean> => {
 	const canSend = Boolean(env.RESEND_API_KEY) && Boolean(env.MAIL_FROM)
 	if (!canSend) return false
-	const body = { from: env.MAIL_FROM, to: [email], subject: 'Your tracks sign-in link', html: buildEmailHtml(link) }
+	const body = { from: env.MAIL_FROM, to: [email], subject: 'Your discc sign-in link', html: buildEmailHtml(link) }
 
 	const response = await fetch('https://api.resend.com/emails', {
 		method: 'POST',
@@ -45,7 +45,7 @@ const sendLinkEmail = async (env: EnvT, email: string, link: string): Promise<bo
 		body: JSON.stringify(body)
 	})
 
-	if (!response.ok) console.error('tracks: sign-in email failed', response.status, await response.text())
+	if (!response.ok) console.error('discc: sign-in email failed', response.status, await response.text())
 	return response.ok
 }
 
@@ -124,7 +124,7 @@ export const getSessionEmail = async (request: Request, env: EnvT): Promise<stri
 	return row?.email
 }
 
-// Writes must come from tracks itself. With SameSite
+// Writes must come from discc itself. With SameSite
 // cookies this closes cross-site request forgery.
 export const checkIsSameOrigin = (request: Request): boolean => {
 	const origin = request.headers.get('origin')

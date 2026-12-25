@@ -26,7 +26,7 @@ export type StudioErrorT = Error & {
 }
 
 const createStudioError = (reason: string, status: number): StudioErrorT => {
-	const error = new Error(`tracks: ${reason} (${status})`) as StudioErrorT
+	const error = new Error(`discc: ${reason} (${status})`) as StudioErrorT
 	error.reason = reason
 	error.status = status
 	return error

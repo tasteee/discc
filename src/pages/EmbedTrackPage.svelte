@@ -14,7 +14,7 @@
 	}
 
 	// The player other sites put in an iframe. One track,
-	// its art, play, and seek. Everything else opens tracks.
+	// its art, play, and seek. Everything else opens discc.
 	const props: EmbedTrackPagePropsT = $props()
 	const pageRequest = $derived(getTrackPage(props.artistSlug, props.trackSlug))
 
@@ -32,7 +32,7 @@
 						<z-link href={buildTrackUrl(page)} target="_blank" tone="primary">{page.track.title}</z-link>
 						<z-text tag="span" size="sm" color="muted">{page.artist.name}</z-text>
 					</z-column>
-					<z-link href={buildTrackUrl(page)} target="_blank" size="sm" tone="primary">tracks</z-link>
+					<z-link href={buildTrackUrl(page)} target="_blank" size="sm" tone="primary">discc</z-link>
 				</z-row>
 				<z-row gap="3" aligns-y="center">
 					<PlayButton track={page.track} />

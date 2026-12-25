@@ -7,7 +7,7 @@ DEV_SHOW_LINKS = "false"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "femes-db"
+database_name = "discc-db"
 database_id = "dab1e862-38d9-4037-918d-eb3580bf44fe"
 migrations_dir = "migrations"
 
@@ -17,7 +17,7 @@ bucket_name = "femes-media"
 
 [[env.preview.d1_databases]]
 binding = "DB"
-database_name = "femes-db"
+database_name = "discc-db"
 database_id = "dab1e862-38d9-4037-918d-eb3580bf44fe"
 migrations_dir = "migrations"
 

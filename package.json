@@ -1,5 +1,5 @@
 {
-	"name": "tracks",
+	"name": "discc",
 	"private": true,
 	"type": "module",
 	"scripts": {
@@ -9,9 +9,9 @@
 		"typecheck": "svelte-check --tsconfig ./tsconfig.json && tsc -p server/tsconfig.json",
 		"build:server": "esbuild server/worker.ts --bundle --format=esm --platform=neutral --target=es2022 --outfile=dist/_worker.js --loader:.sql=text",
 		"preview": "wrangler pages dev dist --port 5201",
-		"db:migrate:local": "wrangler d1 migrations apply femes-db --local",
-		"db:migrate:remote": "wrangler d1 migrations apply femes-db --remote",
-		"deploy": "wrangler pages deploy dist --project-name tracks"
+		"db:migrate:local": "wrangler d1 migrations apply discc-db --local",
+		"db:migrate:remote": "wrangler d1 migrations apply discc-db --remote",
+		"deploy": "wrangler pages deploy dist"
 	},
 	"dependencies": {
 		"@breezystack/lamejs": "1.2.7",

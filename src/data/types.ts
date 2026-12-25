@@ -15,7 +15,7 @@ export type ArtistT = {
 	links: SocialLinkT[]
 }
 
-// A track as tracks stores it. Its first fields are the
+// A track as discc stores it. Its first fields are the
 // player's TrackT, so it plays as is. Spelled out here so
 // the server needs no browser code to read it.
 export type CatalogTrackT = {

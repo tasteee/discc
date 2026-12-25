@@ -9,7 +9,7 @@ import { respondError, respondJson, respondMissing } from './respond'
 import * as studio from './studio'
 import { handleCompleteUpload, handleStartUpload, handleUploadFile, handleUploadPart } from './uploads'
 
-// The whole tracks server. Pages runs it for every
+// The whole discc server. Pages runs it for every
 // request: the API, media, then the app's files, with
 // every other path falling back to the app.
 
@@ -135,7 +135,7 @@ const handleApi = async (request: Request, env: EnvT, segments: string[]): Promi
 	if (isHomeArtists) return handleHomeArtists(env)
 	const isHealth = area === 'health'
 	if (isHealth) return handleHealth(env)
-	// Only tracks pages and embeds report plays.
+	// Only discc pages and embeds report plays.
 	const isPlay = area === 'plays' && method === 'POST' && checkIsSameOrigin(request)
 	if (isPlay) return social.handleRecordPlay(request, env)
 
@@ -186,7 +186,7 @@ export default {
 		try {
 			return await handleRequest(request, env)
 		} catch (requestError) {
-			console.error('tracks: request failed', requestError)
+			console.error('discc: request failed', requestError)
 			return new Response('Something went wrong', { status: 500 })
 		}
 	}

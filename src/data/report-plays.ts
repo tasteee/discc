@@ -21,7 +21,7 @@ const sendPlay = async (trackId: string) => {
 		await fetch('/api/plays', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true })
 	} catch (playError) {
 		// A missed count is fine. Listening never breaks.
-		console.warn('tracks: play not counted', playError)
+		console.warn('discc: play not counted', playError)
 	}
 }
 

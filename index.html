@@ -4,7 +4,7 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="color-scheme" content="light dark" />
-		<title>tracks</title>
+		<title>discc</title>
 		<meta name="description" content="A quiet place for your music." />
 		<script>
 			// Picks the theme before the first paint so nothing
@@ -12,7 +12,7 @@
 			const isDeviceDark = window.matchMedia('(prefers-color-scheme: dark)').matches
 			let savedTheme = null
 			try {
-				savedTheme = localStorage.getItem('tracks-theme')
+				savedTheme = localStorage.getItem('discc-theme')
 			} catch {}
 			document.documentElement.dataset.theme = savedTheme ?? (isDeviceDark ? 'dark' : 'light')
 		</script>

@@ -11,6 +11,6 @@
 <Page title="Nothing here">
 	<z-empty-state heading="Nothing here" description="This link may be old, or the music was made private.">
 		<Icon slot="icon" name="music-notes" />
-		<z-button kind="soft" onclick={handleHome}>Go to tracks</z-button>
+		<z-button kind="soft" onclick={handleHome}>Go to discc</z-button>
 	</z-empty-state>
 </Page>
