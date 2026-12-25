@@ -2,7 +2,7 @@ import type { ArtistT, CatalogTrackT, PlaylistT } from './types'
 
 // Sample page metadata for the visual demo. Use the local Pages preview to upload and play audio.
 
-const buildArtworkUrl = (seed: string): string => `https://picsum.photos/seed/femes-${seed}/800/800`
+const buildArtworkUrl = (seed: string): string => `https://picsum.photos/seed/discc-${seed}/800/800`
 
 export const demoArtists: ArtistT[] = [
 	{
@@ -11,7 +11,7 @@ export const demoArtists: ArtistT[] = [
 		name: 'tasteink',
 		bio: "Dark pop from Texas. Songs about the things we don't say out loud.",
 		avatarUrl: buildArtworkUrl('avatar'),
-		headerUrl: 'https://picsum.photos/seed/femes-header/1600/400',
+		headerUrl: 'https://picsum.photos/seed/discc-header/1600/400',
 		links: [
 			{ label: 'Instagram', url: 'https://instagram.com/' },
 			{ label: 'TikTok', url: 'https://tiktok.com/' }

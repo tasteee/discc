@@ -32,7 +32,7 @@
 	}
 
 	const failureMessage = $derived(failureMessages[failureReason] ?? 'Something went wrong. Try again.')
-	const formHeading = $derived(props.mode === 'join' ? 'Join tracks' : 'Log in')
+	const formHeading = $derived(props.mode === 'join' ? 'Join discc' : 'Log in')
 	const heading = $derived(isSent ? 'Check your inbox' : formHeading)
 
 	const description = $derived.by(() => {

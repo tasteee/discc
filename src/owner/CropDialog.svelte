@@ -58,7 +58,7 @@
 			const cropped = new File([blob], buildCroppedName(file.name), { type: 'image/jpeg' })
 			props.onDone(cropped)
 		} catch (cropError) {
-			console.error('tracks: crop failed', cropError)
+			console.error('discc: crop failed', cropError)
 			failure = "Couldn't crop this image. Try another file."
 		} finally {
 			isSaving = false

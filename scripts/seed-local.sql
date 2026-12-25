@@ -1,4 +1,4 @@
--- Demo rows for local runs: wrangler d1 execute femes-db --local --file scripts/seed-local.sql
+-- Demo rows for local runs: wrangler d1 execute discc-db --local --file scripts/seed-local.sql
 INSERT INTO artists (id, slug, name, bio, email, links_json)
 VALUES ('artist-tasteink', 'tasteink', 'tasteink', 'Dark pop from Texas. Songs about the things we don''t say out loud.', 'demo@example.com', '[{"label":"Instagram","url":"https://instagram.com/"}]');
 

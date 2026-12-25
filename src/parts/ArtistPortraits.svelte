@@ -26,7 +26,7 @@
 		const request = new AbortController()
 		getHomeArtists(request.signal).then(
 			(entries) => { if (!request.signal.aborted) artists = entries },
-			(error) => { if (!request.signal.aborted) console.warn('tracks: homepage artists unavailable', error) }
+			(error) => { if (!request.signal.aborted) console.warn('discc: homepage artists unavailable', error) }
 		)
 		return () => request.abort()
 	})
@@ -35,7 +35,7 @@
 <div
 	class="artist-portraits"
 	role={artists.length ? 'group' : undefined}
-	aria-label={artists.length ? 'Listen to artists on Tracks' : undefined}
+	aria-label={artists.length ? 'Listen to artists on discc' : undefined}
 	aria-hidden={artists.length === 0}
 	style:--portraits-image={`url("${artistPortraits}")`}
 >

@@ -1,4 +1,4 @@
--- tracks: artists, tracks, playlists.
+-- discc: artists, tracks, playlists.
 -- File bytes live in R2. These rows hold their keys.
 
 CREATE TABLE artists (

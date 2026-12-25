@@ -7,7 +7,7 @@ export type ThemeT = 'light' | 'dark'
 export type ThemeChoiceT = ThemeT | 'device'
 
 // index.html reads this too, before the first paint.
-const storageKey = 'tracks-theme'
+const storageKey = 'discc-theme'
 const darkQuery = new MediaQuery('prefers-color-scheme: dark')
 
 // Storage can be blocked, as in a private window.

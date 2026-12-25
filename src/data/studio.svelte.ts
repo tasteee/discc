@@ -68,7 +68,7 @@ export const loadStudio = async () => {
 		const data = await api.getStudio()
 		applyData(data)
 	} catch (loadError) {
-		console.error('tracks: studio failed to load', loadError)
+		console.error('discc: studio failed to load', loadError)
 		studio.status = 'failed'
 	}
 }

@@ -53,7 +53,7 @@ const parseLinks = (linksJson: string): SocialLinkT[] => {
 		if (!isList) return []
 		return parsed as SocialLinkT[]
 	} catch (parseError) {
-		console.warn('tracks: bad links_json', parseError)
+		console.warn('discc: bad links_json', parseError)
 		return []
 	}
 }

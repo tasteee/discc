@@ -14,7 +14,7 @@
 	const gutter = $derived(viewport.isCompact ? '4' : '8')
 
 	$effect(() => {
-		document.title = props.title === '' ? 'tracks' : `${props.title} · tracks`
+		document.title = props.title === '' ? 'discc' : `${props.title} · discc`
 	})
 </script>
 

@@ -197,7 +197,7 @@ const createPlayer = () => {
 			// The newer call decides the state.
 			const wasInterrupted = playError instanceof DOMException && playError.name === 'AbortError'
 			if (wasInterrupted) return
-			console.warn('tracks: play failed', playError)
+			console.warn('discc: play failed', playError)
 			setState({ isPlaying: false, isLoading: false })
 		}
 	}
