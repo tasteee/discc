@@ -20,7 +20,7 @@
 	]
 
 	let artists = $state<HomeArtistT[]>([])
-	const playingId = $derived($player.isPlaying ? $player.track?.id : undefined)
+	const playingId = $derived(($player.isPlaying || $player.isLoading) ? $player.track?.id : undefined)
 
 	$effect(() => {
 		const request = new AbortController()
@@ -114,7 +114,7 @@
 		width: 100%;
 		padding: 0;
 		border: 0;
-		border-radius: clamp(0.375rem, 1.1vw, 0.875rem);
+		border-radius: var(--artist-photo-radius);
 		background: none;
 		color: white;
 		cursor: pointer;
@@ -125,7 +125,7 @@
 		display: block;
 		position: relative;
 		aspect-ratio: 1;
-		border-radius: clamp(0.375rem, 1.1vw, 0.875rem);
+		border-radius: var(--artist-photo-radius);
 		overflow: hidden;
 		background: var(--surface-subtle) var(--portraits-image) var(--position) / 400% 200% no-repeat;
 		box-shadow: 0 9px 20px -8px rgb(25 26 21 / 37%), 0 2px 7px -3px rgb(25 26 21 / 22%);

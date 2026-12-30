@@ -22,7 +22,7 @@
 	meets the page's edge. -->
 <z-menu align="end" onselect={handleSelect}>
 	<z-button slot="trigger" kind="ghost" is-icon aria-label="Account">
-		<z-avatar size="sm" name={props.artist.name} src={props.artist.avatarUrl}></z-avatar>
+		<z-avatar is-square size="sm" name={props.artist.name} src={props.artist.avatarUrl}></z-avatar>
 	</z-button>
 	<z-menu-label>{studio.email}</z-menu-label>
 	<z-menu-item value="page">Your page</z-menu-item>

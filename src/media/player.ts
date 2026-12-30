@@ -32,6 +32,24 @@ export type PlayerStateT = {
 export type PlayerListenerT = (state: PlayerStateT) => void
 
 const restartThresholdSeconds = 3
+const retryDelayMs = 3000
+const stallMs = 4000
+const loadingLimitMs = 20000
+
+// A failed initial HTTP request can look exactly like an unsupported
+// file (code 4). Probe one byte of our range-enabled stream only then.
+const checkSource = async (src: string, signal: AbortSignal) => {
+	try {
+		const response = await fetch(src, { headers: { Range: 'bytes=0-0' }, cache: 'no-store', signal })
+		void response.body?.cancel()
+		if (response.ok) return 'reachable'
+		const status = response.status
+		if (status === 408 || status === 429 || status >= 500) return 'temporary'
+		return 'unavailable'
+	} catch {
+		return 'temporary'
+	}
+}
 
 const initialState: PlayerStateT = {
 	track: undefined,
@@ -104,23 +122,112 @@ const createPlayer = () => {
 
 	const stopTicking = () => cancelAnimationFrame(frameId)
 
+	// One deadline per uninterrupted wait, including all its retries.
+	// Invalidate outstanding play promises and probes on a new intent.
+	let attempt = 0
+	let retryTimer: ReturnType<typeof setTimeout> | undefined
+	let deadline: ReturnType<typeof setTimeout> | undefined
+	let probe: AbortController | undefined
+	let needsReload = false
+	let retriedReachableSource = false
+
+	const clearWait = () => {
+		clearTimeout(retryTimer)
+		clearTimeout(deadline)
+		deadline = undefined
+		probe?.abort()
+		probe = undefined
+		retriedReachableSource = false
+	}
+
+	const pause = () => {
+		attempt++
+		clearWait()
+		stopTicking()
+		audio?.pause()
+		setState({ isPlaying: false, isLoading: false })
+	}
+
+	const fail = (error: string) => {
+		needsReload = true
+		pause()
+		setState({ error })
+	}
+
+	const watchForStall = () => {
+		clearTimeout(retryTimer)
+		retryTimer = setTimeout(reload, stallMs)
+	}
+
+	const waitForPlayback = () => {
+		if (deadline !== undefined) return
+		stopTicking()
+		setState({ isPlaying: false, isLoading: true, error: '' })
+		deadline = setTimeout(() => fail('Load timed out. Try again.'), loadingLimitMs)
+		// This also covers a play() that never settles, or a mid-song
+		// "waiting" event without a subsequent error or playing event.
+		watchForStall()
+	}
+
+	const handleFailure = async (reason?: unknown) => {
+		if (!audio || !state.track || needsReload || !(state.isLoading || state.isPlaying)) return
+		const code = audio.error?.code
+		const name = reason instanceof Error ? reason.name : ''
+		// One failure can fire both an error event and a play rejection.
+		const failedAttempt = ++attempt
+		needsReload = true
+		if (code === 1 || (!code && name === 'AbortError')) return pause()
+		console.warn('discc: playback failed', { trackId: state.track.id, code, name })
+		if (name === 'NotAllowedError') return fail('Playback blocked. Press play.')
+		if (code === 3) return fail('Couldn’t decode this audio file.')
+		waitForPlayback()
+		clearTimeout(retryTimer)
+		// A slow probe must not delay the next attempt.
+		retryTimer = setTimeout(reload, retryDelayMs)
+		if (code === 4 || name === 'NotSupportedError') {
+			probe = new AbortController()
+			const result = await checkSource(state.track.src, probe.signal)
+			if (attempt !== failedAttempt) return
+			if (result === 'unavailable') return fail('This track is unavailable.')
+			// The server may have recovered between play and the probe.
+			if (result === 'reachable' && retriedReachableSource) return fail('Unsupported audio file.')
+			retriedReachableSource = result === 'reachable'
+		}
+	}
+
+	const reload = () => {
+		if (!audio || !state.track) return
+		attempt++
+		probe?.abort()
+		probe = undefined
+		needsReload = false
+		audio.src = state.track.src
+		audio.load()
+		if (state.currentTime > 0) audio.currentTime = state.currentTime
+		setState({ buffered: 0 })
+		watchForStall()
+		return requestPlay(audio)
+	}
+
+	const requestPlay = async (element: HTMLAudioElement) => {
+		const id = ++attempt
+		try {
+			await element.play()
+		} catch (error) {
+			if (id === attempt) await handleFailure(error)
+		}
+	}
+
 	const handleEnded = () => {
+		clearWait()
+		stopTicking()
 		const isRepeatOne = state.repeat === 'one'
 		if (isRepeatOne) return restartTrack()
 		const isLast = state.index >= state.queue.length - 1
 		const shouldWrap = isLast && state.repeat === 'all'
 		if (shouldWrap) return playAt(0)
-		if (isLast) return setState({ isPlaying: false })
+		if (isLast) return setState({ isPlaying: false, isLoading: false, currentTime: state.duration })
 		playAt(state.index + 1)
-	}
-
-	// Stopping unloads the element on purpose. With no
-	// track there is nothing to report.
-	const handleError = () => {
-		const hasTrack = state.track !== undefined
-		if (!hasTrack) return
-		stopTicking()
-		setState({ isPlaying: false, isLoading: false, error: 'This track could not be played.' })
 	}
 
 	// The element is made on first use, so importing
@@ -129,20 +236,31 @@ const createPlayer = () => {
 		if (audio) return audio
 		const element = new Audio()
 		element.preload = 'metadata'
-		element.addEventListener('playing', () => setState({ isPlaying: true, isLoading: false }))
-		element.addEventListener('play', startTicking)
-		element.addEventListener('pause', () => {
-			stopTicking()
-			setState({ isPlaying: false })
+		element.addEventListener('playing', () => {
+			if (element.paused || needsReload || !state.track) return
+			clearWait()
+			setState({ isPlaying: true, isLoading: false, error: '' })
+			startTicking()
 		})
-		element.addEventListener('waiting', () => setState({ isLoading: true }))
-		element.addEventListener('canplay', () => setState({ isLoading: false }))
+		element.addEventListener('pause', () => {
+			if (element.paused && !element.error && !needsReload && (state.isPlaying || state.isLoading)) pause()
+		})
+		element.addEventListener('waiting', () => {
+			if (!element.paused && state.isPlaying) waitForPlayback()
+		})
 		element.addEventListener('loadedmetadata', () => readTimes(element))
-		element.addEventListener('progress', () => setState({ buffered: getBufferedEnd(element) }))
+		element.addEventListener('progress', () => {
+			const buffered = getBufferedEnd(element)
+			// Give slow connections time while bytes are still arriving.
+			if (state.isLoading && !needsReload && buffered > state.buffered) watchForStall()
+			setState({ buffered })
+		})
 		element.addEventListener('seeked', () => readTimes(element))
 		element.addEventListener('volumechange', () => setState({ volume: element.volume, isMuted: element.muted }))
 		element.addEventListener('ended', handleEnded)
-		element.addEventListener('error', handleError)
+		element.addEventListener('error', () => {
+			if (element.error) void handleFailure()
+		})
 		audio = element
 		return element
 	}
@@ -178,54 +296,49 @@ const createPlayer = () => {
 	const playAt = (index: number) => {
 		const track = state.queue[index]
 		if (!track) return
-		const element = getAudio()
-		element.src = track.src
-		setState({ track, index, currentTime: 0, buffered: 0, duration: track.duration ?? 0, isLoading: true, error: '' })
+		clearWait()
+		needsReload = true
+		setState({ track, index, currentTime: 0, buffered: 0, duration: track.duration ?? 0, isPlaying: false, isLoading: false, error: '' })
 		updateMediaSession()
+		if (!track.src) {
+			fail('Audio unavailable.')
+			audio?.removeAttribute('src')
+			audio?.load()
+			return
+		}
 		play()
 	}
 
-	const play = async () => {
-		const hasTrack = state.track !== undefined
-		if (!hasTrack) return
+	const play = () => {
+		if (!state.track?.src || state.isPlaying || state.isLoading) return
 		const element = getAudio()
-
-		try {
-			await element.play()
-		} catch (playError) {
-			// A newer play or pause interrupted this one.
-			// The newer call decides the state.
-			const wasInterrupted = playError instanceof DOMException && playError.name === 'AbortError'
-			if (wasInterrupted) return
-			console.warn('discc: play failed', playError)
-			setState({ isPlaying: false, isLoading: false })
-		}
+		waitForPlayback()
+		if (needsReload || element.error) return reload()
+		return requestPlay(element)
 	}
-
-	const pause = () => audio?.pause()
 
 	// Ends listening altogether: the track unloads and the
 	// queue clears, so every player view goes empty.
 	const stop = () => {
+		pause()
 		const element = audio
 		if (element) {
-			element.pause()
 			element.removeAttribute('src')
 			element.load()
 		}
 
-		stopTicking()
 		setState({ ...initialState, volume: state.volume, isMuted: state.isMuted, repeat: state.repeat })
 		const hasMediaSession = 'mediaSession' in navigator
 		if (hasMediaSession) navigator.mediaSession.metadata = null
 	}
 
 	const toggle = () => {
-		if (state.isPlaying) return pause()
+		if (state.isPlaying || state.isLoading) return pause()
 		play()
 	}
 
 	const restartTrack = () => {
+		if (state.isLoading || audio?.ended) pause()
 		seek(0)
 		play()
 	}
@@ -254,7 +367,7 @@ const createPlayer = () => {
 		const hasDuration = duration > 0
 		const upperBound = hasDuration ? duration : seconds
 		const clampedSeconds = Math.max(0, Math.min(upperBound, seconds))
-		element.currentTime = clampedSeconds
+		if (!needsReload && !element.error) element.currentTime = clampedSeconds
 		setState({ currentTime: clampedSeconds })
 	}
 
@@ -262,8 +375,8 @@ const createPlayer = () => {
 	// track that is already loaded just toggles it.
 	const playQueue = (queue: TrackT[], startIndex: number) => {
 		const startTrack = queue[startIndex]
-		if (!startTrack?.src) return
-		if (state.track?.id === startTrack.id) {
+		if (!startTrack) return
+		if (state.track?.id === startTrack.id && state.track.src === startTrack.src) {
 			setState({ queue, index: startIndex })
 			return toggle()
 		}
@@ -332,6 +445,7 @@ const createPlayer = () => {
 		pause,
 		stop,
 		toggle,
+		restartTrack,
 		next,
 		previous,
 		seek,

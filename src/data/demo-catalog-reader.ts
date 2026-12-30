@@ -1,10 +1,9 @@
 import { demoArtists, demoPlaylists, demoTracks } from './demo-catalog'
+import { pickMoreTracks } from './more-tracks'
 import type { ArtistPageT, CatalogTrackT, PlaylistPageT, TrackPageT } from './types'
 
 // Answers from the demo catalog, shaped exactly like
 // the API's, for working on pages with no backend.
-
-const moreTracksCount = 3
 
 const findArtist = (artistSlug: string) => demoArtists.find((artist) => artist.slug === artistSlug)
 
@@ -33,8 +32,7 @@ export const getTrackPage = async (artistSlug: string, trackSlug: string): Promi
 	const track = artistTracks.find((entry) => entry.slug === trackSlug)
 	const isVisible = track !== undefined && checkIsReachable(track)
 	if (!isVisible) return undefined
-	const otherTracks = artistTracks.filter((entry) => entry.id !== track.id && checkIsListed(entry))
-	const moreTracks = otherTracks.slice(0, moreTracksCount)
+	const moreTracks = pickMoreTracks(artistTracks, track)
 	return { artist, track, moreTracks }
 }
 

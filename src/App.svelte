@@ -56,3 +56,14 @@
 {/if}
 
 <z-toaster position="top-center" max-visible={3}></z-toaster>
+
+<style>
+	:global(:root) {
+		/* Match the artist header's 10px Zest corners at 176px, at every scale. */
+		--artist-photo-radius: calc(100% * 10 / 176);
+	}
+
+	:global(z-avatar[is-square]) {
+		--z-avatar-radius: var(--artist-photo-radius);
+	}
+</style>

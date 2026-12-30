@@ -3,13 +3,15 @@
 	import { player } from '../media/player'
 	import PlayerBar from '../media/PlayerBar.svelte'
 	import SignInDialog from '../parts/SignInDialog.svelte'
+	import { router } from '../routing/router.svelte'
 	import { setPageScroller } from './page-scroll'
 	import TopBar from './TopBar.svelte'
 
 	// The top bar stays put, the page scrolls under it, and
 	// the player floats over the end while a track is loaded.
 	const props: { children: Snippet } = $props()
-	const hasPlayer = $derived($player.track !== undefined)
+	const isTrack = $derived(router.route.kind === 'track')
+	const hasPlayer = $derived(!isTrack && $player.track !== undefined)
 	let scroller = $state<HTMLElement>()
 	let isLogInOpen = $state(false)
 
@@ -22,13 +24,16 @@
 	})
 </script>
 
-<div>
-	<TopBar onLogIn={openLogIn} />
+<div class={{ immersive: isTrack }}>
+	{#if !isTrack}<TopBar onLogIn={openLogIn} />{/if}
 	<z-scroll-area bind:this={scroller}>
-		<main class={{ 'has-player': hasPlayer }}>{@render props.children()}</main>
+		<main class={{ 'has-player': hasPlayer }}>
+			{#if isTrack}<TopBar onLogIn={openLogIn} />{/if}
+			{@render props.children()}
+		</main>
 	</z-scroll-area>
 </div>
-<PlayerBar />
+{#if !isTrack}<PlayerBar />{/if}
 <SignInDialog mode="login" isOpen={isLogInOpen} onClose={closeLogIn} />
 
 <style>
@@ -44,5 +49,13 @@
 	/* Room to scroll the last row out from under the player. */
 	.has-player {
 		padding-bottom: 5rem;
+	}
+
+	.immersive {
+		grid-template-rows: minmax(0, 1fr);
+	}
+
+	.immersive main {
+		position: relative;
 	}
 </style>

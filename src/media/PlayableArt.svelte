@@ -19,7 +19,7 @@
 	// Touch has no hover, so there the picture stays clean.
 	const props: PlayableArtPropsT = $props()
 	const isCurrent = $derived($player.track?.id === props.track.id)
-	const isPlaying = $derived(isCurrent && $player.isPlaying)
+	const isPlaying = $derived(isCurrent && ($player.isPlaying || $player.isLoading))
 	const isLoading = $derived(isCurrent && $player.isLoading && !$player.error)
 	const canPlay = $derived(props.track.src !== '')
 	const label = $derived(`${isPlaying ? 'Pause' : 'Play'} ${props.track.title}`)
@@ -32,7 +32,7 @@
 {/snippet}
 
 {#if canPlay}
-	<button type="button" class={{ 'is-active': isPlaying || isLoading, 'is-large': props.isLarge }} aria-label={label} onclick={handleClick}>
+	<button type="button" class={{ 'is-active': isPlaying, 'is-large': props.isLarge }} aria-label={label} onclick={handleClick}>
 		{@render art()}
 		<span class="scrim">
 			<span class="at-rest">

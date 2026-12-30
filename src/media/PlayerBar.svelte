@@ -13,8 +13,8 @@
 	// A phone gets a slim one that opens the full player. It
 	// wears the opposite theme, so it never blends in.
 	const track = $derived($player.track)
-	const label = $derived($player.isPlaying ? 'Pause' : 'Play')
-	const icon = $derived($player.isPlaying ? 'pause' : 'play')
+	const label = $derived(($player.isPlaying || $player.isLoading) ? 'Pause' : 'Play')
+	const icon = $derived(($player.isPlaying || $player.isLoading) ? 'pause' : 'play')
 	const isSilent = $derived($player.isMuted || $player.volume === 0)
 	const volume = $derived(isSilent ? 0 : Math.round($player.volume * 100))
 	const volumeIcon = $derived(isSilent ? 'speaker-x' : volume < 50 ? 'speaker-low' : 'speaker-high')
@@ -28,7 +28,7 @@
 </script>
 
 {#snippet subtitle()}
-	<z-text tag="span" size="sm" color={$player.error ? 'danger' : 'muted'}>{$player.error || track?.artist}</z-text>
+	<z-text tag="span" size="sm" color={$player.error ? 'danger' : 'muted'}>{$player.error || ($player.isLoading ? 'Loading…' : track?.artist)}</z-text>
 {/snippet}
 
 {#if track}
@@ -42,7 +42,7 @@
 						{@render subtitle()}
 					</span>
 				</button>
-				<z-button is-icon aria-label={label} onclick={player.toggle}>
+				<z-button is-icon aria-label={label} is-disabled={!track.src} onclick={player.toggle}>
 					<Icon name={icon} />
 				</z-button>
 				<span class="progress" style:scale={`${progress} 1`} aria-hidden="true"></span>

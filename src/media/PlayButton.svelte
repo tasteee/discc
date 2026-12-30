@@ -6,7 +6,7 @@
 	// Only for the embed, which is one track and nothing else.
 	// In the app, pressing a track plays it.
 	const props: { track: TrackT } = $props()
-	const isPlaying = $derived($player.track?.id === props.track.id && $player.isPlaying)
+	const isPlaying = $derived($player.track?.id === props.track.id && ($player.isPlaying || $player.isLoading))
 	const label = $derived(`${isPlaying ? 'Pause' : 'Play'} ${props.track.title}`)
 	const handleClick = () => player.playTrack(props.track)
 </script>

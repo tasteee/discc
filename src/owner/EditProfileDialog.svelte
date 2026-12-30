@@ -118,7 +118,7 @@
 <Dialog size="lg" isOpen={props.open} heading="Edit profile" onClose={props.onClose} {footer}>
 	<z-column gap="5">
 		<z-grid columns="1fr" small-columns="auto minmax(0, 1fr)" gap="5">
-			<z-column>
+			<z-column style:--z-image-radius="var(--artist-photo-radius)">
 				<CroppedImagePicker
 					label="Photo"
 					cropHeading="Crop photo"

@@ -11,7 +11,7 @@
 
 <nav aria-label="Breadcrumb">
 	<z-row gap="2" aligns-y="center">
-		<z-avatar size="xs" name={props.artist.name} src={props.artist.avatarUrl}></z-avatar>
+		<z-avatar is-square size="xs" name={props.artist.name} src={props.artist.avatarUrl} aria-hidden="true"></z-avatar>
 		<z-link href={artistHref} tone="primary" underline="hover">{props.artist.name}</z-link>
 		{#if props.isPlaylist}
 			<z-text tag="span" color="muted" aria-hidden="true">/</z-text>

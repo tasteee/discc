@@ -102,9 +102,9 @@ export const loadTrackPage = async (env: EnvT, artistSlug: string, trackSlug: st
 	}
 
 	const track = toTrack(row, artist)
-	const publicTracks = await listPublicTracks(env, artist)
-	const otherTracks = publicTracks.filter((entry) => entry.id !== track.id)
-	const moreTracks = otherTracks.slice(0, moreTracksCount)
+	const otherSql = "SELECT * FROM tracks WHERE artist_id = ? AND visibility = 'public' AND id != ? ORDER BY RANDOM() LIMIT ?"
+	const others = await env.DB.prepare(otherSql).bind(artist.id, track.id, moreTracksCount).all<TrackRowT>()
+	const moreTracks = others.results.map((entry) => toTrack(entry, artist))
 	return { kind: 'found', page: { artist, track, moreTracks } }
 }
 
