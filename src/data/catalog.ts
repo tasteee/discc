@@ -22,14 +22,17 @@ const checkIsMoved = (body: unknown): body is MovedT => {
 // page reloads under it, so this request never settles.
 const waitForever = <T>() => new Promise<T>(() => {})
 
-const fetchPage = async <T>(path: string): Promise<T | undefined> => {
+const requestPage = async <T>(path: string): Promise<T | MovedT | undefined> => {
 	const response = await fetch(path, { headers: { accept: 'application/json' } })
 	const isMissing = response.status === 404
 	if (isMissing) return undefined
 	if (!response.ok) throw new Error(`discc: ${path} answered ${response.status}`)
-	const body: unknown = await response.json()
-	const isMoved = checkIsMoved(body)
-	if (!isMoved) return body as T
+	return response.json()
+}
+
+const fetchPage = async <T>(path: string): Promise<T | undefined> => {
+	const body = await requestPage<T>(path)
+	if (!checkIsMoved(body)) return body
 	replacePath(body.movedTo)
 	return waitForever<T>()
 }
@@ -51,6 +54,14 @@ export const getArtistPage = (artistSlug: string): Promise<ArtistPageT | undefin
 export const getTrackPage = (artistSlug: string, trackSlug: string): Promise<TrackPageT | undefined> => {
 	if (isDemo) return demoReader.getTrackPage(artistSlug, trackSlug)
 	return trackLoad(fetchPage<TrackPageT>(`/api/artists/${encode(artistSlug)}/tracks/${encode(trackSlug)}`))
+}
+
+// Reads ahead without touching the address or holding up a
+// page change. A moved track waits for the real request.
+export const prefetchTrackPage = async (artistSlug: string, trackSlug: string): Promise<TrackPageT | undefined> => {
+	if (isDemo) return demoReader.getTrackPage(artistSlug, trackSlug)
+	const body = await requestPage<TrackPageT>(`/api/artists/${encode(artistSlug)}/tracks/${encode(trackSlug)}`)
+	return checkIsMoved(body) ? undefined : body
 }
 
 export const getPlaylistPage = (artistSlug: string, playlistSlug: string): Promise<PlaylistPageT | undefined> => {

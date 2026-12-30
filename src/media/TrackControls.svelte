@@ -1,24 +1,36 @@
 <script module lang="ts">
 	// Preserve the order across route changes even though each page
-	// gets a fresh random sample. Only manual skips change the URL.
+	// gets a fresh random sample.
 	let order: CatalogTrackT[] = []
 </script>
 
 <script lang="ts">
+	import { prepareTracks } from '../data/prepare-tracks'
 	import type { CatalogTrackT } from '../data/types'
 	import { formatDuration } from '../parts/format-media'
 	import { buildTrackShare, openShare } from '../share/share.svelte'
-	import { navigate } from '../routing/router.svelte'
+	import { replacePath } from '../routing/router.svelte'
 	import { buildTrackPath } from '../routing/routes'
+	import { untrack } from 'svelte'
 	import { player } from './player'
 
-	const props: { track: CatalogTrackT; moreTracks: CatalogTrackT[] } = $props()
+	type TrackControlsPropsT = {
+		track: CatalogTrackT
+		moreTracks: CatalogTrackT[]
+		// The player has moved on and the page is about to follow, so
+		// these already drive the new track.
+		isFollowing: boolean
+	}
+
+	const props: TrackControlsPropsT = $props()
 	const track = $derived(props.track)
-	const current = $derived($player.track?.id === track.id)
+	const current = $derived(props.isFollowing || $player.track?.id === track.id)
 	const active = $derived($player.isPlaying || $player.isLoading)
 	const pending = $derived(current && $player.isLoading)
-	const duration = $derived((current ? $player.duration : track.duration) || 0)
-	let startAt = $state(0)
+	const duration = $derived((current && !props.isFollowing ? $player.duration : track.duration) || 0)
+	// Where to start a track that isn't playing yet.
+	let picked = $state({ trackId: '', seconds: 0 })
+	const startAt = $derived(picked.trackId === track.id ? picked.seconds : 0)
 	const elapsed = $derived(current ? $player.currentTime : startAt)
 	const progress = $derived(duration ? Math.min(1, elapsed / duration) : 0)
 	const buffered = $derived(current && duration ? Math.min(1, $player.buffered / duration) : 0)
@@ -26,14 +38,16 @@
 
 	const seek = (seconds: number) => {
 		if (current) player.seek(seconds)
-		else startAt = seconds
+		else picked = { trackId: track.id, seconds }
 	}
 
 	const toggle = () => {
 		if (current) return player.toggle()
-		player.playTrack(track)
-		if (startAt) player.seek(startAt)
-		startAt = 0
+		const seconds = startAt
+		// Keeps the list going when this track is already in it.
+		player.playTrack(track, player.getState().queue)
+		if (seconds) player.seek(seconds)
+		picked = { trackId: '', seconds: 0 }
 	}
 
 	const songs = $derived.by(() => {
@@ -42,23 +56,55 @@
 		const list = order.map(item => item.id === track.id ? track : item)
 		return [...list, ...others.filter(item => !list.some(song => song.id === item.id))]
 	})
-	const index = $derived(songs.findIndex(item => item.id === track.id))
-	const previous = $derived(index > 0 && elapsed <= 3)
+	// A list playing from anywhere else keeps its own order. A track
+	// playing alone skips through the artist's other songs.
+	const isInList = $derived(current && $player.queue.length > 1)
+	const activeId = $derived(props.isFollowing ? $player.track?.id : track.id)
+	const index = $derived(isInList ? $player.index : songs.findIndex(item => item.id === activeId))
+	const list = $derived(isInList ? $player.queue : songs)
+	const isWrapping = $derived(isInList && $player.repeat === 'all')
+	const following = $derived(list[index + 1] ?? (isWrapping ? list[0] : undefined))
+	const preceding = $derived(index > 0 ? list[index - 1] : undefined)
+	const previous = $derived(preceding !== undefined && elapsed <= 3)
+
+	$effect(() => {
+		if (current) prepareTracks([following, preceding])
+	})
+
 	const skip = (offset: number) => {
 		const song = songs[index + offset]
 		if (!song) return
+		// The page follows the player, so Back still leaves the track page.
 		order = songs.filter(item => item.visibility === 'public')
 		if (!player.checkIsCurrent(song.id)) player.playTrack(song)
 		else player.play()
-		navigate(buildTrackPath(song.artistSlug, song.slug))
+		replacePath(buildTrackPath(song.artistSlug, song.slug))
 	}
 
+	const next = () => (isInList ? player.next() : skip(1))
+
 	const back = () => {
+		if (isInList) return player.previous()
 		if (previous) return skip(-1)
-		startAt = 0
+		picked = { trackId: '', seconds: 0 }
 		if (current) player.restartTrack()
-		else player.playTrack(track)
+		else player.playTrack(track, player.getState().queue)
 	}
+
+	// The bar runs back to the start on a new track. The rest of the
+	// time it tracks the music frame by frame, with no easing.
+	const rewindMs = 500
+	const playingId = $derived(current ? $player.track?.id : track.id)
+	let lastPlayingId = untrack(() => playingId)
+	let isRewinding = $state(false)
+
+	$effect.pre(() => {
+		if (playingId === lastPlayingId) return
+		lastPlayingId = playingId
+		isRewinding = true
+		const timer = setTimeout(() => (isRewinding = false), rewindMs)
+		return () => clearTimeout(timer)
+	})
 
 	const step = (event: KeyboardEvent) => {
 		if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return
@@ -68,7 +114,7 @@
 	}
 </script>
 
-<div class="timeline">
+<div class={['timeline', { rewinding: isRewinding }]} data-move>
 	<div class="rail">
 		<span style:scale={`${buffered} 1`}></span>
 		<span class="progress" style:scale={`${progress} 1`}></span>
@@ -86,7 +132,7 @@
 			onkeydown={step}
 		/>
 	</div>
-	<div class="times"><span>{formatDuration(elapsed)}</span><span>{formatDuration(duration)}</span></div>
+	<div class="times"><span>{formatDuration(elapsed)}</span><span data-swap={track.id}>{formatDuration(duration)}</span></div>
 </div>
 
 {#snippet skipIcon()}
@@ -97,10 +143,10 @@
 {/snippet}
 
 <div class="controls">
-	<button class="skip back" aria-label={previous ? 'Previous track' : 'Restart track'} disabled={!track.src} onclick={back}>
+	<button class="skip back" aria-label={previous ? 'Previous track' : 'Restart track'} disabled={!track.src} onclick={back} data-move>
 		{@render skipIcon()}
 	</button>
-	<button class={['play', { pending }]} aria-label={action} disabled={!track.src} onclick={toggle}>
+	<button class={['play', { pending }]} aria-label={action} disabled={!track.src} onclick={toggle} data-move>
 		<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor" stroke="none">
 			{#if action === 'Pause'}
 				<rect x="6" y="4" width="7" height="24" rx="2" />
@@ -110,11 +156,11 @@
 			{/if}
 		</svg>
 	</button>
-	<button class="skip" aria-label="Next track" disabled={!songs[index + 1]} onclick={() => skip(1)}>
+	<button class="skip" aria-label="Next track" disabled={!following} onclick={next} data-move>
 		{@render skipIcon()}
 	</button>
 	{#if track.visibility !== 'private'}
-		<button class="share" aria-label="Share" onclick={() => openShare(buildTrackShare(track))}>
+		<button class="share" aria-label="Share" onclick={() => openShare(buildTrackShare(track))} data-move>
 			<svg viewBox="0 0 24 24" aria-hidden="true">
 				<path d="M12 15V2.8M7.5 7.3 12 2.8l4.5 4.5M5 11H3.5v7.5A2.5 2.5 0 0 0 6 21h12a2.5 2.5 0 0 0 2.5-2.5V11H19" />
 			</svg>
@@ -124,9 +170,7 @@
 </div>
 <div class="status" role="status">
 	{#if current && (pending || $player.error)}
-		{pending ? 'Loading…' : $player.error}
-	{:else if !current && active && $player.track}
-		<button onclick={player.pause}>Pause “{$player.track.title}”</button>
+		{#if pending}<span class="loading">Loading…</span>{:else}{$player.error}{/if}
 	{:else if !track.src}
 		{import.meta.env.VITE_CATALOG === 'demo' ? 'Audio unavailable in this preview' : 'Audio unavailable'}
 	{:else if $player.isMuted || !$player.volume}
@@ -168,6 +212,9 @@
 		box-shadow: 0 1px 5px #0003;
 		transition: scale 150ms;
 	}
+
+	.rewinding .rail span { transition: scale 450ms cubic-bezier(0.3, 0, 0.1, 1); }
+	.rewinding i { transition: scale 150ms, left 450ms cubic-bezier(0.3, 0, 0.1, 1); }
 
 	input {
 		position: absolute;
@@ -256,7 +303,14 @@
 		border-radius: 50%;
 		border: 2px solid #fff4;
 		border-top-color: white;
-		animation: spin 1s linear infinite;
+		animation: spin 1s linear infinite, appear 200ms 350ms both;
+	}
+
+	/* Most tracks start at once. Only a real wait says so. */
+	.loading { animation: appear 200ms 350ms both; }
+
+	@keyframes appear {
+		from { opacity: 0; }
 	}
 
 	@keyframes spin {
@@ -339,7 +393,7 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		button, i { transition: none; }
-		.pending::after { animation: none; }
+		button, i, .rewinding i, .rewinding .rail span { transition: none; }
+		.pending::after { animation: appear 1ms 350ms both; }
 	}
 </style>
