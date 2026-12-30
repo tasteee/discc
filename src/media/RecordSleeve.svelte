@@ -1,26 +1,42 @@
 <script lang="ts">
+	import { cover as fadeOver, stayUnder } from '../views/track-change'
+
 	// The sleeve stays sharp over a full-bleed copy of the artwork.
 	// Two fixed highlights catch the grooves as the label turns beneath.
+	// The record itself stays put between tracks, only its pictures change.
 	const props: { artwork?: string; portrait: string; playing: boolean } = $props()
 	let failed = $state<string[]>([])
 	const cover = $derived([props.artwork, props.portrait].find(src => src && !failed.includes(src)))
+	// A new object for every change. Keyed by address alone, skipping
+	// there and back would revive the old layer underneath the newer one.
+	const picture = $derived({ src: cover })
 </script>
 
-{#if cover}
-	<img class="backdrop" src={cover} alt="" fetchpriority="high" />
-{/if}
-<div class={['record', { playing: props.playing }]} aria-hidden="true">
+{#key picture}
+	<div class="backdrop" in:fadeOver out:stayUnder>
+		{#if cover}<img src={cover} alt="" fetchpriority="high" decoding="sync" />{/if}
+	</div>
+{/key}
+<div class={['record', { playing: props.playing }]} aria-hidden="true" data-move>
 	<div class="vinyl">
 		<span class="label">
-			{#if cover}<img src={cover} alt="" />{/if}
+			{#key picture}
+				<span class="layer" in:fadeOver out:stayUnder>
+					{#if cover}<img src={cover} alt="" decoding="sync" />{/if}
+				</span>
+			{/key}
 		</span>
 	</div>
 	<div class="sleeve">
-		{#if cover}
-			<img src={cover} alt="" fetchpriority="high" onerror={(event) => failed.push(event.currentTarget.getAttribute('src') ?? '')} />
-		{:else}
-			<span>discc</span>
-		{/if}
+		{#key picture}
+			<div class="layer" in:fadeOver out:stayUnder>
+				{#if cover}
+					<img src={cover} alt="" fetchpriority="high" decoding="sync" onerror={(event) => failed.push(event.currentTarget.getAttribute('src') ?? '')} />
+				{:else}
+					<span>discc</span>
+				{/if}
+			</div>
+		{/key}
 	</div>
 </div>
 
@@ -38,6 +54,10 @@
 		width: 110%;
 		height: 110%;
 		z-index: -2;
+		background: var(--backdrop);
+	}
+
+	.backdrop img {
 		filter: blur(clamp(12px, 1.8vw, 32px)) saturate(1.25);
 	}
 
@@ -48,17 +68,25 @@
 		filter: drop-shadow(0 2rem 2rem #0005);
 	}
 
+	.layer {
+		position: absolute;
+		inset: 0;
+	}
+
 	.sleeve {
 		position: relative;
-		display: grid;
-		place-items: center;
 		height: 100%;
 		aspect-ratio: 1;
 		overflow: hidden;
-		background: radial-gradient(ellipse at 100% 0, #eac4bf, transparent 60%),
-			linear-gradient(45deg, #241436, #865685 45%, #e49084);
 		border-radius: 2.4%;
 		box-shadow: 1px 3px 4px #0006, 12px 0 24px #0008;
+	}
+
+	.sleeve .layer {
+		display: grid;
+		place-items: center;
+		background: radial-gradient(ellipse at 100% 0, #eac4bf, transparent 60%),
+			linear-gradient(45deg, #241436, #865685 45%, #e49084);
 	}
 
 	.sleeve span {
@@ -91,14 +119,16 @@
 	}
 
 	.label {
+		position: relative;
 		width: 37%;
 		aspect-ratio: 1;
 		overflow: hidden;
 		border-radius: 50%;
-		background: #c887a1;
 		box-shadow: 0 0 0 4px #08080a, 0 0 0 5px #ffffff24;
 		animation: turn 7s linear infinite paused;
 	}
+
+	.label .layer { background: #c887a1; }
 
 	.playing .label {
 		animation-play-state: running;

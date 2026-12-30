@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { tick, untrack } from 'svelte'
+	import { fade } from 'svelte/transition'
 	import type { ArtistT, CatalogTrackT } from '../data/types'
 	import { fitTitle } from './fit-title'
 	import { player } from '../media/player'
@@ -11,21 +13,42 @@
 	import VisibilityBadge from '../parts/VisibilityBadge.svelte'
 	import { buildPageHref } from '../routing/page-href'
 	import { buildArtistPath, buildTrackPath } from '../routing/routes'
+	import { captureChange, enter, getDuration } from './track-change'
 
 	type TrackViewPropsT = {
 		artist: ArtistT
 		track: CatalogTrackT
 		moreTracks: CatalogTrackT[]
 		isOwner?: boolean
+		// The player has moved on and this page is about to follow.
+		isFollowing?: boolean
+		hasPlayerBar?: boolean
 	}
 
 	const props: TrackViewPropsT = $props()
+	const isFollowing = $derived(props.isFollowing ?? false)
 	const track = $derived(props.track)
 	const artist = $derived(props.artist)
-	const playing = $derived($player.track?.id === track.id && $player.isPlaying)
+	const isCurrent = $derived(isFollowing || $player.track?.id === track.id)
+	// Loading counts, so the record keeps turning between tracks.
+	const playing = $derived(isCurrent && ($player.isPlaying || $player.isLoading))
 	const hasMore = $derived(props.moreTracks.length > 0)
 	const hasDetails = $derived(hasMore || track.description || track.genre)
+	// The other songs can turn up after the track itself.
+	const contentKey = $derived(`${track.id} ${hasMore}`)
+	const content = $derived({ key: contentKey })
 	let details = $state<HTMLElement>()
+	let page = $state<HTMLElement>()
+
+	// The page stays in place from one track to the next. This
+	// notes how it looks just before a change, then eases it over.
+	$effect.pre(() => {
+		void contentKey
+		const element = untrack(() => page)
+		if (!element) return
+		const playChange = captureChange(element)
+		void tick().then(playChange)
+	})
 
 	const showDetails = () => {
 		details?.focus({ preventScroll: true })
@@ -38,16 +61,14 @@
 	<title>{track.title} · {artist.name} · discc</title>
 </svelte:head>
 
-<article class="track-page" data-theme="dark">
+<article class={['track-page', { 'has-player-bar': props.hasPlayerBar }]} data-theme="dark" bind:this={page}>
 	<div class="hero">
 		<div class="stage">
-			{#key track.id}
-				<div class="artslot"><RecordSleeve artwork={track.artwork} portrait={artist.avatarUrl} {playing} /></div>
-			{/key}
-			<div class={["player", { shareable: track.visibility !== "private" }]}>
-				<h1 {@attach fitTitle} title={track.title}>{track.title}</h1>
-				<div class="byline">
-					<a class="artist" title={artist.name} href={buildPageHref(buildArtistPath(artist.slug))}>
+			<div class="artslot"><RecordSleeve artwork={track.artwork} portrait={artist.avatarUrl} {playing} /></div>
+			<div class={["player", { shareable: track.visibility !== "private" }]} data-swap-frame>
+				<h1 {@attach fitTitle} title={track.title} data-swap={track.id}>{track.title}</h1>
+				<div class="byline" data-move>
+					<a class="artist" data-swap={artist.id} title={artist.name} href={buildPageHref(buildArtistPath(artist.slug))}>
 						<z-avatar is-square size="md" name={artist.name} src={artist.avatarUrl} aria-hidden="true"></z-avatar>
 						<span>{artist.name}</span>
 					</a>
@@ -60,42 +81,42 @@
 				{#if track.visibility === 'private'}
 					<p>Only you can listen. Edit visibility to share this track.</p>
 				{/if}
-				{#key track.id}
-					<TrackControls {track} moreTracks={props.moreTracks} />
-				{/key}
+				<TrackControls {track} moreTracks={props.moreTracks} {isFollowing} />
 			</div>
 		</div>
 		{#if hasDetails}
-			<button class="down" aria-label={hasMore ? `More from ${artist.name}` : 'Track details'} onclick={showDetails}>
+			<button class="down" aria-label={hasMore ? `More from ${artist.name}` : 'Track details'} onclick={showDetails} transition:fade={{ duration: getDuration(250) }}>
 				<svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 					<path d="m5 9 7 7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 				</svg>
 			</button>
 		{/if}
 	</div>
-	{#if hasDetails}
-		<div class="details" bind:this={details} tabindex="-1">
-			{#if hasMore}
-				<h2>More from {artist.name}</h2>
-				<div class="releases">
-					{#each props.moreTracks as other (other.id)}
-						<a class="release" href={buildPageHref(buildTrackPath(other.artistSlug, other.slug))}>
-							<Artwork src={other.artwork} width="100%" radius="md" />
-							<span>{other.title}</span>
-							{#if other.duration}<small>{formatDuration(other.duration)}</small>{/if}
-						</a>
-					{/each}
-				</div>
-			{/if}
-			{#if track.genre || track.description}
-				<section>
-					<h2>About {track.title}</h2>
-					{#if track.description}<p>{track.description}</p>{/if}
-					{#if track.genre}<small>{track.genre}</small>{/if}
-				</section>
-			{/if}
-		</div>
-	{/if}
+	<div class="details" bind:this={details} tabindex="-1" data-resize>
+		{#key content}
+			<div class={['about', { filled: hasDetails }]} in:enter out:fade={{ duration: getDuration(180) }}>
+				{#if hasMore}
+					<h2>More from {artist.name}</h2>
+					<div class="releases">
+						{#each props.moreTracks as other (other.id)}
+							<a class="release" href={buildPageHref(buildTrackPath(other.artistSlug, other.slug))}>
+								<Artwork src={other.artwork} width="100%" radius="md" />
+								<span>{other.title}</span>
+								{#if other.duration}<small>{formatDuration(other.duration)}</small>{/if}
+							</a>
+						{/each}
+					</div>
+				{/if}
+				{#if track.genre || track.description}
+					<section>
+						<h2>About {track.title}</h2>
+						{#if track.description}<p>{track.description}</p>{/if}
+						{#if track.genre}<small>{track.genre}</small>{/if}
+					</section>
+				{/if}
+			</div>
+		{/key}
+	</div>
 </article>
 
 <style>
@@ -118,7 +139,8 @@
 		box-sizing: border-box;
 		padding: 6rem var(--gutter) calc(6rem + env(safe-area-inset-bottom));
 		overflow: hidden;
-		background: radial-gradient(ellipse at 25% 25%, #754965, #29232e 55%, var(--ink));
+		--backdrop: radial-gradient(ellipse at 25% 25%, #754965, #29232e 55%, var(--ink));
+		background: var(--backdrop);
 	}
 
 	.hero::before {
@@ -228,6 +250,14 @@
 		place-items: center;
 		color: inherit;
 		cursor: pointer;
+		transition: translate 250ms;
+	}
+
+	.has-player-bar .down { translate: -50% -4.5rem; }
+
+	/* No room for it between the controls and the bar. */
+	@media (max-height: 48rem) {
+		.has-player-bar .down { visibility: hidden; }
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -241,9 +271,19 @@
 	}
 
 	.details {
+		position: relative;
 		width: calc(100% - 2 * var(--gutter));
-		padding-block: clamp(2rem, 7vw, 6rem) calc(5rem + env(safe-area-inset-bottom));
 		outline: 0;
+	}
+
+	.filled {
+		padding-block: clamp(2rem, 7vw, 6rem) calc(5rem + env(safe-area-inset-bottom));
+	}
+
+	/* The old text fades out over the new, without adding height. */
+	.about:global([inert]) {
+		position: absolute;
+		inset: 0 0 auto;
 	}
 
 	h2 {
