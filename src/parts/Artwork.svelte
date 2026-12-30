@@ -11,9 +11,10 @@
 	}
 
 	const props: ArtworkPropsT = $props()
+	const radius = $derived(props.fallbackIcon === 'user' ? 'var(--artist-photo-radius)' : `var(--radius-${props.radius ?? 'sm'})`)
 </script>
 
-<div style:width={props.width} style:--art-radius={`var(--radius-${props.radius ?? 'sm'})`}>
+<div style:width={props.width} style:--art-radius={radius}>
 	<z-image src={props.src ?? ''} alt="" ratio="1" radius={props.radius ?? 'sm'} is-eager={props.isEager}>
 		<Icon slot="fallback" name={props.fallbackIcon ?? 'music-notes'} size={props.radius === 'lg' ? 'lg' : 'md'} />
 	</z-image>
@@ -21,6 +22,7 @@
 
 <style>
 	div {
+		--z-image-radius: var(--art-radius);
 		position: relative;
 		flex: none;
 	}

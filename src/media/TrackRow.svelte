@@ -5,8 +5,6 @@
 	import TrackMenu from '../parts/TrackMenu.svelte'
 	import type { ActionT } from '../parts/ActionMenu.svelte'
 	import VisibilityBadge from '../parts/VisibilityBadge.svelte'
-	import { navigate } from '../routing/router.svelte'
-	import { buildTrackPath } from '../routing/routes'
 	import { player } from './player'
 	import type { TrackT } from './player'
 	import PlayableArt from './PlayableArt.svelte'
@@ -25,19 +23,11 @@
 	const props: TrackRowPropsT = $props()
 	const track = $derived(props.track)
 	const isCurrent = $derived($player.track?.id === track.id)
-	const canPlay = $derived(track.src !== '')
 	const controlTags = ['BUTTON', 'Z-BUTTON', 'Z-MENU']
-
-	// With nothing to play, as in the static preview, the row
-	// opens the track's page instead.
-	const handlePress = () => {
-		if (canPlay) return player.playTrack(track, props.queue)
-		navigate(buildTrackPath(track.artistSlug, track.slug))
-	}
 
 	const handleRowPress = (event: MouseEvent) => {
 		const isOnControl = event.composedPath().some((entry) => entry instanceof Element && controlTags.includes(entry.tagName))
-		if (!isOnControl) handlePress()
+		if (!isOnControl) player.playTrack(track, props.queue)
 	}
 </script>
 

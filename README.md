@@ -24,6 +24,7 @@ Use Node.js 22.19 or newer and npm. Run commands from the repository root.
 npm ci
 npm run dev        # http://localhost:5200, visual demo catalog
 npm run typecheck
+node --test        # shared player recovery tests
 npm run build      # dist/ contains the app and _worker.js
 npm run preview    # http://localhost:5201, local Pages, D1 and R2
 ```
