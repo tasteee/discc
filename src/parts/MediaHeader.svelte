@@ -38,61 +38,54 @@
 
 {#snippet description()}
 	{#if props.description}
-		<z-box max-width="40rem"><z-text color="muted">{props.description}</z-text></z-box>
+		<z-box class="description" max-width="40rem">
+			<z-scroll-area max-height="min(8rem, 18dvh)" aria-label="Description">
+				<z-text color="muted">{props.description}</z-text>
+			</z-scroll-area>
+		</z-box>
 	{/if}
 {/snippet}
 
-<header class={{ 'has-track': props.track }}>
-	{#if props.track}
-		<PlayableArt track={props.track} queue={props.queue} width="100%" isLarge />
-	{:else}
-		<Artwork src={props.image} width="100%" radius="lg" fallbackIcon={props.fallbackIcon} isEager />
-	{/if}
-	<div class="details">
-		{@render props.trail?.()}
-		<div class="title-row">
-			<z-heading tag="h1" size={titleSize}>{props.title}</z-heading>
-			<z-row gap="2" aligns-y="center">{@render props.actions()}</z-row>
-		</div>
-		{#if hasMeta}
-			<z-row gap="2" aligns-y="center" does-wrap>
-				{#if factLine}
-					<z-text tag="span" color="muted">{factLine}</z-text>
-				{/if}
-				{#if props.visibility}
-					<VisibilityBadge visibility={props.visibility} />
-				{/if}
-			</z-row>
+<header>
+	<z-grid
+		columns={props.track ? 'minmax(0, 1fr)' : '5.5rem minmax(0, 1fr)'}
+		medium-columns="11rem minmax(0, 1fr)"
+		gap-x={viewport.isCompact ? '4' : '8'}
+		gap-y="3"
+		aligns-y="center"
+	>
+		{#if props.track}
+			<PlayableArt track={props.track} queue={props.queue} width="100%" isLarge />
+		{:else}
+			<Artwork src={props.image} width="100%" radius="lg" fallbackIcon={props.fallbackIcon} isEager />
 		{/if}
-		{#if !viewport.isCompact}{@render description()}{/if}
-		{@render props.footer?.()}
-	</div>
-	<!-- A phone has no room for it beside the picture. -->
-	{#if viewport.isCompact}{@render description()}{/if}
+		<z-column class="details" gap="2" aligns-x="start">
+			{@render props.trail?.()}
+			<z-row class="title-row" is-full-width gap={viewport.isCompact ? '2' : '4'} aligns-x="between" aligns-y="center">
+				<z-heading tag="h1" size={titleSize}>{props.title}</z-heading>
+				<z-row gap="2" aligns-y="center">{@render props.actions()}</z-row>
+			</z-row>
+			{#if hasMeta}
+				<z-row gap="2" aligns-y="center" does-wrap>
+					{#if factLine}
+						<z-text tag="span" color="muted">{factLine}</z-text>
+					{/if}
+					{#if props.visibility}
+						<VisibilityBadge visibility={props.visibility} />
+					{/if}
+				</z-row>
+			{/if}
+			{#if !viewport.isCompact}{@render description()}{/if}
+			{@render props.footer?.()}
+		</z-column>
+		<!-- A phone has no room for it beside the picture. -->
+		{#if viewport.isCompact}{@render description()}{/if}
+	</z-grid>
 </header>
 
 <style>
-	header {
-		display: grid;
-		grid-template-columns: 11rem minmax(0, 1fr);
-		gap: var(--space-8);
-		align-items: center;
-	}
-
-	.details {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: var(--space-2);
-		justify-items: start;
-		min-width: 0;
-	}
-
-	.title-row {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--space-4);
-		width: 100%;
+	.details::part(base) {
+		align-self: stretch;
 	}
 
 	/* Never squeezed or pushed off by a long title. */
@@ -100,37 +93,13 @@
 		flex: none;
 	}
 
-	/* Zest barely tightens its biggest type. */
 	z-heading {
-		--z-heading-color: var(--text-strong);
-		--font-heading-tracking-scale: 3.8;
 		min-width: 0;
 		overflow-wrap: anywhere;
 		text-wrap: balance;
 	}
 
-	z-heading::part(base) {
-		line-height: 1.1;
-	}
-
-	@media (max-width: 47.99rem) {
-		header {
-			grid-template-columns: 5.5rem minmax(0, 1fr);
-			gap: var(--space-3) var(--space-4);
-		}
-
-		header > :global(z-box) {
-			grid-column: 1 / -1;
-		}
-
-		.title-row {
-			gap: var(--space-2);
-		}
-
-		/* A track's artwork is its play button, so it gets the
-		   whole width. */
-		.has-track {
-			grid-template-columns: minmax(0, 1fr);
-		}
+	.description {
+		grid-column: 1 / -1;
 	}
 </style>

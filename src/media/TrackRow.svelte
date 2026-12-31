@@ -26,134 +26,65 @@
 	const controlTags = ['BUTTON', 'Z-BUTTON', 'Z-MENU']
 
 	const handleRowPress = (event: MouseEvent) => {
-		const isOnControl = event.composedPath().some((entry) => entry instanceof Element && controlTags.includes(entry.tagName))
+		const isOnControl = event.composedPath().some((entry) =>
+			entry instanceof Element && (controlTags.includes(entry.tagName) || entry.classList.contains('drag-handle'))
+		)
 		if (!isOnControl) player.playTrack(track, props.queue)
 	}
 </script>
 
-<div class={['row', { 'is-current': isCurrent }]}>
-	<z-list-row is-clickable onclick={handleRowPress}>
-		<div class={['cells', { 'has-genre': props.doesShowGenre }]}>
+<!-- Keyboard users can play via the artwork button inside the row. -->
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<z-list-row class={isCurrent ? 'is-current' : undefined} role="listitem" is-clickable onclick={handleRowPress}>
+	<z-grid
+		columns="auto minmax(0, 1fr) auto auto 2rem"
+		medium-columns={props.doesShowGenre ? 'auto minmax(0, 1fr) 7rem 5.5rem 3rem 2rem' : 'auto minmax(0, 1fr) auto 3rem 2rem'}
+		gap="2"
+		aligns-y="center"
+	>
+		<z-row gap="1" aligns-y="center">
 			{#if props.hasHandle}
-				<z-button class="drag-handle" kind="ghost" size="xs" is-icon aria-label={`Drag to reorder ${track.title}`}>
+				<z-center class="drag-handle" min-height="var(--control-height-xs)" aria-hidden="true">
 					<Icon name="dots-six-vertical" size="sm" />
-				</z-button>
+				</z-center>
 			{/if}
 			<PlayableArt {track} queue={props.queue} width="2.75rem" />
-			<div class="names">
-				<z-text tag="span" weight={isCurrent ? 700 : 500} color="strong">{track.title}</z-text>
-				{#if props.doesShowArtist}
-					<z-text tag="span" size="sm" color="muted">{track.artist}</z-text>
-				{/if}
-			</div>
-			{#if props.doesShowGenre}
-				<z-text tag="span" size="sm" color="muted">{track.genre}</z-text>
+		</z-row>
+		<z-column class="names">
+			<z-text tag="span" weight={isCurrent ? 700 : 500} color="strong">{track.title}</z-text>
+			{#if props.doesShowArtist}
+				<z-text tag="span" size="sm" color="muted">{track.artist}</z-text>
 			{/if}
-			<div class="badge"><VisibilityBadge visibility={track.visibility} /></div>
-			<z-text tag="span" size="sm" color="muted" class="duration">{track.duration ? formatDuration(track.duration) : ''}</z-text>
-			<TrackMenu {track} listActions={props.listActions} />
-		</div>
-	</z-list-row>
-</div>
+		</z-column>
+		{#if props.doesShowGenre}
+			<z-text tag="span" size="sm" color="muted">{track.genre}</z-text>
+		{/if}
+		<z-row aligns-x="end"><VisibilityBadge visibility={track.visibility} /></z-row>
+		<z-text tag="span" size="sm" color="muted" class="duration">{track.duration ? formatDuration(track.duration) : ''}</z-text>
+		<TrackMenu {track} listActions={props.listActions} />
+	</z-grid>
+</z-list-row>
 
 <style>
-	.row {
-		--z-list-row-padding: var(--space-2) 0;
-		--z-list-row-hover-bg: transparent;
-		--bleed: var(--space-4);
-		--line: var(--border-default);
-		position: relative;
+	.is-current {
+		--z-list-row-hover-bg: var(--surface-subtle);
 	}
 
-	.row + :global(.row) {
-		border-top: 1px solid var(--line);
-	}
-
-	/* The highlight reaches past the page's edges, so the
-	   artwork can sit right on them. */
-	.row::before {
-		content: '';
-		position: absolute;
-		inset: 0 calc(var(--bleed) * -1);
-		border-radius: var(--radius-lg);
-	}
-
-	.is-current::before {
-		background: color-mix(in oklch, var(--text-primary) 10%, transparent);
-	}
-
-	/* Hairlines give way around a lit row. */
-	.is-current,
-	.is-current + :global(.row) {
-		--line: transparent;
-	}
-
-	@media (hover: hover) {
-		.row:not(.is-current):hover::before {
-			background: color-mix(in oklch, var(--text-primary) 5%, transparent);
-		}
-
-		.row:hover,
-		.row:hover + :global(.row) {
-			--line: transparent;
-		}
-	}
-
-	.cells {
-		position: relative;
-		flex: 1;
-		display: grid;
-		grid-template-columns: 2.75rem minmax(0, 1fr) auto 3rem 2rem;
-		gap: var(--space-3);
-		align-items: center;
-		min-width: 0;
-		min-height: 2.75rem;
-	}
-
-	.has-genre {
-		grid-template-columns: 2.75rem minmax(0, 1fr) 7rem 5.5rem 3rem 2rem;
+	.is-current::part(base) {
+		background: var(--surface-subtle);
 	}
 
 	.names {
-		display: grid;
-		min-width: 0;
+		overflow-wrap: anywhere;
 	}
 
-	.names > :global(z-text)::part(base) {
-		line-height: 1.35;
-	}
-
-	.badge {
-		display: flex;
-		justify-content: end;
-	}
-
-	.cells :global(.duration) {
+	.duration {
 		text-align: end;
 		font-variant-numeric: tabular-nums;
 	}
 
-	/* Out in the highlight's edge, so it takes no column. */
-	.cells :global(.drag-handle) {
-		position: absolute;
-		left: calc(var(--bleed) * -1);
-		width: var(--bleed);
-		opacity: 0;
+	.drag-handle {
+		width: var(--control-height-xs);
 		cursor: grab;
-	}
-
-	.row:hover :global(.drag-handle) {
-		opacity: 1;
-	}
-
-	@media (max-width: 47.99rem) {
-		.row {
-			--bleed: var(--space-2);
-		}
-
-		.cells {
-			grid-template-columns: 2.75rem minmax(0, 1fr) auto auto 2rem;
-			gap: var(--space-2);
-		}
 	}
 </style>

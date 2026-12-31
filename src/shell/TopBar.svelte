@@ -4,7 +4,10 @@
 	import { router } from '../routing/router.svelte'
 	import { buildArtistPath } from '../routing/routes'
 	import AccountMenu from './AccountMenu.svelte'
+	import { logoPreview } from './logo-preview.svelte'
 	import SettingsMenu from './SettingsMenu.svelte'
+	import { theme } from './theme.svelte'
+	import { viewport } from './viewport.svelte'
 
 	// For a signed-in artist, the name leads to their own page.
 	const props: { onLogIn: () => void } = $props()
@@ -15,47 +18,44 @@
 	const canLogIn = $derived(studio.status === 'signed-out' && !isSignInPage)
 </script>
 
+{#snippet contents()}
+	<a href={buildPageHref(homePath)}>
+		<img class="logo" src={logoPreview.src(isTrack ? 'dark' : theme.current)} alt="discc" width="90" height="30" />
+	</a>
+	<z-row gap="1" aligns-y="center">
+		<SettingsMenu />
+		{#if studio.artist}
+			<AccountMenu artist={studio.artist} />
+		{:else if canLogIn}
+			<z-button kind="outline" size="sm" onclick={props.onLogIn}>Log in</z-button>
+		{/if}
+	</z-row>
+{/snippet}
+
 <header class={{ overlay: isTrack }} data-theme={isTrack ? 'dark' : undefined}>
-	<div>
-		<a href={buildPageHref(homePath)}><span class="mark" aria-hidden="true"></span>discc</a>
-		<z-row gap="1" aligns-y="center">
-			<SettingsMenu />
-			{#if studio.artist}
-				<AccountMenu artist={studio.artist} />
-			{:else if canLogIn}
-				<z-button kind="outline" size="sm" onclick={props.onLogIn}>Log in</z-button>
-			{/if}
-		</z-row>
-	</div>
+	{#if isTrack}
+		<div class="track-layout">{@render contents()}</div>
+	{:else}
+		<z-surface radius="none" padding="0">
+			<z-container size="72rem" gutter={viewport.isCompact ? '4' : '8'}>
+				<z-row height="3.5rem" aligns-x="between" aligns-y="center">
+					{@render contents()}
+				</z-row>
+			</z-container>
+		</z-surface>
+	{/if}
 </header>
 
 <style>
-	header {
-		border-bottom: 1px solid var(--border-default);
-		background: var(--surface-default);
-	}
-
-	/* As wide as the page under it. */
-	div {
-		box-sizing: border-box;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		max-width: 72rem;
-		height: 3.5rem;
-		margin-inline: auto;
-		padding-inline: var(--space-8);
+	z-surface {
+		--z-surface-border-color: var(--border-default);
+		--z-surface-shadow: none;
+		border-width: 0 0 var(--control-border-width);
 	}
 
 	a {
 		display: inline-flex;
-		align-items: center;
-		gap: var(--space-2);
 		border-radius: var(--radius-sm);
-		color: var(--text-strong);
-		font: var(--font-weight-bold) var(--font-size-lg) / 1 var(--font-sans);
-		letter-spacing: -0.03em;
-		text-decoration: none;
 	}
 
 	a:focus-visible {
@@ -63,12 +63,13 @@
 		outline-offset: 4px;
 	}
 
-	/* A record: a disc with its hole. */
-	.mark {
-		width: 0.875rem;
-		aspect-ratio: 1;
-		border-radius: var(--radius-full);
-		background: radial-gradient(circle, var(--surface-default) 0 18%, var(--text-strong) 20%);
+	.logo {
+		width: auto;
+		height: 1.875rem;
+	}
+
+	.overlay .logo {
+		height: 2.375rem;
 	}
 
 	/* Keep normal header spacing on error pages. */
@@ -84,21 +85,15 @@
 		background: transparent;
 	}
 
-	.overlay div {
+	.track-layout {
+		box-sizing: border-box;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-inline: auto;
 		height: clamp(4.5rem, 10dvh, 6.5rem);
 		max-width: 100rem;
 		padding-inline: clamp(1.25rem, 4.5vw, 5rem);
-	}
-
-	.overlay a {
-		color: white;
-		font-size: 1.55rem;
-		letter-spacing: -0.065em;
-	}
-
-	.overlay .mark {
-		width: 1.15rem;
-		background: radial-gradient(circle, transparent 0 18%, white 20%);
 	}
 
 	.overlay z-button::part(base) {
@@ -106,11 +101,5 @@
 		border-color: #ffffff55;
 		padding-inline: 1.1rem;
 		color: white;
-	}
-
-	@media (max-width: 47.99rem) {
-		div {
-			padding-inline: var(--space-4);
-		}
 	}
 </style>

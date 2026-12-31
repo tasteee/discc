@@ -70,7 +70,7 @@ export const loadArtistPage = async (env: EnvT, artistSlug: string): Promise<Loo
 	const artist = await findArtist(env, artistSlug)
 	if (!artist) return missing
 	const tracks = await listPublicTracks(env, artist)
-	const playlistSql = "SELECT * FROM playlists WHERE artist_id = ? AND visibility = 'public' ORDER BY created_at DESC"
+	const playlistSql = "SELECT * FROM playlists WHERE artist_id = ? AND visibility = 'public' ORDER BY position, created_at DESC, rowid DESC"
 	const playlistResult = await env.DB.prepare(playlistSql).bind(artist.id).all<PlaylistRowT>()
 	const pairSql = `SELECT playlist_tracks.playlist_id, playlist_tracks.track_id, tracks.artist_id FROM playlist_tracks JOIN playlists ON playlists.id = playlist_tracks.playlist_id JOIN tracks ON tracks.id = playlist_tracks.track_id WHERE playlists.artist_id = ? AND ${visiblePlaylistTrack} ORDER BY playlist_tracks.position`
 	const pairResult = await env.DB.prepare(pairSql).bind(artist.id).all<{ playlist_id: string; track_id: string; artist_id: string }>()

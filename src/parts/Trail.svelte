@@ -9,13 +9,12 @@
 	const playlistsHref = $derived(buildPageHref(buildArtistPlaylistsPath(props.artist.slug)))
 </script>
 
-<nav aria-label="Breadcrumb">
-	<z-row gap="2" aligns-y="center">
-		<z-avatar is-square size="xs" name={props.artist.name} src={props.artist.avatarUrl} aria-hidden="true"></z-avatar>
-		<z-link href={artistHref} tone="primary" underline="hover">{props.artist.name}</z-link>
+<z-row gap="2" aligns-y="center">
+	<z-avatar size="xs" name={props.artist.name} src={props.artist.avatarUrl} aria-hidden="true"></z-avatar>
+	<z-breadcrumbs>
+		<z-breadcrumb-item href={artistHref}>{props.artist.name}</z-breadcrumb-item>
 		{#if props.isPlaylist}
-			<z-text tag="span" color="muted" aria-hidden="true">/</z-text>
-			<z-link href={playlistsHref} tone="primary" underline="hover">Playlists</z-link>
+			<z-breadcrumb-item href={playlistsHref}>Playlists</z-breadcrumb-item>
 		{/if}
-	</z-row>
-</nav>
+	</z-breadcrumbs>
+</z-row>

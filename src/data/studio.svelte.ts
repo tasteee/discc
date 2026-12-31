@@ -1,3 +1,4 @@
+import { toaster } from '@tasteee/zest/z-toaster'
 import { replacePath } from '../routing/router.svelte'
 import { buildArtistPath, buildPlaylistPath } from '../routing/routes'
 import * as api from './studio-api'
@@ -154,17 +155,50 @@ export const removeTrack = async (trackId: string) => {
 	studio.playlists = studio.playlists.map(withoutTrack)
 }
 
-// Moves one track in the list and saves the new order.
-export const moveTrack = async (fromIndex: number, toIndex: number) => {
-	const reordered = [...studio.tracks]
-	const moved = reordered.splice(fromIndex, 1)
-	reordered.splice(toIndex, 0, ...moved)
-	studio.tracks = reordered
-	const ids = reordered.map((track) => track.id)
-	await api.reorderTracks(ids)
+const orderSavers = {
+	tracks: api.reorderTracks,
+	playlists: api.reorderPlaylists
+}
+const orderWrites = new Set<keyof typeof orderSavers>()
+
+const moveItem = async <T extends { id: string }>(
+	kind: keyof typeof orderSavers,
+	from: number,
+	to: number,
+	read: () => T[],
+	write: (items: T[]) => void
+) => {
+	if (orderWrites.has(kind) || from === to) return
+	const reordered = [...read()]
+	const [moved] = reordered.splice(from, 1)
+	if (!moved) return
+	reordered.splice(to, 0, moved)
+	orderWrites.add(kind)
+
+	try {
+		await orderSavers[kind](reordered.map((item) => item.id))
+		const current = read()
+		const byId = new Map(current.map((item) => [item.id, item]))
+		const savedOrder = reordered.flatMap((item) => {
+			const latest = byId.get(item.id)
+			byId.delete(item.id)
+			return latest ? [latest] : []
+		})
+		write([...byId.values(), ...savedOrder])
+	} catch (error) {
+		toaster.show(`Couldn't reorder ${kind} (${api.getErrorReason(error)}).`)
+	} finally {
+		orderWrites.delete(kind)
+	}
 }
 
+export const moveTrack = (from: number, to: number) =>
+	moveItem('tracks', from, to, () => studio.tracks, (tracks) => { studio.tracks = tracks })
+
 // ---------- playlists ----------
+
+export const movePlaylist = (from: number, to: number) =>
+	moveItem('playlists', from, to, () => studio.playlists, (playlists) => { studio.playlists = playlists })
 
 export const findPlaylist = (playlistId: string) => studio.playlists.find((playlist) => playlist.id === playlistId)
 

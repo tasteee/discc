@@ -79,7 +79,7 @@ const handleStudio = async (request: Request, env: EnvT, segments: string[], ema
 	const isTrackCreate = isTracks && segments.length === 3 && method === 'POST'
 	if (isTrackCreate) return studio.handleCreateTrack(request, env, artist)
 	const isTrackOrder = isTracks && itemId === 'order' && method === 'PUT'
-	if (isTrackOrder) return studio.handleReorderTracks(request, env, artist)
+	if (isTrackOrder) return studio.handleReorder(request, env, artist, 'tracks')
 	const isTrackUpdate = isTracks && itemId !== '' && method === 'PATCH'
 	if (isTrackUpdate) return studio.handleUpdateTrack(request, env, artist, itemId)
 	const isTrackDelete = isTracks && itemId !== '' && method === 'DELETE'
@@ -103,6 +103,8 @@ const handleStudio = async (request: Request, env: EnvT, segments: string[], ema
 	const isPlaylists = area === 'playlists'
 	const isPlaylistCreate = isPlaylists && segments.length === 3 && method === 'POST'
 	if (isPlaylistCreate) return studio.handleCreatePlaylist(request, env, artist)
+	const isPlaylistOrder = isPlaylists && itemId === 'order' && segments.length === 4 && method === 'PUT'
+	if (isPlaylistOrder) return studio.handleReorder(request, env, artist, 'playlists')
 	const isPlaylistTracks = isPlaylists && action === 'tracks' && method === 'PUT'
 	if (isPlaylistTracks) return studio.handleSetPlaylistTracks(request, env, artist, itemId)
 	const isPlaylistUpdate = isPlaylists && itemId !== '' && method === 'PATCH'

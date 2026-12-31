@@ -14,14 +14,10 @@ const readRoute = (): RouteT => {
 	return pagePath ? parseRoute(pagePath) : { kind: 'not-found' }
 }
 
-// A page's open tab, and how far into a long list it is,
-// live in the address, so Back and a shared link both
-// land on them.
+// The open tab lives in the address so Back and shared links land on it.
 const readParam = (name: string) => new URLSearchParams(window.location.search).get(name) ?? ''
 const readTab = () => readParam('tab')
-const readListPage = () => Math.max(1, Math.floor(Number(readParam('page'))) || 1)
-
-export const router = $state<{ route: RouteT; tab: string; listPage: number }>({ route: readRoute(), tab: readTab(), listPage: readListPage() })
+export const router = $state({ route: readRoute(), tab: readTab() })
 
 const maxHoldMs = 300
 const getAddress = () => window.location.pathname + window.location.search
@@ -31,7 +27,6 @@ let entryKey = readEntryKey()
 const readAddress = () => {
 	router.route = readRoute()
 	router.tab = readTab()
-	router.listPage = readListPage()
 }
 
 type ViewTransitionDocumentT = Document & {
@@ -81,7 +76,6 @@ const replaceParam = (name: string, value: string) => {
 }
 
 export const replaceTab = (tab: string) => replaceParam('tab', tab)
-export const replaceListPage = (listPage: number) => replaceParam('page', String(listPage))
 
 const findAnchor = (event: MouseEvent): HTMLAnchorElement | undefined => {
 	const path = event.composedPath()
@@ -89,7 +83,7 @@ const findAnchor = (event: MouseEvent): HTMLAnchorElement | undefined => {
 	return anchors[0]
 }
 
-const checkIsPlainClick = (event: MouseEvent): boolean => {
+export const checkIsPlainClick = (event: MouseEvent): boolean => {
 	const hasModifier = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
 	const isMainButton = event.button === 0
 	return isMainButton && !hasModifier && !event.defaultPrevented

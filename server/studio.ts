@@ -169,7 +169,7 @@ export const handleStudio = async (env: EnvT, artistRow: ArtistRowT): Promise<Re
 	const trackSql = 'SELECT * FROM tracks WHERE artist_id = ? ORDER BY position, created_at'
 	const trackResult = await env.DB.prepare(trackSql).bind(artist.id).all<TrackRowT>()
 	const tracks = trackResult.results.map((row) => toTrack(row, artist))
-	const playlistSql = 'SELECT * FROM playlists WHERE artist_id = ? ORDER BY created_at DESC'
+	const playlistSql = 'SELECT * FROM playlists WHERE artist_id = ? ORDER BY position, created_at DESC, rowid DESC'
 	const playlistResult = await env.DB.prepare(playlistSql).bind(artist.id).all<PlaylistRowT>()
 	const pairSql = `SELECT playlist_tracks.playlist_id, playlist_tracks.track_id, tracks.artist_id FROM playlist_tracks JOIN playlists ON playlists.id = playlist_tracks.playlist_id JOIN tracks ON tracks.id = playlist_tracks.track_id WHERE playlists.artist_id = ? AND ${visiblePlaylistTrack} ORDER BY playlist_tracks.position`
 	const pairResult = await env.DB.prepare(pairSql).bind(artist.id).all<{ playlist_id: string; track_id: string; artist_id: string }>()
@@ -274,14 +274,16 @@ export const handleDeleteTrack = async (env: EnvT, artist: ArtistRowT, trackId: 
 
 type OrderInputT = { ids?: string[] }
 
-// Saves the order the artist dragged the list into.
-export const handleReorderTracks = async (request: Request, env: EnvT, artist: ArtistRowT): Promise<Response> => {
-	const input = await readJson<OrderInputT>(request)
-	const ids = input?.ids ?? []
-	const sql = 'UPDATE tracks SET position = ? WHERE id = ? AND artist_id = ?'
-	const statements = ids.map((id, index) => env.DB.prepare(sql).bind(index, id, artist.id))
-	const hasStatements = statements.length > 0
-	if (hasStatements) await env.DB.batch(statements)
+export const handleReorder = async (request: Request, env: EnvT, artist: ArtistRowT, table: SlugTableT): Promise<Response> => {
+	const input = await readJson<{ ids?: unknown }>(request)
+	const ids = input?.ids
+	if (!Array.isArray(ids) || ids.some((id) => typeof id !== 'string') || new Set(ids).size !== ids.length) {
+		return respondError(400, 'invalid-order')
+	}
+	const sql = `UPDATE ${table} SET position = requested.key
+		FROM json_each(?) AS requested
+		WHERE ${table}.id = requested.value AND ${table}.artist_id = ?`
+	await env.DB.prepare(sql).bind(JSON.stringify(ids), artist.id).run()
 	return respondJson({ ok: true })
 }
 

@@ -48,10 +48,3 @@
 </z-container>
 
 <SignInDialog mode="join" isOpen={isJoinOpen} onClose={closeJoin} />
-
-<style>
-	/* Zest barely tightens its biggest type. */
-	z-display::part(base) {
-		letter-spacing: -0.05em;
-	}
-</style>
