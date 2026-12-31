@@ -8,6 +8,7 @@
 		onClick: () => void
 		// The one thing this area is for, like adding a track.
 		isMain?: boolean
+		isPrimary?: boolean
 		isSmall?: boolean
 	}
 
@@ -18,7 +19,7 @@
 </script>
 
 <z-tooltip content={props.label}>
-	<z-button kind={props.isMain ? 'solid' : 'outline'} tone={props.isMain ? 'secondary' : 'neutral'} {size} is-icon aria-label={props.label} onclick={props.onClick}>
+	<z-button kind={props.isMain || props.isPrimary ? 'solid' : 'outline'} tone={props.isPrimary ? 'primary' : props.isMain ? 'secondary' : 'neutral'} {size} is-icon aria-label={props.label} onclick={props.onClick}>
 		<Icon name={props.icon} {size} />
 	</z-button>
 </z-tooltip>

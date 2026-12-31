@@ -44,6 +44,14 @@ beforeEach((t) => {
 })
 afterEach(() => player.stop())
 
+test('skipping backward moves to the previous track even after playback has progressed', () => {
+	player.playQueue([track, other], 1)
+	player.seek(30)
+	player.skipPrevious()
+	assert.equal(player.getState().track.id, track.id)
+	assert.equal(player.getState().currentTime, 0)
+})
+
 test('a missing source selects the row without loading an empty URL', () => {
 	player.playTrack({ ...other, src: '' })
 	player.toggle()

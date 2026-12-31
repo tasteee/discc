@@ -1,3 +1,5 @@
+import type { VisibilityT } from '../data/types'
+
 // One audio element for the whole app. Every player
 // component reads from it and talks to it, so the bar,
 // the big view, and every track row always agree.
@@ -10,6 +12,7 @@ export type TrackT = {
 	artwork?: string
 	duration?: number
 	href?: string
+	visibility?: VisibilityT
 }
 
 export type RepeatModeT = 'off' | 'all' | 'one'
@@ -353,6 +356,11 @@ const createPlayer = () => {
 		playAt(state.index - 1)
 	}
 
+	const skipPrevious = () => {
+		if (state.index > 0) return playAt(state.index - 1)
+		if (state.repeat === 'all' && state.queue.length > 1) playAt(state.queue.length - 1)
+	}
+
 	const next = () => {
 		const isLast = state.index >= state.queue.length - 1
 		const shouldWrap = isLast && state.repeat === 'all'
@@ -448,6 +456,7 @@ const createPlayer = () => {
 		restartTrack,
 		next,
 		previous,
+		skipPrevious,
 		seek,
 		setVolume,
 		toggleMuted,

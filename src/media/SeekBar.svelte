@@ -10,7 +10,7 @@
 	const handleInput = (event: CustomEvent<{ value: number }>) => player.seek(event.detail.value)
 </script>
 
-<div>
+<z-grid columns="2.25rem minmax(0, 1fr) 2.25rem" gap="2" aligns-y="center" is-full-width>
 	<z-text tag="span" size="xs" color="muted">{formatDuration(elapsed)}</z-text>
 	<z-slider
 		tone="secondary"
@@ -22,15 +22,10 @@
 		oninput={handleInput}
 	></z-slider>
 	<z-text tag="span" size="xs" color="muted">{formatDuration(length)}</z-text>
-</div>
+</z-grid>
 
 <style>
-	div {
-		display: grid;
-		grid-template-columns: 2.25rem minmax(0, 1fr) 2.25rem;
-		gap: var(--space-2);
-		align-items: center;
-		width: 100%;
+	z-grid {
 		font-variant-numeric: tabular-nums;
 	}
 

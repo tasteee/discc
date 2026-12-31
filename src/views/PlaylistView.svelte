@@ -70,9 +70,9 @@
 	{/if}
 {/snippet}
 
-<Page title={`${playlist.name} · ${props.artist.name}`}>
+<Page title={`${playlist.name} · ${props.artist.name}`} isFixed>
 	<MediaHeader fallbackIcon="playlist" title={playlist.name} image={playlist.coverUrl} description={playlist.description} visibility={playlist.visibility} {facts} {trail} {actions} />
-	<Section title="Tracks" action={add}>
+	<Section title="Tracks" scrollKey="tracks" action={add}>
 		{#if hasTracks}
 			<TrackList tracks={props.tracks} pageArtistSlug={playlist.artistSlug} onMove={props.isOwner ? handleMove : undefined} onRemove={props.isOwner ? handleRemove : undefined} />
 		{:else if props.isOwner}

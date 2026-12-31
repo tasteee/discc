@@ -131,6 +131,7 @@ export type PlaylistChangesT = {
 export const createPlaylist = (changes: PlaylistChangesT) => callApi<{ playlist: PlaylistT }>('POST', '/api/studio/playlists', changes)
 export const updatePlaylist = (playlistId: string, changes: PlaylistChangesT) => callApi<{ ok: boolean }>('PATCH', `/api/studio/playlists/${playlistId}`, changes)
 export const deletePlaylist = (playlistId: string) => callApi<{ deleted: string }>('DELETE', `/api/studio/playlists/${playlistId}`)
+export const reorderPlaylists = (ids: string[]) => callApi<{ ok: boolean }>('PUT', '/api/studio/playlists/order', { ids })
 
 export const setPlaylistTracks = (playlistId: string, ids: string[]) => {
 	return callApi<{ trackIds: string[] }>('PUT', `/api/studio/playlists/${playlistId}/tracks`, { ids })

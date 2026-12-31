@@ -1,0 +1,573 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="93" height="31" viewBox="0 0 93 31"><defs><mask id="mask0" maskUnits="userSpaceOnUse" mask-type="alpha">
+	<path fill="#F9FCF9" transform="translate(-4790 -330)" d="M4863.1392 341.06186C4859.8184 337.50034 4854.6577 336.33237 4850.1274 338.11752C4845.5967 339.90219 4842.6187 344.27621 4842.6187 349.14584C4842.6187 354.01596 4845.5967 358.38998 4850.1274 360.17465C4854.6577 361.95932 4859.8184 360.79135 4863.1392 357.23032L4857.7651 352.21811C4856.5029 353.57114 4854.542 354.01498 4852.8203 353.33676C4851.0991 352.65854 4849.9673 350.99643 4849.9673 349.14584C4849.9673 347.29575 4851.0991 345.63315 4852.8203 344.95493C4854.542 344.27719 4856.5029 344.72055 4857.7651 346.07407L4863.1392 341.06186Z"/>
+</mask><mask id="mask1" maskUnits="userSpaceOnUse" mask-type="alpha">
+	<path fill="#F9FCF9" transform="translate(-4790 -330)" d="M4883 341.06186C4879.6792 337.50034 4874.5181 336.33237 4869.9878 338.11752C4865.4575 339.90219 4862.4795 344.27621 4862.4795 349.14584C4862.4795 354.01596 4865.4575 358.38998 4869.9878 360.17465C4874.5181 361.95932 4879.6792 360.79135 4883 357.23032L4877.6255 352.21811C4876.3638 353.57114 4874.4028 354.01498 4872.6812 353.33676C4870.9595 352.65854 4869.8281 350.99643 4869.8281 349.14584C4869.8281 347.29575 4870.9595 345.63315 4872.6812 344.95493C4874.4028 344.27719 4876.3638 344.72055 4877.6255 346.07407L4883 341.06186Z"/>
+</mask></defs>
+	<path fill="#F9FCF9" transform="translate(-4790 -330)" d="M4800.0981 360.99985C4797.9868 360.99985 4796.1748 360.49789 4794.6631 359.49448C4793.1577 358.49057 4792.0039 357.09555 4791.2021 355.30991C4790.4009 353.51743 4790 351.47397 4790 349.17953C4790 346.85922 4790.4009 344.806 4791.2021 343.02036C4792.0039 341.22787 4793.1577 339.82651 4794.6631 338.81625C4796.1748 337.79965 4797.9868 337.29135 4800.0981 337.29135C4801.5908 337.29135 4802.8647 337.55844 4803.9209 338.09311C4804.9766 338.62729 4805.8369 339.39975 4806.5015 340.41L4806.5015 357.91049C4805.8628 358.87485 4805.0288 359.6312 4803.999 360.17856C4802.9692 360.72592 4801.6689 360.99985 4800.0981 360.99985ZM4801.0957 355.86703C4802.3208 355.86703 4803.334 355.56723 4804.1357 354.96762C4804.9375 354.36801 4805.5303 353.56284 4805.915 352.55258C4806.3062 351.53598 4806.5015 350.41147 4806.5015 349.17953C4806.5015 347.92856 4806.3062 346.78745 4805.915 345.75766C4805.5303 344.72787 4804.9375 343.91342 4804.1357 343.31381C4803.334 342.7142 4802.3208 342.4144 4801.0957 342.4144C4799.9487 342.4144 4798.9805 342.7142 4798.1919 343.31381C4797.4038 343.91342 4796.8135 344.72787 4796.4229 345.75766C4796.0381 346.78745 4795.8462 347.92856 4795.8462 349.17953C4795.8462 350.41147 4796.0381 351.53598 4796.4229 352.55258C4796.8135 353.56284 4797.4038 354.36801 4798.1919 354.96762C4798.9805 355.56723 4799.9487 355.86703 4801.0957 355.86703ZM4806.5015 360.35483L4806.5015 330.32016L4812.23 330.32016L4812.23 360.35483L4806.5015 360.35483Z"/>
+	<path fill="#F9FCF9" transform="translate(-4790 -330)" d="M4814.7129 337.92661L4820.4414 337.92661L4820.4414 360.35483L4814.7129 360.35483L4814.7129 337.92661Z"/>
+	<ellipse fill="#F9FCF9" transform="translate(-4790 -330)" cx="4817.5762" cy="333.28375" rx="3.2834473" ry="3.2837524"/>
+	<path fill="#F9FCF9" transform="translate(-4790 -330)" d="M4828.0454 353.26645C4828.1821 354.3353 4828.6479 355.07846 4829.4434 355.49545C4830.2446 355.9061 4831.167 356.11166 4832.21 356.11166C4833.2266 356.11166 4834.0669 355.93246 4834.7319 355.57358C4835.4033 355.20883 4835.7388 354.61264 4835.7388 353.78452C4835.7388 353.25034 4835.4976 352.84262 4835.0156 352.56235C4834.5332 352.28207 4833.9043 352.05746 4833.1289 351.88803C4832.3594 351.71176 4831.5059 351.54575 4830.5674 351.3895C4829.6353 351.22641 4828.6938 351.01108 4827.7422 350.74399C4826.7974 350.4769 4825.937 350.10532 4825.1611 349.62973C4824.3926 349.14731 4823.7666 348.49203 4823.2847 347.6644C4822.8022 346.83676 4822.561 345.78061 4822.561 344.49643C4822.561 343.29721 4822.9551 342.14389 4823.7437 341.03598C4824.5327 339.92758 4825.6338 339.02817 4827.0483 338.33725C4828.4624 337.63998 4830.0752 337.29135 4831.8872 337.29135C4833.5166 337.29135 4835.0254 337.61703 4836.4136 338.26889C4837.8013 338.92075 4838.9224 339.82358 4839.7764 340.9769C4840.6299 342.12387 4841.0566 343.45737 4841.0566 344.97592L4835.3379 344.97592C4835.2271 343.90659 4834.8296 343.17368 4834.1455 342.77573C4833.4678 342.37192 4832.6626 342.16977 4831.7305 342.16977C4830.5835 342.16977 4829.7168 342.39145 4829.1304 342.83481C4828.5439 343.27768 4828.2505 343.83188 4828.2505 344.49643C4828.2505 345.08334 4828.4883 345.53647 4828.9644 345.8558C4829.4463 346.17514 4830.0752 346.42905 4830.8511 346.61801C4831.6265 346.80746 4832.4868 346.9769 4833.4316 347.1268C4834.3833 347.26987 4835.3252 347.46909 4836.2568 347.72299C4837.189 347.97739 4838.0425 348.33871 4838.8184 348.80844C4839.5938 349.27084 4840.2192 349.90317 4840.6953 350.70493C4841.1772 351.50668 4841.4185 352.53305 4841.4185 353.78452C4841.4185 355.19907 4841.0244 356.44711 4840.2358 357.52914C4839.4536 358.61118 4838.3618 359.46176 4836.9609 360.0809C4835.5596 360.6937 4833.9106 360.99985 4832.0142 360.99985C4830.248 360.99985 4828.6382 360.66098 4827.1851 359.98325C4825.7314 359.29868 4824.5649 358.37631 4823.6851 357.21616C4822.8057 356.04965 4822.3364 354.73276 4822.2773 353.26645L4828.0454 353.26645Z"/>
+<g mask="url(#mask0)">
+	<defs>
+		<linearGradient id="f2_gradient_0" gradientUnits="userSpaceOnUse" x1="4860.4521" y1="343.56805" x2="4859.7441" y2="342.89441">
+			<stop offset="0" stop-color="#FFAE23"/>
+			<stop offset="1" stop-color="#FFA33C"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_0)" transform="translate(-4790 -330)" d="M4864.1318 340.74741C4861.7085 337.95932 4858.1987 336.35385 4854.5044 336.34409L4854.4805 345.59018C4855.5063 345.59262 4856.4814 346.03842 4857.1548 346.81284L4864.1318 340.74741Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_1" gradientUnits="userSpaceOnUse" x1="4859.7441" y1="342.89441" x2="4858.9609" y2="342.31003">
+			<stop offset="0" stop-color="#FFA33C"/>
+			<stop offset="1" stop-color="#FF9855"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_1)" transform="translate(-4790 -330)" d="M4862.7246 339.36069C4860.02 337.07895 4856.4917 336.01889 4852.9775 336.43149L4854.0562 345.61411C4855.0322 345.49936 4856.0127 345.79428 4856.7637 346.42807L4862.7246 339.36069Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_2" gradientUnits="userSpaceOnUse" x1="4858.9614" y1="342.31003" x2="4858.1138" y2="341.82327">
+			<stop offset="0" stop-color="#FF9855"/>
+			<stop offset="1" stop-color="#FF8E6E"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_2)" transform="translate(-4790 -330)" d="M4861.499 338.44614C4858.5415 336.50327 4854.9116 335.87143 4851.4722 336.70053L4853.6382 345.68881C4854.5938 345.45883 4855.6016 345.63412 4856.4233 346.17368L4861.499 338.44614Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_3" gradientUnits="userSpaceOnUse" x1="4858.1138" y1="341.82324" x2="4857.2144" y2="341.44101">
+			<stop offset="0" stop-color="#FF8E6E"/>
+			<stop offset="1" stop-color="#FF8387"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_3)" transform="translate(-4790 -330)" d="M4860.1729 337.68442C4857.0049 336.10825 4853.3257 335.91342 4850.0093 337.14682L4853.2314 345.81284C4854.1528 345.47055 4855.1748 345.52426 4856.0547 345.96225L4860.1729 337.68442Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_4" gradientUnits="userSpaceOnUse" x1="4857.2144" y1="341.44101" x2="4856.2759" y2="341.16879">
+			<stop offset="0" stop-color="#FF8387"/>
+			<stop offset="1" stop-color="#FF78A0"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_4)" transform="translate(-4790 -330)" d="M4858.7651 337.08578C4855.4316 335.89877 4851.7559 336.14487 4848.6099 337.76498L4852.8433 345.98471C4853.7168 345.53452 4854.7378 345.46616 4855.6636 345.79623L4858.7651 337.08578Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_5" gradientUnits="userSpaceOnUse" x1="4856.2759" y1="341.16879" x2="4855.3115" y2="341.01044">
+			<stop offset="0" stop-color="#FF78A0"/>
+			<stop offset="1" stop-color="#FF6DB9"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_5)" transform="translate(-4790 -330)" d="M4857.2959 336.66C4853.8452 335.87875 4850.2246 336.56137 4847.2944 338.54526L4852.4775 346.20151C4853.2915 345.65024 4854.2974 345.46078 4855.2559 345.67758L4857.2959 336.66Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_6" gradientUnits="userSpaceOnUse" x1="4855.312" y1="341.01044" x2="4854.3354" y2="340.96826">
+			<stop offset="0" stop-color="#FF6DB9"/>
+			<stop offset="1" stop-color="#F471C4"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_6)" transform="translate(-4790 -330)" d="M4855.7866 336.41196C4852.2671 336.04819 4848.7539 337.15805 4846.0815 339.4769L4852.1406 346.4603C4852.8828 345.81577 4853.8589 345.50766 4854.8364 345.60873L4855.7866 336.41196Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_7" gradientUnits="userSpaceOnUse" x1="4854.3354" y1="340.96823" x2="4853.3613" y2="341.04279">
+			<stop offset="0" stop-color="#F471C4"/>
+			<stop offset="1" stop-color="#E777CE"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_7)" transform="translate(-4790 -330)" d="M4854.2588 336.34604C4850.7212 336.40463 4847.3652 337.92514 4844.9883 340.54672L4851.8369 346.75717C4852.4971 346.02914 4853.4292 345.60678 4854.4121 345.59067L4854.2588 336.34604Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_8" gradientUnits="userSpaceOnUse" x1="4853.3608" y1="341.04279" x2="4852.4028" y2="341.233">
+			<stop offset="0" stop-color="#E777CE"/>
+			<stop offset="1" stop-color="#DA7ED8"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_8)" transform="translate(-4790 -330)" d="M4852.7339 336.46274C4849.228 336.94321 4846.0776 338.85287 4844.0308 341.73911L4851.5708 347.08871C4852.1396 346.28696 4853.0146 345.7562 4853.9883 345.62289L4852.7339 336.46274Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_9" gradientUnits="userSpaceOnUse" x1="4852.4028" y1="341.23303" x2="4851.4736" y2="341.53622">
+			<stop offset="0" stop-color="#DA7ED8"/>
+			<stop offset="1" stop-color="#CD84E2"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_9)" transform="translate(-4790 -330)" d="M4851.2334 336.76059C4847.8101 337.65561 4844.9102 339.92758 4843.2217 343.03745L4851.3462 347.44907C4851.8154 346.5853 4852.6211 345.95395 4853.5718 345.70541L4851.2334 336.76059Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_10" gradientUnits="userSpaceOnUse" x1="4851.4736" y1="341.53622" x2="4850.5879" y2="341.94806">
+			<stop offset="0" stop-color="#CD84E2"/>
+			<stop offset="1" stop-color="#C18AEC"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_10)" transform="translate(-4790 -330)" d="M4849.7798 337.2352C4846.4873 338.53207 4843.8789 341.13364 4842.5737 344.4227L4851.166 347.83432C4851.5288 346.92026 4852.2534 346.1976 4853.168 345.83725L4849.7798 337.2352Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_11" gradientUnits="userSpaceOnUse" x1="4850.5879" y1="341.94806" x2="4849.7568" y2="342.46268">
+			<stop offset="0" stop-color="#C18AEC"/>
+			<stop offset="1" stop-color="#B490F5"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_11)" transform="translate(-4790 -330)" d="M4848.3926 337.87973C4845.2788 339.55991 4842.999 342.45444 4842.0952 345.87582L4851.0332 348.23764C4851.2847 347.28745 4851.9175 346.48325 4852.7827 346.01645L4848.3926 337.87973Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_12" gradientUnits="userSpaceOnUse" x1="4849.7568" y1="342.46268" x2="4848.9937" y2="343.07269">
+			<stop offset="0" stop-color="#B490F5"/>
+			<stop offset="1" stop-color="#A796FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_12)" transform="translate(-4790 -330)" d="M4847.0923 338.68539C4844.2012 340.72495 4842.2832 343.87094 4841.7935 347.37534L4850.9497 348.65414C4851.0854 347.68051 4851.6182 346.80698 4852.4214 346.24008L4847.0923 338.68539Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_13" gradientUnits="userSpaceOnUse" x1="4848.9932" y1="343.07269" x2="4848.3081" y2="343.76944">
+			<stop offset="0" stop-color="#A796FF"/>
+			<stop offset="1" stop-color="#8F9FFF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_13)" transform="translate(-4790 -330)" d="M4845.8975 339.63998C4843.27 342.0101 4841.7407 345.36215 4841.6729 348.90024L4850.916 349.07797C4850.9351 348.09506 4851.3599 347.16391 4852.0894 346.50522L4845.8975 339.63998Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_14" gradientUnits="userSpaceOnUse" x1="4848.3081" y1="343.76944" x2="4847.7109" y2="344.54291">
+			<stop offset="0" stop-color="#8F9FFF"/>
+			<stop offset="1" stop-color="#77A7FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_14)" transform="translate(-4790 -330)" d="M4844.8252 340.73032C4842.499 343.39731 4841.3804 346.90756 4841.7349 350.42856L4850.9331 349.50229C4850.835 348.52426 4851.1455 347.54916 4851.7915 346.80844L4844.8252 340.73032Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_15" gradientUnits="userSpaceOnUse" x1="4847.7114" y1="344.54291" x2="4847.2104" y2="345.38211">
+			<stop offset="0" stop-color="#77A7FF"/>
+			<stop offset="1" stop-color="#5FB0FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_15)" transform="translate(-4790 -330)" d="M4843.8901 341.94125C4841.8989 344.86606 4841.207 348.4852 4841.979 351.93881L4851.001 349.92172C4850.7866 348.96225 4850.979 347.95737 4851.5322 347.14487L4843.8901 341.94125Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_16" gradientUnits="userSpaceOnUse" x1="4847.2104" y1="345.38211" x2="4846.8135" y2="346.27502">
+			<stop offset="0" stop-color="#5FB0FF"/>
+			<stop offset="1" stop-color="#47B9FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_16)" transform="translate(-4790 -330)" d="M4843.1064 343.25473C4841.4785 346.39633 4841.2227 350.07211 4842.4009 353.40854L4851.1182 350.32993C4850.791 349.40317 4850.8618 348.38217 4851.3145 347.50961L4843.1064 343.25473Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_17" gradientUnits="userSpaceOnUse" x1="4846.8135" y1="346.27502" x2="4846.5259" y2="347.20895">
+			<stop offset="0" stop-color="#47B9FF"/>
+			<stop offset="1" stop-color="#30C2FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_17)" transform="translate(-4790 -330)" d="M4842.4854 344.65219C4841.2432 347.96567 4841.4277 351.64584 4842.9956 354.81821L4851.2832 350.72153C4850.8481 349.84018 4850.7964 348.81821 4851.1416 347.8978L4842.4854 344.65219Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_18" gradientUnits="userSpaceOnUse" x1="4846.5254" y1="347.20895" x2="4846.3516" y2="348.17053">
+			<stop offset="0" stop-color="#30C2FF"/>
+			<stop offset="1" stop-color="#18CAFF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_18)" transform="translate(-4790 -330)" d="M4842.0347 346.11411C4841.1968 349.55209 4841.8188 353.18344 4843.7539 356.14633L4851.4941 351.09067C4850.9565 350.26743 4850.7837 349.25864 4851.0166 348.30405L4842.0347 346.11411Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_19" gradientUnits="userSpaceOnUse" x1="4846.3516" y1="348.17056" x2="4846.293" y2="349.14606">
+			<stop offset="0" stop-color="#18CAFF"/>
+			<stop offset="1" stop-color="#00D3FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_19)" transform="translate(-4790 -330)" d="M4841.7622 347.61899C4841.3398 351.13266 4842.3911 354.66391 4844.6655 357.37485L4851.7471 351.43198C4851.1157 350.67856 4850.8237 349.6976 4850.9409 348.72202L4841.7622 347.61899Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_20" gradientUnits="userSpaceOnUse" x1="4846.293" y1="349.14606" x2="4846.3516" y2="350.12155">
+			<stop offset="0" stop-color="#00D3FF"/>
+			<stop offset="1" stop-color="#18CAFF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_20)" transform="translate(-4790 -330)" d="M4841.6704 349.14584C4841.6704 352.68491 4843.1353 356.06577 4845.7168 358.48569L4852.0391 351.74057C4851.3223 351.06821 4850.9155 350.12875 4850.9155 349.14584L4841.6704 349.14584Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_21" gradientUnits="userSpaceOnUse" x1="4846.3516" y1="350.12155" x2="4846.5259" y2="351.08313">
+			<stop offset="0" stop-color="#18CAFF"/>
+			<stop offset="1" stop-color="#30C2FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_21)" transform="translate(-4790 -330)" d="M4841.7622 350.6727C4842.1841 354.18637 4844.0415 357.3685 4846.8931 359.46323L4852.3662 352.01205C4851.5737 351.43002 4851.0581 350.54623 4850.9409 349.57016L4841.7622 350.6727Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_22" gradientUnits="userSpaceOnUse" x1="4846.5254" y1="351.08313" x2="4846.8135" y2="352.01706">
+			<stop offset="0" stop-color="#30C2FF"/>
+			<stop offset="1" stop-color="#47B9FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_22)" transform="translate(-4790 -330)" d="M4842.0347 352.17807C4842.8726 355.61606 4845.0962 358.55405 4848.1772 360.29379L4852.7227 352.24252C4851.8672 351.75912 4851.2495 350.94321 4851.0166 349.98813L4842.0347 352.17807Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_23" gradientUnits="userSpaceOnUse" x1="4846.8135" y1="352.01703" x2="4847.2104" y2="352.90997">
+			<stop offset="0" stop-color="#47B9FF"/>
+			<stop offset="1" stop-color="#5FB0FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_23)" transform="translate(-4790 -330)" d="M4842.4854 353.63998C4843.7271 356.95346 4846.2852 359.60483 4849.5518 360.96469L4853.1045 352.42905C4852.1973 352.05112 4851.4868 351.31479 4851.1416 350.39438L4842.4854 353.63998Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_24" gradientUnits="userSpaceOnUse" x1="4847.2104" y1="352.90997" x2="4847.7109" y2="353.74918">
+			<stop offset="0" stop-color="#5FB0FF"/>
+			<stop offset="1" stop-color="#77A7FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_24)" transform="translate(-4790 -330)" d="M4843.1064 355.03745C4844.7349 358.17905 4847.5908 360.50668 4850.9966 361.46713L4853.5059 352.5687C4852.5601 352.30161 4851.7666 351.65512 4851.3145 350.78256L4843.1064 355.03745Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_25" gradientUnits="userSpaceOnUse" x1="4847.7109" y1="353.74921" x2="4848.3081" y2="354.52267">
+			<stop offset="0" stop-color="#77A7FF"/>
+			<stop offset="1" stop-color="#8F9FFF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_25)" transform="translate(-4790 -330)" d="M4843.8901 356.35092C4845.8818 359.27621 4848.9951 361.24643 4852.4907 361.79379L4853.9209 352.65952C4852.9497 352.50717 4852.085 351.95981 4851.5322 351.14731L4843.8901 356.35092Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_26" gradientUnits="userSpaceOnUse" x1="4848.3086" y1="354.52267" x2="4848.9937" y2="355.21939">
+			<stop offset="0" stop-color="#8F9FFF"/>
+			<stop offset="1" stop-color="#A796FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_26)" transform="translate(-4790 -330)" d="M4844.8252 357.56186C4847.1509 360.22836 4850.4771 361.81332 4854.0132 361.93979L4854.3438 352.69955C4853.3618 352.6644 4852.438 352.22446 4851.7915 351.48373L4844.8252 357.56186Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_27" gradientUnits="userSpaceOnUse" x1="4848.9937" y1="355.21939" x2="4849.7568" y2="355.82944">
+			<stop offset="0" stop-color="#A796FF"/>
+			<stop offset="1" stop-color="#B490F5"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_27)" transform="translate(-4790 -330)" d="M4845.8975 358.65219C4848.5249 361.02231 4852.0161 362.19907 4855.542 361.90268L4854.7686 352.68979C4853.7891 352.77182 4852.8193 352.44516 4852.0894 351.78647L4845.8975 358.65219Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_28" gradientUnits="userSpaceOnUse" x1="4849.7568" y1="355.82941" x2="4850.5874" y2="356.34402">
+			<stop offset="0" stop-color="#B490F5"/>
+			<stop offset="1" stop-color="#C18AEC"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_28)" transform="translate(-4790 -330)" d="M4847.0923 359.60678C4849.9839 361.64682 4853.5903 362.39877 4857.0557 361.68393L4855.189 352.62875C4854.2266 352.82748 4853.2246 352.6185 4852.4214 352.05209L4847.0923 359.60678Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_29" gradientUnits="userSpaceOnUse" x1="4850.5874" y1="356.34402" x2="4851.4736" y2="356.75586">
+			<stop offset="0" stop-color="#C18AEC"/>
+			<stop offset="1" stop-color="#CD84E2"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_29)" transform="translate(-4790 -330)" d="M4848.3926 360.41245C4851.5068 362.09311 4855.1772 362.40903 4858.5327 361.28647L4855.5991 352.5184C4854.667 352.83041 4853.6475 352.74252 4852.7827 352.27573L4848.3926 360.41245Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_30" gradientUnits="userSpaceOnUse" x1="4851.4741" y1="356.75586" x2="4852.4028" y2="357.05905">
+			<stop offset="0" stop-color="#CD84E2"/>
+			<stop offset="1" stop-color="#DA7ED8"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_30)" transform="translate(-4790 -330)" d="M4849.7798 361.05698C4853.0718 362.35385 4856.7539 362.23032 4859.9517 360.71518L4855.9932 352.35971C4855.105 352.78061 4854.0825 352.81479 4853.168 352.45444L4849.7798 361.05698Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_31" gradientUnits="userSpaceOnUse" x1="4852.4023" y1="357.05908" x2="4853.3608" y2="357.2493">
+			<stop offset="0" stop-color="#DA7ED8"/>
+			<stop offset="1" stop-color="#E777CE"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_31)" transform="translate(-4790 -330)" d="M4851.2334 361.53159C4854.6567 362.42661 4858.2979 361.86459 4861.292 359.97885L4856.3657 352.15512C4855.5342 352.67905 4854.5229 352.8353 4853.5718 352.58627L4851.2334 361.53159Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_32" gradientUnits="userSpaceOnUse" x1="4853.3613" y1="357.24933" x2="4854.3354" y2="357.32385">
+			<stop offset="0" stop-color="#E777CE"/>
+			<stop offset="1" stop-color="#F471C4"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_32)" transform="translate(-4790 -330)" d="M4852.7339 361.82944C4856.2393 362.30942 4859.7876 361.31723 4862.5352 359.08774L4856.7109 351.90756C4855.9478 352.5267 4854.9624 352.80258 4853.9883 352.66928L4852.7339 361.82944Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_33" gradientUnits="userSpaceOnUse" x1="4854.3354" y1="357.32385" x2="4855.3115" y2="357.28165">
+			<stop offset="0" stop-color="#F471C4"/>
+			<stop offset="1" stop-color="#FF6DB9"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_33)" transform="translate(-4790 -330)" d="M4854.2588 361.94614C4857.7969 362.00473 4861.2012 360.59604 4863.6636 358.05502L4857.0244 351.62094C4856.3403 352.32651 4855.395 352.71762 4854.4121 352.70151L4854.2588 361.94614Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_34" gradientUnits="userSpaceOnUse" x1="4855.3115" y1="357.28165" x2="4856.2759" y2="357.12332">
+			<stop offset="0" stop-color="#FF6DB9"/>
+			<stop offset="1" stop-color="#FF78A0"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_34)" transform="translate(-4790 -330)" d="M4855.7866 361.88022C4859.0176 361.54623 4862.001 359.99643 4864.1318 357.54477L4857.1548 351.47885C4856.5625 352.16 4855.7339 352.59067 4854.8364 352.68344L4855.7866 361.88022Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_35" gradientUnits="userSpaceOnUse" x1="4856.2759" y1="357.12332" x2="4857.2144" y2="356.85107">
+			<stop offset="0" stop-color="#FF78A0"/>
+			<stop offset="1" stop-color="#FF8387"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_35)" transform="translate(-4790 -330)" d="M4857.2959 361.63217C4859.9512 361.0311 4862.3457 359.59946 4864.1318 357.54477L4857.1548 351.47885C4856.6587 352.04965 4855.9932 352.4476 4855.2559 352.61459L4857.2959 361.63217Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_36" gradientUnits="userSpaceOnUse" x1="4857.2144" y1="356.85107" x2="4858.1138" y2="356.46884">
+			<stop offset="0" stop-color="#FF8387"/>
+			<stop offset="1" stop-color="#FF8E6E"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_36)" transform="translate(-4790 -330)" d="M4858.7651 361.2059C4860.8389 360.46762 4862.6875 359.20639 4864.1318 357.54477L4857.1548 351.47885C4856.7534 351.94077 4856.2397 352.29086 4855.6636 352.49594L4858.7651 361.2059Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_37" gradientUnits="userSpaceOnUse" x1="4858.1138" y1="356.46884" x2="4858.9609" y2="355.98206">
+			<stop offset="0" stop-color="#FF8E6E"/>
+			<stop offset="1" stop-color="#FF9855"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_37)" transform="translate(-4790 -330)" d="M4860.1729 360.60776C4861.6812 359.85727 4863.0264 358.81625 4864.1318 357.54477L4857.1548 351.47885C4856.8477 351.83237 4856.4736 352.12143 4856.0547 352.32993L4860.1729 360.60776Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_38" gradientUnits="userSpaceOnUse" x1="4858.9609" y1="355.98206" x2="4859.7441" y2="355.39767">
+			<stop offset="0" stop-color="#FF9855"/>
+			<stop offset="1" stop-color="#FFA33C"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_38)" transform="translate(-4790 -330)" d="M4861.499 359.84604C4862.4775 359.20297 4863.3633 358.42856 4864.1318 357.54477L4857.1548 351.47885C4856.9414 351.72446 4856.6953 351.93979 4856.4233 352.11801L4861.499 359.84604Z"/>
+	<defs>
+		<linearGradient id="f2_gradient_39" gradientUnits="userSpaceOnUse" x1="4859.7441" y1="355.39767" x2="4860.4521" y2="354.72406">
+			<stop offset="0" stop-color="#FFA33C"/>
+			<stop offset="1" stop-color="#FFAE23"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f2_gradient_39)" transform="translate(-4790 -330)" d="M4862.7246 358.931C4863.2285 358.5062 4863.6992 358.04233 4864.1318 357.54477L4857.1548 351.47885C4857.0342 351.61703 4856.9038 351.74594 4856.7637 351.86411L4862.7246 358.931Z"/>
+</g><g mask="url(#mask1)">
+	<defs>
+		<linearGradient id="f4_gradient_0" gradientUnits="userSpaceOnUse" x1="4880.3125" y1="343.56805" x2="4879.6045" y2="342.89441">
+			<stop offset="0" stop-color="#FFAE23"/>
+			<stop offset="1" stop-color="#FFA33C"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_0)" transform="translate(-4790 -330)" d="M4883.9922 340.74741C4881.5688 337.95932 4878.0591 336.35385 4874.3652 336.34409L4874.3408 345.59018C4875.3672 345.59262 4876.3418 346.03842 4877.0151 346.81284L4883.9922 340.74741Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_1" gradientUnits="userSpaceOnUse" x1="4879.605" y1="342.89441" x2="4878.8218" y2="342.31003">
+			<stop offset="0" stop-color="#FFA33C"/>
+			<stop offset="1" stop-color="#FF9855"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_1)" transform="translate(-4790 -330)" d="M4882.5854 339.36069C4879.8809 337.07895 4876.3525 336.01889 4872.8384 336.43149L4873.917 345.61411C4874.8931 345.49936 4875.873 345.79428 4876.6245 346.42807L4882.5854 339.36069Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_2" gradientUnits="userSpaceOnUse" x1="4878.8218" y1="342.31003" x2="4877.9741" y2="341.82327">
+			<stop offset="0" stop-color="#FF9855"/>
+			<stop offset="1" stop-color="#FF8E6E"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_2)" transform="translate(-4790 -330)" d="M4881.3594 338.44614C4878.4019 336.50327 4874.7725 335.87143 4871.3325 336.70053L4873.4985 345.68881C4874.4541 345.45883 4875.4624 345.63412 4876.2837 346.17368L4881.3594 338.44614Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_3" gradientUnits="userSpaceOnUse" x1="4877.9741" y1="341.82324" x2="4877.0747" y2="341.44101">
+			<stop offset="0" stop-color="#FF8E6E"/>
+			<stop offset="1" stop-color="#FF8387"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_3)" transform="translate(-4790 -330)" d="M4880.0332 337.68442C4876.8652 336.10825 4873.1865 335.91342 4869.8696 337.14682L4873.0923 345.81284C4874.0137 345.47055 4875.0356 345.52426 4875.9155 345.96225L4880.0332 337.68442Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_4" gradientUnits="userSpaceOnUse" x1="4877.0747" y1="341.44101" x2="4876.1362" y2="341.16879">
+			<stop offset="0" stop-color="#FF8387"/>
+			<stop offset="1" stop-color="#FF78A0"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_4)" transform="translate(-4790 -330)" d="M4878.6255 337.08578C4875.2925 335.89877 4871.6162 336.14487 4868.4707 337.76498L4872.7036 345.98471C4873.5776 345.53452 4874.5986 345.46616 4875.5244 345.79623L4878.6255 337.08578Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_5" gradientUnits="userSpaceOnUse" x1="4876.1367" y1="341.16879" x2="4875.1724" y2="341.01044">
+			<stop offset="0" stop-color="#FF78A0"/>
+			<stop offset="1" stop-color="#FF6DB9"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_5)" transform="translate(-4790 -330)" d="M4877.1567 336.66C4873.7056 335.87875 4870.085 336.56137 4867.1553 338.54526L4872.3384 346.20151C4873.1523 345.65024 4874.1577 345.46078 4875.1162 345.67758L4877.1567 336.66Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_6" gradientUnits="userSpaceOnUse" x1="4875.1724" y1="341.01044" x2="4874.1963" y2="340.96826">
+			<stop offset="0" stop-color="#FF6DB9"/>
+			<stop offset="1" stop-color="#F471C4"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_6)" transform="translate(-4790 -330)" d="M4875.6475 336.41196C4872.1279 336.04819 4868.6147 337.15805 4865.9424 339.4769L4872.0015 346.4603C4872.7437 345.81577 4873.7197 345.50766 4874.6973 345.60873L4875.6475 336.41196Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_7" gradientUnits="userSpaceOnUse" x1="4874.1963" y1="340.96823" x2="4873.2222" y2="341.04279">
+			<stop offset="0" stop-color="#F471C4"/>
+			<stop offset="1" stop-color="#E777CE"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_7)" transform="translate(-4790 -330)" d="M4874.1196 336.34604C4870.5815 336.40463 4867.2256 337.92514 4864.8491 340.54672L4871.6978 346.75717C4872.3579 346.02914 4873.29 345.60678 4874.2729 345.59067L4874.1196 336.34604Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_8" gradientUnits="userSpaceOnUse" x1="4873.2217" y1="341.04279" x2="4872.2632" y2="341.233">
+			<stop offset="0" stop-color="#E777CE"/>
+			<stop offset="1" stop-color="#DA7ED8"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_8)" transform="translate(-4790 -330)" d="M4872.5942 336.46274C4869.0889 336.94321 4865.9385 338.85287 4863.8911 341.73911L4871.4316 347.08871C4872 346.28696 4872.8755 345.7562 4873.8491 345.62289L4872.5942 336.46274Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_9" gradientUnits="userSpaceOnUse" x1="4872.2637" y1="341.23303" x2="4871.3345" y2="341.53622">
+			<stop offset="0" stop-color="#DA7ED8"/>
+			<stop offset="1" stop-color="#CD84E2"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_9)" transform="translate(-4790 -330)" d="M4871.0942 336.76059C4867.6709 337.65561 4864.771 339.92758 4863.0825 343.03745L4871.207 347.44907C4871.6758 346.5853 4872.4814 345.95395 4873.4326 345.70541L4871.0942 336.76059Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_10" gradientUnits="userSpaceOnUse" x1="4871.3345" y1="341.53622" x2="4870.4482" y2="341.94806">
+			<stop offset="0" stop-color="#CD84E2"/>
+			<stop offset="1" stop-color="#C18AEC"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_10)" transform="translate(-4790 -330)" d="M4869.6401 337.2352C4866.3481 338.53207 4863.7397 341.13364 4862.4341 344.4227L4871.0269 347.83432C4871.3896 346.92026 4872.1143 346.1976 4873.0283 345.83725L4869.6401 337.2352Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_11" gradientUnits="userSpaceOnUse" x1="4870.4482" y1="341.94806" x2="4869.6177" y2="342.46268">
+			<stop offset="0" stop-color="#C18AEC"/>
+			<stop offset="1" stop-color="#B490F5"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_11)" transform="translate(-4790 -330)" d="M4868.2534 337.87973C4865.1392 339.55991 4862.8599 342.45444 4861.9561 345.87582L4870.894 348.23764C4871.145 347.28745 4871.7783 346.48325 4872.6431 346.01645L4868.2534 337.87973Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_12" gradientUnits="userSpaceOnUse" x1="4869.6177" y1="342.46268" x2="4868.8545" y2="343.07269">
+			<stop offset="0" stop-color="#B490F5"/>
+			<stop offset="1" stop-color="#A796FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_12)" transform="translate(-4790 -330)" d="M4866.9531 338.68539C4864.0615 340.72495 4862.1436 343.87094 4861.6543 347.37534L4870.8101 348.65414C4870.9463 347.68051 4871.479 346.80698 4872.2822 346.24008L4866.9531 338.68539Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_13" gradientUnits="userSpaceOnUse" x1="4868.854" y1="343.07269" x2="4868.1689" y2="343.76944">
+			<stop offset="0" stop-color="#A796FF"/>
+			<stop offset="1" stop-color="#8F9FFF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_13)" transform="translate(-4790 -330)" d="M4865.7583 339.63998C4863.1309 342.0101 4861.6016 345.36215 4861.5337 348.90024L4870.7769 349.07797C4870.7954 348.09506 4871.2202 347.16391 4871.9502 346.50522L4865.7583 339.63998Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_14" gradientUnits="userSpaceOnUse" x1="4868.1689" y1="343.76944" x2="4867.5718" y2="344.54291">
+			<stop offset="0" stop-color="#8F9FFF"/>
+			<stop offset="1" stop-color="#77A7FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_14)" transform="translate(-4790 -330)" d="M4864.6855 340.73032C4862.3599 343.39731 4861.2412 346.90756 4861.5957 350.42856L4870.7939 349.50229C4870.6953 348.52426 4871.0063 347.54916 4871.6523 346.80844L4864.6855 340.73032Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_15" gradientUnits="userSpaceOnUse" x1="4867.5718" y1="344.54291" x2="4867.0713" y2="345.38211">
+			<stop offset="0" stop-color="#77A7FF"/>
+			<stop offset="1" stop-color="#5FB0FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_15)" transform="translate(-4790 -330)" d="M4863.751 341.94125C4861.7593 344.86606 4861.0674 348.4852 4861.8394 351.93881L4870.8618 349.92172C4870.6475 348.96225 4870.8394 347.95737 4871.3926 347.14487L4863.751 341.94125Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_16" gradientUnits="userSpaceOnUse" x1="4867.0708" y1="345.38211" x2="4866.6738" y2="346.27502">
+			<stop offset="0" stop-color="#5FB0FF"/>
+			<stop offset="1" stop-color="#47B9FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_16)" transform="translate(-4790 -330)" d="M4862.9673 343.25473C4861.3389 346.39633 4861.0835 350.07211 4862.2617 353.40854L4870.979 350.32993C4870.6519 349.40317 4870.7227 348.38217 4871.1748 347.50961L4862.9673 343.25473Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_17" gradientUnits="userSpaceOnUse" x1="4866.6738" y1="346.27502" x2="4866.3862" y2="347.20895">
+			<stop offset="0" stop-color="#47B9FF"/>
+			<stop offset="1" stop-color="#30C2FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_17)" transform="translate(-4790 -330)" d="M4862.3457 344.65219C4861.1035 347.96567 4861.2886 351.64584 4862.8564 354.81821L4871.144 350.72153C4870.7085 349.84018 4870.6572 348.81821 4871.0024 347.8978L4862.3457 344.65219Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_18" gradientUnits="userSpaceOnUse" x1="4866.3862" y1="347.20895" x2="4866.2124" y2="348.17053">
+			<stop offset="0" stop-color="#30C2FF"/>
+			<stop offset="1" stop-color="#18CAFF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_18)" transform="translate(-4790 -330)" d="M4861.8955 346.11411C4861.0576 349.55209 4861.6797 353.18344 4863.6147 356.14633L4871.3545 351.09067C4870.8174 350.26743 4870.6445 349.25864 4870.877 348.30405L4861.8955 346.11411Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_19" gradientUnits="userSpaceOnUse" x1="4866.2119" y1="348.17056" x2="4866.1538" y2="349.14606">
+			<stop offset="0" stop-color="#18CAFF"/>
+			<stop offset="1" stop-color="#00D3FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_19)" transform="translate(-4790 -330)" d="M4861.6226 347.61899C4861.2007 351.13266 4862.2515 354.66391 4864.5259 357.37485L4871.6079 351.43198C4870.9761 350.67856 4870.6841 349.6976 4870.8013 348.72202L4861.6226 347.61899Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_20" gradientUnits="userSpaceOnUse" x1="4866.1538" y1="349.14606" x2="4866.2119" y2="350.12155">
+			<stop offset="0" stop-color="#00D3FF"/>
+			<stop offset="1" stop-color="#18CAFF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_20)" transform="translate(-4790 -330)" d="M4861.5312 349.14584C4861.5312 352.68491 4862.9961 356.06577 4865.5771 358.48569L4871.8999 351.74057C4871.1831 351.06821 4870.7759 350.12875 4870.7759 349.14584L4861.5312 349.14584Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_21" gradientUnits="userSpaceOnUse" x1="4866.2119" y1="350.12155" x2="4866.3862" y2="351.08313">
+			<stop offset="0" stop-color="#18CAFF"/>
+			<stop offset="1" stop-color="#30C2FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_21)" transform="translate(-4790 -330)" d="M4861.6226 350.6727C4862.0444 354.18637 4863.9019 357.3685 4866.7534 359.46323L4872.2266 352.01205C4871.4346 351.43002 4870.9185 350.54623 4870.8013 349.57016L4861.6226 350.6727Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_22" gradientUnits="userSpaceOnUse" x1="4866.3862" y1="351.08313" x2="4866.6743" y2="352.01706">
+			<stop offset="0" stop-color="#30C2FF"/>
+			<stop offset="1" stop-color="#47B9FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_22)" transform="translate(-4790 -330)" d="M4861.8955 352.17807C4862.7334 355.61606 4864.957 358.55405 4868.0381 360.29379L4872.5835 352.24252C4871.7275 351.75912 4871.1099 350.94321 4870.877 349.98813L4861.8955 352.17807Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_23" gradientUnits="userSpaceOnUse" x1="4866.6738" y1="352.01703" x2="4867.0713" y2="352.90997">
+			<stop offset="0" stop-color="#47B9FF"/>
+			<stop offset="1" stop-color="#5FB0FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_23)" transform="translate(-4790 -330)" d="M4862.3457 353.63998C4863.5879 356.95346 4866.146 359.60483 4869.4126 360.96469L4872.9653 352.42905C4872.0576 352.05112 4871.3472 351.31479 4871.0024 350.39438L4862.3457 353.63998Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_24" gradientUnits="userSpaceOnUse" x1="4867.0713" y1="352.90997" x2="4867.5718" y2="353.74918">
+			<stop offset="0" stop-color="#5FB0FF"/>
+			<stop offset="1" stop-color="#77A7FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_24)" transform="translate(-4790 -330)" d="M4862.9673 355.03745C4864.5957 358.17905 4867.4517 360.50668 4870.8569 361.46713L4873.3667 352.5687C4872.4204 352.30161 4871.6274 351.65512 4871.1748 350.78256L4862.9673 355.03745Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_25" gradientUnits="userSpaceOnUse" x1="4867.5718" y1="353.74921" x2="4868.1689" y2="354.52267">
+			<stop offset="0" stop-color="#77A7FF"/>
+			<stop offset="1" stop-color="#8F9FFF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_25)" transform="translate(-4790 -330)" d="M4863.751 356.35092C4865.7422 359.27621 4868.8555 361.24643 4872.3516 361.79379L4873.7817 352.65952C4872.8105 352.50717 4871.9458 351.95981 4871.3926 351.14731L4863.751 356.35092Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_26" gradientUnits="userSpaceOnUse" x1="4868.1689" y1="354.52267" x2="4868.854" y2="355.21939">
+			<stop offset="0" stop-color="#8F9FFF"/>
+			<stop offset="1" stop-color="#A796FF"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_26)" transform="translate(-4790 -330)" d="M4864.6855 357.56186C4867.0117 360.22836 4870.3379 361.81332 4873.874 361.93979L4874.2046 352.69955C4873.2222 352.6644 4872.2983 352.22446 4871.6523 351.48373L4864.6855 357.56186Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_27" gradientUnits="userSpaceOnUse" x1="4868.8545" y1="355.21939" x2="4869.6177" y2="355.82944">
+			<stop offset="0" stop-color="#A796FF"/>
+			<stop offset="1" stop-color="#B490F5"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_27)" transform="translate(-4790 -330)" d="M4865.7583 358.65219C4868.3857 361.02231 4871.877 362.19907 4875.4028 361.90268L4874.6294 352.68979C4873.6499 352.77182 4872.6802 352.44516 4871.9502 351.78647L4865.7583 358.65219Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_28" gradientUnits="userSpaceOnUse" x1="4869.6177" y1="355.82941" x2="4870.4482" y2="356.34402">
+			<stop offset="0" stop-color="#B490F5"/>
+			<stop offset="1" stop-color="#C18AEC"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_28)" transform="translate(-4790 -330)" d="M4866.9531 359.60678C4869.8442 361.64682 4873.4512 362.39877 4876.9165 361.68393L4875.0498 352.62875C4874.0869 352.82748 4873.0854 352.6185 4872.2822 352.05209L4866.9531 359.60678Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_29" gradientUnits="userSpaceOnUse" x1="4870.4482" y1="356.34402" x2="4871.3345" y2="356.75586">
+			<stop offset="0" stop-color="#C18AEC"/>
+			<stop offset="1" stop-color="#CD84E2"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_29)" transform="translate(-4790 -330)" d="M4868.2534 360.41245C4871.3672 362.09311 4875.0381 362.40903 4878.3936 361.28647L4875.46 352.5184C4874.5278 352.83041 4873.5083 352.74252 4872.6431 352.27573L4868.2534 360.41245Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_30" gradientUnits="userSpaceOnUse" x1="4871.3345" y1="356.75586" x2="4872.2632" y2="357.05905">
+			<stop offset="0" stop-color="#CD84E2"/>
+			<stop offset="1" stop-color="#DA7ED8"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_30)" transform="translate(-4790 -330)" d="M4869.6401 361.05698C4872.9326 362.35385 4876.6147 362.23032 4879.812 360.71518L4875.854 352.35971C4874.9658 352.78061 4873.9429 352.81479 4873.0283 352.45444L4869.6401 361.05698Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_31" gradientUnits="userSpaceOnUse" x1="4872.2632" y1="357.05908" x2="4873.2217" y2="357.2493">
+			<stop offset="0" stop-color="#DA7ED8"/>
+			<stop offset="1" stop-color="#E777CE"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_31)" transform="translate(-4790 -330)" d="M4871.0942 361.53159C4874.5176 362.42661 4878.1587 361.86459 4881.1528 359.97885L4876.2266 352.15512C4875.3945 352.67905 4874.3833 352.8353 4873.4326 352.58627L4871.0942 361.53159Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_32" gradientUnits="userSpaceOnUse" x1="4873.2217" y1="357.24933" x2="4874.1958" y2="357.32385">
+			<stop offset="0" stop-color="#E777CE"/>
+			<stop offset="1" stop-color="#F471C4"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_32)" transform="translate(-4790 -330)" d="M4872.5942 361.82944C4876.1001 362.30942 4879.6479 361.31723 4882.396 359.08774L4876.5718 351.90756C4875.8086 352.5267 4874.8228 352.80258 4873.8491 352.66928L4872.5942 361.82944Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_33" gradientUnits="userSpaceOnUse" x1="4874.1963" y1="357.32385" x2="4875.1724" y2="357.28165">
+			<stop offset="0" stop-color="#F471C4"/>
+			<stop offset="1" stop-color="#FF6DB9"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_33)" transform="translate(-4790 -330)" d="M4874.1196 361.94614C4877.6572 362.00473 4881.0615 360.59604 4883.5239 358.05502L4876.8853 351.62094C4876.2012 352.32651 4875.2554 352.71762 4874.2729 352.70151L4874.1196 361.94614Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_34" gradientUnits="userSpaceOnUse" x1="4875.1724" y1="357.28165" x2="4876.1367" y2="357.12332">
+			<stop offset="0" stop-color="#FF6DB9"/>
+			<stop offset="1" stop-color="#FF78A0"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_34)" transform="translate(-4790 -330)" d="M4875.6475 361.88022C4878.8784 361.54623 4881.8613 359.99643 4883.9922 357.54477L4877.0151 351.47885C4876.4233 352.16 4875.5947 352.59067 4874.6973 352.68344L4875.6475 361.88022Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_35" gradientUnits="userSpaceOnUse" x1="4876.1362" y1="357.12332" x2="4877.0747" y2="356.85107">
+			<stop offset="0" stop-color="#FF78A0"/>
+			<stop offset="1" stop-color="#FF8387"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_35)" transform="translate(-4790 -330)" d="M4877.1567 361.63217C4879.812 361.0311 4882.2065 359.59946 4883.9922 357.54477L4877.0151 351.47885C4876.519 352.04965 4875.854 352.4476 4875.1162 352.61459L4877.1567 361.63217Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_36" gradientUnits="userSpaceOnUse" x1="4877.0752" y1="356.85107" x2="4877.9741" y2="356.46884">
+			<stop offset="0" stop-color="#FF8387"/>
+			<stop offset="1" stop-color="#FF8E6E"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_36)" transform="translate(-4790 -330)" d="M4878.6255 361.2059C4880.6997 360.46762 4882.5479 359.20639 4883.9922 357.54477L4877.0151 351.47885C4876.6143 351.94077 4876.1006 352.29086 4875.5244 352.49594L4878.6255 361.2059Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_37" gradientUnits="userSpaceOnUse" x1="4877.9746" y1="356.46884" x2="4878.8218" y2="355.98206">
+			<stop offset="0" stop-color="#FF8E6E"/>
+			<stop offset="1" stop-color="#FF9855"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_37)" transform="translate(-4790 -330)" d="M4880.0332 360.60776C4881.5415 359.85727 4882.8872 358.81625 4883.9922 357.54477L4877.0151 351.47885C4876.708 351.83237 4876.3345 352.12143 4875.9155 352.32993L4880.0332 360.60776Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_38" gradientUnits="userSpaceOnUse" x1="4878.8213" y1="355.98206" x2="4879.6045" y2="355.39767">
+			<stop offset="0" stop-color="#FF9855"/>
+			<stop offset="1" stop-color="#FFA33C"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_38)" transform="translate(-4790 -330)" d="M4881.3594 359.84604C4882.3384 359.20297 4883.2241 358.42856 4883.9922 357.54477L4877.0151 351.47885C4876.8018 351.72446 4876.5557 351.93979 4876.2837 352.11801L4881.3594 359.84604Z"/>
+	<defs>
+		<linearGradient id="f4_gradient_39" gradientUnits="userSpaceOnUse" x1="4879.605" y1="355.39767" x2="4880.313" y2="354.72406">
+			<stop offset="0" stop-color="#FFA33C"/>
+			<stop offset="1" stop-color="#FFAE23"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#f4_gradient_39)" transform="translate(-4790 -330)" d="M4882.5854 358.931C4883.0894 358.5062 4883.5596 358.04233 4883.9922 357.54477L4877.0151 351.47885C4876.895 351.61703 4876.7642 351.74594 4876.6245 351.86411L4882.5854 358.931Z"/>
+</g></svg>

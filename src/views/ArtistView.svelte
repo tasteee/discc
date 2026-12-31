@@ -1,11 +1,10 @@
 <script lang="ts">
-	import { moveTrack } from '../data/studio.svelte'
+	import { movePlaylist, moveTrack } from '../data/studio.svelte'
 	import type { ArtistT, CatalogTrackT, PlaylistT } from '../data/types'
 	import { openNewPlaylist, openProfile, openUpload } from '../owner/owner-dialogs.svelte'
 	import Icon from '../parts/Icon.svelte'
 	import IconButton from '../parts/IconButton.svelte'
 	import MediaHeader from '../parts/MediaHeader.svelte'
-	import PlaylistGrid from '../parts/PlaylistGrid.svelte'
 	import PlaylistList from '../parts/PlaylistList.svelte'
 	import Section from '../parts/Section.svelte'
 	import ShareButton from '../parts/ShareButton.svelte'
@@ -98,28 +97,38 @@
 	</z-empty-state>
 {/snippet}
 
-<Page title={props.artist.name}>
+<Page title={props.artist.name} isFixed>
 	<MediaHeader title={props.artist.name} image={props.artist.avatarUrl} fallbackIcon="user" description={props.artist.bio} {actions} footer={isBlank ? setUp : hasLinks ? links : undefined} />
 	{#if isSideBySide}
-		<z-grid columns="minmax(0, 1fr) 20rem" gap="12" aligns-y="start">
-			<Section title="Tracks" count={props.tracks.length} action={addTracks}>{@render tracks()}</Section>
-			<Section title="Playlists" count={props.playlists.length} action={addPlaylist}>
+		<z-grid class="library" columns="minmax(0, 1fr) 20rem" rows="minmax(0, 1fr)" gap="12">
+			<Section title="Tracks" scrollKey="tracks" count={props.tracks.length} action={addTracks}>{@render tracks()}</Section>
+			<Section title="Playlists" scrollKey="playlists" count={props.playlists.length} action={addPlaylist}>
 				{#if hasPlaylists}
-					<PlaylistList playlists={props.playlists} />
+					<PlaylistList playlists={props.playlists} isOwner={props.isOwner} onMove={props.isOwner ? movePlaylist : undefined} />
 				{:else}
 					{@render noPlaylists()}
 				{/if}
 			</Section>
 		</z-grid>
 	{:else}
-		<Section title={hasTabs ? 'Music' : 'Tracks'} count={hasTabs ? undefined : props.tracks.length} tabs={hasTabs ? tabs : undefined} tab={currentTab} onTabChange={replaceTab} action={isPlaylistsTab ? addPlaylist : addTracks}>
+		{#snippet tabContent()}
 			{#if !isPlaylistsTab}
 				{@render tracks()}
 			{:else if hasPlaylists}
-				<PlaylistGrid playlists={props.playlists} />
+				<PlaylistList playlists={props.playlists} isOwner={props.isOwner} onMove={props.isOwner ? movePlaylist : undefined} />
 			{:else}
 				{@render noPlaylists()}
 			{/if}
+		{/snippet}
+		<Section title={hasTabs ? 'Music' : 'Tracks'} scrollKey={currentTab} count={hasTabs ? undefined : props.tracks.length} tabs={hasTabs ? tabs : undefined} tab={currentTab} onTabChange={replaceTab} action={isPlaylistsTab ? addPlaylist : addTracks}>
+			{@render tabContent()}
 		</Section>
 	{/if}
 </Page>
+
+<style>
+	.library {
+		flex: 1;
+		min-height: 0;
+	}
+</style>

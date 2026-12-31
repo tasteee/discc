@@ -6,6 +6,7 @@
 		title: string
 		// Forms sit in a narrow column.
 		size?: string
+		isFixed?: boolean
 		children: Snippet
 	}
 
@@ -18,10 +19,16 @@
 	})
 </script>
 
-<z-container size="72rem" {gutter}>
-	<z-container size={props.size ?? '100%'} gutter="0">
-		<z-column gap={viewport.isCompact ? '4' : '6'} padding-y={viewport.isCompact ? '4' : '6'}>
+<z-container size="72rem" {gutter} class={props.isFixed ? 'fixed' : undefined}>
+	<z-container size={props.size ?? '100%'} gutter="0" class={props.isFixed ? 'fixed' : undefined}>
+		<z-column is-full-height={props.isFixed} gap={viewport.isCompact ? '4' : '6'} padding-y={viewport.isCompact ? '4' : '6'}>
 			{@render props.children()}
 		</z-column>
 	</z-container>
 </z-container>
+
+<style>
+	.fixed {
+		height: 100%;
+	}
+</style>

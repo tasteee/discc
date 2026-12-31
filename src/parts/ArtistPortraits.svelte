@@ -6,18 +6,65 @@
 	import Icon from './Icon.svelte'
 
 	// Positions refer to the 4 × 2 image of placeholder portraits.
-	// drop, depth and drift [x, y, z] are fractions of the portrait size. Each tile
-	// drifts along its own line and sways on a separate clock, so no two move alike.
+	// drop, depth and drift [x, y, z] are fractions of the record size. Each record
+	// drifts along its own line and tilts around a different resting angle.
 	// Depth curves the row toward the viewer at its ends, which opens it up in perspective.
 	const portraits = [
-		{ position: '0% 0%', tilt: -13, yaw: 16, drop: 0.16, depth: 0.45, drift: [0.03, -0.08, 0.2], roll: 2.4, driftTime: 6.1, swayTime: 8.3 },
-		{ position: '33.333% 0%', tilt: -8, yaw: -12, drop: 0, depth: 0.2, drift: [-0.035, 0.07, 0.24], roll: -2, driftTime: 7.4, swayTime: 5.9 },
-		{ position: '100% 0%', tilt: -5, yaw: 10, drop: 0.05, depth: 0.05, drift: [0.04, 0.06, -0.22], roll: 2.8, driftTime: 5.6, swayTime: 7.7 },
-		{ position: '66.667% 0%', tilt: 1, yaw: -6, drop: -0.1, depth: -0.15, drift: [-0.025, -0.09, 0.18], roll: -2.2, driftTime: 8.2, swayTime: 6.4 },
-		{ position: '0% 100%', tilt: 4, yaw: 11, drop: 0.04, depth: 0, drift: [-0.04, 0.075, -0.2], roll: 2, driftTime: 6.7, swayTime: 9.1 },
-		{ position: '66.667% 100%', tilt: 9, yaw: -11, drop: -0.01, depth: 0.25, drift: [0.035, -0.065, 0.25], roll: -2.6, driftTime: 5.9, swayTime: 7.1 },
-		{ position: '100% 100%', tilt: 13, yaw: -15, drop: 0.15, depth: 0.5, drift: [-0.03, -0.085, -0.18], roll: 2.2, driftTime: 7.8, swayTime: 6.8 }
+		{ position: '0% 0%', tilt: -13, yaw: 16, drop: 0.16, depth: 0.45, drift: [0.03, -0.08, 0.2], driftTime: 6.1 },
+		{ position: '33.333% 0%', tilt: -8, yaw: -12, drop: 0, depth: 0.2, drift: [-0.035, 0.07, 0.24], driftTime: 7.4 },
+		{ position: '100% 0%', tilt: -5, yaw: 10, drop: 0.05, depth: 0.05, drift: [0.04, 0.06, -0.22], driftTime: 5.6 },
+		{ position: '66.667% 0%', tilt: 1, yaw: -6, drop: -0.1, depth: -0.15, drift: [-0.025, -0.09, 0.18], driftTime: 8.2 },
+		{ position: '0% 100%', tilt: 4, yaw: 11, drop: 0.04, depth: 0, drift: [-0.04, 0.075, -0.2], driftTime: 6.7 },
+		{ position: '66.667% 100%', tilt: 9, yaw: -11, drop: -0.01, depth: 0.25, drift: [0.035, -0.065, 0.25], driftTime: 5.9 },
+		{ position: '100% 100%', tilt: 13, yaw: -15, drop: 0.15, depth: 0.5, drift: [-0.03, -0.085, -0.18], driftTime: 7.8 }
 	]
+
+	const vary = (amount: number) => (Math.random() * 2 - 1) * amount
+
+	const animateTilt = (record: HTMLElement, tilt: number, yaw: number) => {
+		const motion = matchMedia('(prefers-reduced-motion: reduce)')
+		let animation: Animation | undefined
+		let shadeAngle = yaw > 0 ? -90 : 90
+
+		const pose = (roll: number, turn: number, pitch: number): Keyframe => {
+			const angle = Math.atan2(-turn, -pitch) * 180 / Math.PI
+			// Keep the shadow moving across the shortest arc between poses.
+			shadeAngle += ((angle - shadeAngle) % 360 + 540) % 360 - 180
+			return {
+				transform: `rotateZ(${roll}deg) rotateY(${turn}deg) rotateX(${pitch}deg)`,
+				'--record-shade-angle': `${shadeAngle}deg`,
+				'--record-shade-strength': Math.min(0.52, Math.hypot(turn, pitch) / 46)
+			}
+		}
+
+		let current = pose(tilt, yaw, 3)
+		const sway = () => {
+			if (motion.matches) return
+			const next = pose(tilt + vary(5), yaw * 0.57 + vary(13), vary(21))
+			const previous = animation
+			animation = record.animate([current, next], {
+				duration: 4900 + vary(1700),
+				easing: 'ease-in-out',
+				fill: 'forwards'
+			})
+			current = next
+			previous?.cancel()
+			void animation.finished.then(sway, () => {})
+		}
+
+		const syncMotion = () => {
+			animation?.cancel()
+			current = pose(tilt, yaw, 3)
+			sway()
+		}
+
+		motion.addEventListener('change', syncMotion)
+		sway()
+		return () => {
+			motion.removeEventListener('change', syncMotion)
+			animation?.cancel()
+		}
+	}
 
 	let artists = $state<HomeArtistT[]>([])
 	const playingId = $derived(($player.isPlaying || $player.isLoading) ? $player.track?.id : undefined)
@@ -32,8 +79,26 @@
 	})
 </script>
 
+{#snippet vinyl(artist: HomeArtistT | undefined, isPlaying: boolean, portrait: typeof portraits[number])}
+	<span class="vinyl" aria-hidden="true" {@attach (record) => animateTilt(record, portrait.tilt, portrait.yaw)}>
+		<span class="label">
+			{#if artist?.avatarUrl || artist?.track.artwork}
+				<img
+					class="artist-photo"
+					src={artist.avatarUrl || artist.track.artwork}
+					alt=""
+					onerror={(event) => event.currentTarget.setAttribute('hidden', '')}
+				/>
+			{/if}
+		</span>
+		{#if artist}
+			<span class="play-icon"><Icon name={isPlaying ? 'pause' : 'play'} size="sm" /></span>
+		{/if}
+	</span>
+{/snippet}
+
 <div
-	class="artist-portraits"
+	class="artist-records"
 	role={artists.length ? 'group' : undefined}
 	aria-label={artists.length ? 'Listen to artists on discc' : undefined}
 	aria-hidden={artists.length === 0}
@@ -43,7 +108,7 @@
 		{const artist = $derived(artists[index])}
 		{const isPlaying = $derived(artist !== undefined && playingId === artist.track.id)}
 		<div
-			class="artist-tile"
+			class="record-slot"
 			style:--position={portrait.position}
 			style:--tilt={`${portrait.tilt}deg`}
 			style:--yaw={`${portrait.yaw}deg`}
@@ -52,9 +117,7 @@
 			style:--drift-x={portrait.drift[0]}
 			style:--drift-y={portrait.drift[1]}
 			style:--drift-z={portrait.drift[2]}
-			style:--roll={`${portrait.roll}deg`}
 			style:--drift-time={`${portrait.driftTime}s`}
-			style:--sway-time={`${portrait.swayTime}s`}
 		>
 			{#if artist}
 				<button
@@ -63,49 +126,48 @@
 					aria-label={`${isPlaying ? 'Pause' : 'Play'} ${artist.track.title} by ${artist.track.artist}`}
 					onclick={() => player.playTrack(artist.track)}
 				>
-					<span class="portrait">
-						{#if artist.avatarUrl || artist.track.artwork}
-							<img
-								class="artist-photo"
-								src={artist.avatarUrl || artist.track.artwork}
-								alt=""
-								onerror={(event) => event.currentTarget.setAttribute('hidden', '')}
-							/>
-						{/if}
-						<span class="play-overlay" aria-hidden="true">
-							<span class="play-icon"><Icon name={isPlaying ? 'pause' : 'play'} size="sm" /></span>
-						</span>
-					</span>
+					{@render vinyl(artist, isPlaying, portrait)}
 				</button>
 			{:else}
-				<span class="portrait" aria-hidden="true"></span>
+				{@render vinyl(undefined, false, portrait)}
 			{/if}
 		</div>
 	{/each}
 </div>
 
 <style>
-	.artist-portraits {
-		--portrait-size: clamp(2rem, 10vw, 7.5rem);
-		--portrait-gap: calc(var(--portrait-size) * 0.2);
+	@property --record-shade-angle {
+		syntax: '<angle>';
+		inherits: true;
+		initial-value: 225deg;
+	}
+
+	@property --record-shade-strength {
+		syntax: '<number>';
+		inherits: true;
+		initial-value: 0.24;
+	}
+
+	.artist-records {
+		--record-size: clamp(3rem, 10vw, 7.75rem);
+		--record-gap: calc(var(--record-size) * 0.18);
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: var(--portrait-gap);
+		gap: var(--record-gap);
 		isolation: isolate;
-		perspective: calc(var(--portrait-size) * 8);
-		min-width: 0;
-		min-height: calc(var(--portrait-size) * 1.56);
+		perspective: calc(var(--record-size) * 9);
+		min-height: calc(var(--record-size) * 1.47);
 	}
 
-	.artist-tile {
+	.record-slot {
 		position: relative;
-		flex: 0 0 var(--portrait-size);
-		width: var(--portrait-size);
+		flex: 0 0 var(--record-size);
+		width: var(--record-size);
 		transform-style: preserve-3d;
 	}
 
-	.artist-tile:has(.artist-button:hover, .artist-button:focus-visible) {
+	.record-slot:has(.artist-button:hover, .artist-button:focus-visible, .is-playing) {
 		z-index: 1;
 	}
 
@@ -114,52 +176,80 @@
 		width: 100%;
 		padding: 0;
 		border: 0;
-		border-radius: var(--artist-photo-radius);
+		border-radius: var(--radius-full);
 		background: none;
 		color: white;
 		cursor: pointer;
 		transform-style: preserve-3d;
 	}
 
-	.portrait {
-		display: block;
+	.artist-button:focus-visible {
+		outline: 2px solid var(--border-focus);
+		outline-offset: 5px;
+	}
+
+	.vinyl {
+		display: grid;
+		place-items: center;
 		position: relative;
 		aspect-ratio: 1;
-		border-radius: var(--artist-photo-radius);
-		overflow: hidden;
-		background: var(--surface-subtle) var(--portraits-image) var(--position) / 400% 200% no-repeat;
-		box-shadow: 0 9px 20px -8px rgb(25 26 21 / 37%), 0 2px 7px -3px rgb(25 26 21 / 22%);
+		border-radius: var(--radius-full);
+		background:
+			radial-gradient(circle closest-side, transparent 51%, #0005 54%, transparent 57% 65%, #0005 68%, transparent 71% 79%, #0005 82%, transparent 85% 92%, #0006 96%, #fff2 99%, transparent),
+			conic-gradient(from 12deg, #16161d, #363541 45deg, #17161d 94deg, #25242d 132deg, #121217 172deg, #37353f 224deg, #17161d 270deg, #141319 324deg, #16161d);
+		box-shadow: inset 0 0 0 1px #fff3, 0 13px 20px -10px #0a091967, 0 3px 7px -2px #0a09194a;
 		transform-origin: center 65%;
-		translate: 0 calc(var(--portrait-size) * var(--drop)) calc(var(--portrait-size) * var(--depth));
+		translate: 0 calc(var(--record-size) * var(--drop)) calc(var(--record-size) * var(--depth));
 		transform: rotateZ(var(--tilt)) rotateY(var(--yaw)) rotateX(3deg);
-		/* Negative delays start every tile partway through its own path. */
-		animation:
-			portrait-drift var(--drift-time) calc(var(--sway-time) * -0.7) ease-in-out infinite alternate,
-			portrait-sway var(--sway-time) calc(var(--drift-time) * -0.6) ease-in-out infinite alternate;
+		animation: record-drift var(--drift-time) calc(var(--drift-time) * -0.7) ease-in-out infinite alternate;
 	}
 
-	@keyframes portrait-drift {
+	.vinyl::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: linear-gradient(var(--record-shade-angle), #020205 5%, #05050b88 29%, transparent 67%);
+		opacity: var(--record-shade-strength);
+	}
+
+	@keyframes record-drift {
 		from {
 			translate:
-				calc(var(--portrait-size) * var(--drift-x) * -1)
-				calc(var(--portrait-size) * (var(--drop) - var(--drift-y)))
-				calc(var(--portrait-size) * (var(--depth) - var(--drift-z)));
+				calc(var(--record-size) * var(--drift-x))
+				calc(var(--record-size) * (var(--drop) - var(--drift-y)))
+				calc(var(--record-size) * (var(--depth) - var(--drift-z)));
 		}
 		to {
 			translate:
-				calc(var(--portrait-size) * var(--drift-x))
-				calc(var(--portrait-size) * (var(--drop) + var(--drift-y)))
-				calc(var(--portrait-size) * (var(--depth) + var(--drift-z)));
+				calc(var(--record-size) * var(--drift-x) * -1)
+				calc(var(--record-size) * (var(--drop) + var(--drift-y)))
+				calc(var(--record-size) * (var(--depth) + var(--drift-z)));
 		}
 	}
 
-	@keyframes portrait-sway {
-		from {
-			transform: rotateZ(calc(var(--tilt) - var(--roll))) rotateY(calc(var(--yaw) * 1.3)) rotateX(7deg);
-		}
-		to {
-			transform: rotateZ(calc(var(--tilt) + var(--roll))) rotateY(calc(var(--yaw) * 0.4)) rotateX(-6deg);
-		}
+	.label {
+		position: relative;
+		width: 48%;
+		aspect-ratio: 1;
+		overflow: hidden;
+		border-radius: var(--radius-full);
+		background: var(--surface-subtle) var(--portraits-image) var(--position) / 400% 200% no-repeat;
+		box-shadow: 0 0 0 2px #0d0d12, 0 0 0 3px #fff2;
+		animation: label-turn 9s linear infinite paused;
+	}
+
+	.label::after {
+		content: '';
+		position: absolute;
+		inset: 47.5%;
+		border-radius: var(--radius-full);
+		background: #15141a;
+		box-shadow: inset 0 1px 1px #000b, 0 0 0 1px #fff4;
+	}
+
+	@keyframes label-turn {
+		to { transform: rotate(1turn); }
 	}
 
 	.artist-photo {
@@ -170,53 +260,78 @@
 		object-fit: cover;
 	}
 
-	.play-overlay {
-		position: absolute;
-		inset: 0;
-		display: grid;
-		place-items: center;
-		background: rgb(9 12 10 / 58%);
-		opacity: 0;
-		transition: opacity var(--motion-fast) var(--ease-move);
-	}
-
 	.play-icon {
+		position: absolute;
+		inset: auto 0 0 auto;
 		display: grid;
 		place-items: center;
-		width: clamp(1.5rem, 4vw, 2.5rem);
+		width: clamp(1.35rem, calc(var(--record-size) * 0.29), 2.25rem);
 		aspect-ratio: 1;
 		border-radius: var(--radius-full);
-		background: rgb(9 12 10 / 64%);
-		border: 1px solid rgb(255 255 255 / 45%);
+		background: #17161e;
+		box-shadow: inset 0 0 0 1px #fff6, 0 2px 5px #0006;
+		opacity: 0;
+		scale: 0.85;
+		transition: opacity var(--motion-fast), scale var(--motion-base) var(--ease-enter);
 	}
 
-	.artist-button:is(:hover, :focus-visible, .is-playing) .play-overlay {
+	.artist-button:is(:hover, :focus-visible, .is-playing) .play-icon {
 		opacity: 1;
+		scale: 1;
 	}
 
-	.artist-button:is(:hover, :focus-visible) .portrait {
+	.artist-button:is(:hover, :focus-visible, .is-playing) .vinyl {
 		animation-play-state: paused;
 	}
 
-	@media (hover: none) {
-		.artist-button .play-overlay {
-			place-items: end center;
-			padding: var(--space-1);
-			background: transparent;
-			opacity: 1;
+	.is-playing .label {
+		animation-play-state: running;
+		box-shadow: 0 0 0 2px #0d0d12, 0 0 0 3px var(--accent-secondary);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.vinyl {
+			transition: scale var(--motion-base) var(--ease-enter);
 		}
 
-		.artist-button.is-playing .play-overlay {
-			background: rgb(9 12 10 / 44%);
+		.artist-button:is(:hover, :focus-visible, .is-playing) .vinyl {
+			scale: 1.06;
+		}
+	}
+
+	@media (hover: none) {
+		.artist-button .play-icon {
+			opacity: 1;
+			scale: 1;
+		}
+	}
+
+	@media (max-width: 36rem) {
+		.artist-records {
+			--record-size: min(18vw, 5.5rem);
+			--record-gap: calc(var(--record-size) * 0.14);
+			display: grid;
+			grid-template-columns: repeat(8, calc((var(--record-size) - var(--record-gap)) / 2));
+			row-gap: calc(var(--record-size) * 0.24);
+			padding-block: var(--space-2);
+		}
+
+		.record-slot {
+			grid-column: span 2;
+		}
+
+		.record-slot:nth-child(5) {
+			grid-column: 2 / span 2;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.portrait {
+		.vinyl,
+		.label {
 			animation: none;
 		}
 
-		.play-overlay {
+		.play-icon {
 			transition: none;
 		}
 	}

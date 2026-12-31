@@ -11,6 +11,7 @@
 	// the player floats over the end while a track is loaded.
 	const props: { children: Snippet } = $props()
 	const isTrack = $derived(router.route.kind === 'track')
+	const hasFixedLists = $derived(router.route.kind === 'artist' || router.route.kind === 'playlist')
 	const hasPlayer = $derived(!isTrack && $player.track !== undefined)
 	let scroller = $state<HTMLElement>()
 	let isLogInOpen = $state(false)
@@ -26,8 +27,8 @@
 
 <div class={{ immersive: isTrack }}>
 	{#if !isTrack}<TopBar onLogIn={openLogIn} />{/if}
-	<z-scroll-area bind:this={scroller}>
-		<main class={{ 'has-player': hasPlayer }}>
+	<z-scroll-area bind:this={scroller} class={hasFixedLists ? 'fixed-lists' : undefined}>
+		<main class={{ 'has-player': hasPlayer, 'has-fixed-lists': hasFixedLists }}>
 			{#if isTrack}<TopBar onLogIn={openLogIn} />{/if}
 			{@render props.children()}
 		</main>
@@ -49,6 +50,27 @@
 	/* Room to scroll the last row out from under the player. */
 	.has-player {
 		padding-bottom: 5rem;
+	}
+
+	.fixed-lists {
+		height: 100%;
+	}
+
+	.fixed-lists::part(viewport) {
+		height: 100%;
+		overflow: hidden;
+	}
+
+	.has-fixed-lists {
+		box-sizing: border-box;
+		height: 100%;
+		overflow: hidden;
+	}
+
+	@media (max-width: 47.99rem) {
+		.has-player {
+			padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+		}
 	}
 
 	.immersive {

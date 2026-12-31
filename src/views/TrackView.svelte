@@ -12,7 +12,9 @@
 	import IconButton from '../parts/IconButton.svelte'
 	import VisibilityBadge from '../parts/VisibilityBadge.svelte'
 	import { buildPageHref } from '../routing/page-href'
+	import { checkIsPlainClick, navigate } from '../routing/router.svelte'
 	import { buildArtistPath, buildTrackPath } from '../routing/routes'
+	import { viewport } from '../shell/viewport.svelte'
 	import { captureChange, enter, getDuration } from './track-change'
 
 	type TrackViewPropsT = {
@@ -55,6 +57,14 @@
 		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 		details?.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth' })
 	}
+
+	const openRelease = (event: MouseEvent, release: CatalogTrackT) => {
+		if (!checkIsPlainClick(event)) return
+		event.preventDefault()
+		navigate(buildTrackPath(release.artistSlug, release.slug))
+		if (player.checkIsCurrent(release.id)) player.play()
+		else player.playTrack(release, player.getState().queue)
+	}
 </script>
 
 <svelte:head>
@@ -74,8 +84,10 @@
 					</a>
 					{#if props.isOwner}
 						<VisibilityBadge visibility={track.visibility} />
-						<IconButton icon="pencil-simple" label="Edit track" onClick={() => openEditTrack(track)} />
-						<IconButton icon="playlist" label="Add to playlist" onClick={() => openAddToPlaylist(track)} />
+						<z-row class="owner-actions" gap="2" aligns-y="center">
+							<IconButton isPrimary={viewport.isWide} icon="pencil-simple" label="Edit track" onClick={() => openEditTrack(track)} />
+							<IconButton isPrimary={viewport.isWide} icon="playlist" label="Add to playlist" onClick={() => openAddToPlaylist(track)} />
+						</z-row>
 					{/if}
 				</div>
 				{#if track.visibility === 'private'}
@@ -99,7 +111,7 @@
 					<h2>More from {artist.name}</h2>
 					<div class="releases">
 						{#each props.moreTracks as other (other.id)}
-							<a class="release" href={buildPageHref(buildTrackPath(other.artistSlug, other.slug))}>
+							<a class="release" href={buildPageHref(buildTrackPath(other.artistSlug, other.slug))} onclick={(event) => openRelease(event, other)}>
 								<Artwork src={other.artwork} width="100%" radius="md" />
 								<span>{other.title}</span>
 								{#if other.duration}<small>{formatDuration(other.duration)}</small>{/if}
@@ -206,6 +218,16 @@
 	.byline {
 		margin-top: 1.5rem;
 		flex-wrap: nowrap;
+	}
+
+	.owner-actions {
+		flex: none;
+	}
+
+	@media (min-width: 64rem) {
+		.owner-actions {
+			margin-inline-start: auto;
+		}
 	}
 
 	a {

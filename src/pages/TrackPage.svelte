@@ -8,6 +8,7 @@
 	import type { CatalogTrackT, TrackPageT } from '../data/types'
 	import { player } from '../media/player'
 	import PlayerBar from '../media/PlayerBar.svelte'
+	import { readPagePath } from '../routing/page-href'
 	import { replacePath } from '../routing/router.svelte'
 	import { buildTrackPath } from '../routing/routes'
 	import PageFailure from '../shell/PageFailure.svelte'
@@ -60,7 +61,8 @@
 			const latest = findTrack(track.id) ?? track
 			followed = latest
 			// Replaced, not pushed, so Back returns to the page you came from.
-			if (!checkIsHere(latest)) replacePath(buildTrackPath(latest.artistSlug, latest.slug))
+			const path = buildTrackPath(latest.artistSlug, latest.slug)
+			if (readPagePath(window.location.pathname) !== path) replacePath(path)
 		})
 	})
 
